@@ -1,5 +1,7 @@
 # Teen-Turn super session, Sat 28 Nov 2026
 
+**Done:** mentored the session on Sat 28 Nov. Still to come: the payment email from the CSIS Systems Admin, and a decision on the optional weekly support.
+
 Paid mentor role (about €20/hour), selected by J.J. Collins (email of 27 Nov). Meet J.J. at 10:45 in the Atrium, Computer Science Building. 11:00–16:00, about 50 second-level students (mostly junior cycle, no computer science at school) and 6 teachers, split across CS1-044 and CS2-044; mentors swap labs after lunch (13:00–14:00). It is a free-flowing problem-based lab, not a lecture. Payment arranged by the CSIS Systems Admin by email the following week.
 
 ## Thunkable cheat sheet
