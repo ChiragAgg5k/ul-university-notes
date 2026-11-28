@@ -2,9 +2,15 @@
 
 Researched 28 November 2026. Nothing logged yet.
 
+## My account (checked 28 Nov 2026)
+
+- studentvolunteer.ie account exists (Chirag Aggarwal, 26253925@studentmail.ul.ie). Sign in: Student Login, University of Limerick, then UL single sign-on. The UL password is in 1Password under "University of Limerick - Microsoft student login", which now also lists idp.ul.ie, studentvolunteer.ie and pva.ul.ie.
+- Roles applied for in August 2026: **Buddy for UL Age-Friendly University Programme, Autumn 2026** (status: actively volunteering) and **Calling all engineering students** (status: pending).
+- Logged hours for 2026/27: none.
+
 ## The award
 
-UL's Student Volunteering Office runs the PVA. It recognises volunteering done during one academic year, on campus, in Limerick, anywhere in Ireland or abroad. The award levels go by hours in the year: 12, 20, 40, 60 or more. UL's pages name Bronze, Silver, Gold and Plassey awards, plus an Overseas award; they don't say which award goes with which number of hours. Contact: studentvolunteer@ul.ie.
+UL's Student Volunteering Office runs the PVA. It recognises volunteering done during one academic year, on campus, in Limerick, anywhere in Ireland or abroad. The award levels, from the Logged Hours page: **Gold 60 hours, Silver 40, Bronze 20, Plassey 12** (Plassey is only for students here for one semester, so for a full-year student the minimum is Bronze at 20 hours). There is also an Overseas award. Contact: studentvolunteer@ul.ie.
 
 Only unpaid volunteering should count. The Teen-Turn session on Sat 28 Nov was paid, so don't log it. The optional weekly Teen-Turn support (about 30 minutes a week, arranged through Teen-Turn staff) is unpaid and would count. If unsure about an activity, ask the Student Volunteering Office first.
 
