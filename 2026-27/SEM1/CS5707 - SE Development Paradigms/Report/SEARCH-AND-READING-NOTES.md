@@ -75,3 +75,17 @@ Codex ran these searches after the user authenticated the CLI. One page of ten r
 
 - Result 5 for `"open source" commercial involvement contributor retention`: [Developers' Views on Commercial Involvement in OSS: A Survey From Three Projects](https://ieeexplore.ieee.org/abstract/document/10993314/). Compare survey responses about company involvement with the participation measures in Zhou et al.
 
+
+## Harvard entries for shortlisted reading
+
+McInerney, P.-B. and Andersen, K. (2014) ‘Networks of innovation: tracing the structures of flows among not-for-profit open source software foundations, philanthropies and intermediaries, 2004–06’, Voluntary Sector Review, 5(1), pp. 47–73. doi:10.1332/204080514X13915102247894.
+
+Munga, N., Fogwill, T. and Williams, Q. (2009) ‘The adoption of open source software in business models: a Red Hat and IBM case study’, Proceedings of the 2009 Annual Research Conference of the South African Institute of Computer Scientists and Information Technologists, pp. 112–121. doi:10.1145/1632149.1632165.
+
+Qin, M., Zhang, Y., Zhou, M., Wang, Z., Li, H. and Liu, H. (2025) ‘Developers’ views on commercial involvement in OSS: a survey from three projects’, IEEE Transactions on Software Engineering, 51(6), pp. 1818–1837. doi:10.1109/TSE.2025.3568056.
+
+Widenius, M. and Nyman, L. (2014) ‘The business of open source software: a primer’, Technology Innovation Management Review, 4(1), pp. 4–11. doi:10.22215/timreview/756.
+
+Zhou, M., Mockus, A., Ma, X., Zhang, L. and Mei, H. (2016) ‘Inflow and retention in OSS communities with commercial involvement: a case study of three hybrid projects’, ACM Transactions on Software Engineering and Methodology, 25(2), article 13, pp. 1–29. doi:10.1145/2876443.
+
+Source check by Codex: Munga, Fogwill and Williams (2009), Red Hat case, “The Revenue Logic”, identifies enterprise customers as subscribers and describes annual or multi-year payments for support and updates. The unit of evidence is a customer category. [Institutional PDF](https://researchspace.csir.co.za/server/api/core/bitstreams/9c33c019-f791-46a6-ac02-0ff3e92eeeeb/content).
