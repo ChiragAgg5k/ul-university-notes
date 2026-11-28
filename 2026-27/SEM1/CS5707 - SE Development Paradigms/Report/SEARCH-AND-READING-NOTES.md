@@ -27,3 +27,16 @@ Source: Riehle, D. (2012) ‘The single-vendor commercial open source business m
 | When was the evidence collected? | The article synthesises practitioner accounts. Its references include a 2004 MySQL case (39) and a 2008 Mickos interview (26). These dates identify individual sources. Use 2012 for the article’s publication period in the coverage figure. |
 
 Other reading leads: [Watson publication record](https://augusta.elsevierpure.com/p/en/research-outputs/the-business-of-open-source), [Han publisher record](https://doi.org/10.1016/j.infsof.2025.107951), [Stanford case](https://www.gsb.stanford.edu/faculty-research/case-studies/mysql-open-source-database-2004).
+
+## Topic searches on 28 November 2026
+
+Codex ran Crossref bibliographic searches and screened the first ten titles per query for a directly relevant case. Counts below are records screened and papers shortlisted for reading. The search did not establish how many studies exist on each topic.
+
+| Exact query | Screened | Shortlisted | Decision |
+| --- | ---: | ---: | --- |
+| `open source cloud providers Redis license change` | 10 | 1 | [Han et al., Redis licence change](https://doi.org/10.1016/j.infsof.2025.107951), first result, already on the candidate list. Directly examines a cloud-hosting dispute. |
+| `open source donations funding software projects` | 10 | 1 | [Study of donations and expenses on Open Collective](https://doi.org/10.1007/s10664-021-10060-y), first result. Direct evidence about how projects spend donations. |
+| `open source platform strategies proprietary complements` | 10 | 0 | No title selected as a case of a firm earning from a complementary product. |
+| `open source platform strategies Apple IBM Sun` | 10 | 0 | No additional case selected. West (2003) was already in the AI-assisted report bibliography before this search. |
+
+Citation check: Lerner and Tirole (2002), printed p. 225, footnote 33 (PDF page 29), identifies Red Hat’s support business and VA Linux’s complementary hardware.
