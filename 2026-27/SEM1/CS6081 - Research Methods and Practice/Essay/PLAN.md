@@ -37,7 +37,7 @@ Finalised by Chirag and Dhruv (shared page "Real-Time or Post-Match? Essay Plan"
 | 9 | Dąbrowski et al. 2022, *Empirical Software Engineering* 27(2), 43, doi:10.1007/s10664-021-10065-7 | C | Crossref, 26 Nov |
 | 10 | Maalej & Nabil 2015, "Bug report, feature request, or simply praise?", RE 2015, pp. 116–125, doi:10.1109/RE.2015.7320414 | C | Crossref, 28 Nov |
 | 11 | Lin, Bezemer, Zou & Hassan 2019, *Empirical Software Engineering* 24(1), pp. 170–207, doi:10.1007/s10664-018-9627-4 | C | Crossref, 26 Nov (settles "check year and pages") |
-| 12 | Mallya, Ferrari, Zadenoori & Dąbrowski 2026, "From Online User Feedback to Requirements", REFSQ 2026 | C | **not on Crossref on 28 Nov**; find the final Springer version and DOI |
+| 12 | Mallya, Ferrari, Zadenoori & Dąbrowski 2026, 'From Online User Feedback to Requirements: Evaluating Large Language Models for Classification and Specification Tasks', REFSQ 2026, LNCS, pp. 161–177, doi:10.1007/978-3-032-21423-2_11 (arXiv:2510.23055) | C | Crossref, 28 Nov; LNCS volume still to add |
 
 Bibliography only: Białecki et al. 2024, Pluss et al. 2019, Wang et al. 2024, Joo et al. 2023, Habiba et al. 2024, Pagano & Maalej 2013. The rules (≥10, ≥8 peer-reviewed, ≤3 per researcher or institution) were checked on 27 Nov and are met.
 
