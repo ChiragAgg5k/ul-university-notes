@@ -99,6 +99,8 @@ Submitted on Brightspace on Wed 25 November 2026, 22:51 (submission ID 1091973):
 
 ## Before the deadline: recheck and resubmit if improved
 
+**Decided 28 Nov 2026: not rechecking. The 25 Nov submission (ID 1091973) is final.**
+
 Aim to finish this by Wed 2 December.
 
 1. Rewrite in my own words the passages §1.5 says Codex drafted: the abstract additions, the §1.1 background and the §8 traceability paragraph. Then update the §1.5 declaration. The module's AI policy expects the summary, critique and reflection to be my own.
