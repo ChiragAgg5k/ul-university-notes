@@ -53,3 +53,25 @@ Google Scholar via Playwright: submitted `"open source" software business models
 | `open source commercial involvement community contributors inflow retention` | 10 | 1 | [Zhou et al. (2016)](https://doi.org/10.1145/2876443), result 9, already on the candidate list. Use the authors’ definitions of newcomer entry and retention when comparing community outcomes. |
 
 These counts refer to reading leads selected from the displayed titles, not articles added to the final review.
+
+## Google Scholar searches via SerpApi, 28 November 2026
+
+Codex ran these searches after the user authenticated the CLI. One page of ten results per query was screened using titles and snippets. The selections below are leads for full-text reading. Counts refer to these four pages only.
+
+| Exact query | Screened | Shortlisted |
+| --- | ---: | ---: |
+| `"open source" software support services business models` | 10 | 1 |
+| `"open source" "dual licensing" "open core"` | 10 | 1 |
+| `"open source" software foundations funding governance` | 10 | 1 |
+| `"open source" commercial involvement contributor retention` | 10 | 2 |
+
+- Result 5 for `"open source" software support services business models`: [The adoption of open source software in business models: a Red Hat and IBM case study](https://dl.acm.org/doi/abs/10.1145/1632149.1632165). Named cases for the services row. Inspect who paid Red Hat and what the purchase covered.
+
+- Result 2 for `"open source" "dual licensing" "open core"`: [The business of open source software: a primer](https://timreview.ca/article/756). Compare selling different licence terms with selling additional features.
+
+- Result 7 for `"open source" software foundations funding governance`: [Networks of innovation: tracing the structures of flows among not-for-profit open source software foundations, philanthropies and intermediaries, 2004–06](https://bristoluniversitypressdigital.com/view/journals/vsr/5/1/article-p47.xml). Tracks flows among nonprofits and grant-makers during a stated evidence period.
+
+- Result 1 for `"open source" commercial involvement contributor retention`: [Inflow and retention in oss communities with commercial involvement: A case study of three hybrid projects](https://dl.acm.org/doi/abs/10.1145/2876443). Already on the candidate list. Check how the study measured contributor entry and retention.
+
+- Result 5 for `"open source" commercial involvement contributor retention`: [Developers' Views on Commercial Involvement in OSS: A Survey From Three Projects](https://ieeexplore.ieee.org/abstract/document/10993314/). Compare survey responses about company involvement with the participation measures in Zhou et al.
+
