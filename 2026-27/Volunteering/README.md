@@ -7,6 +7,8 @@ Researched 28 November 2026. Nothing logged yet.
 - studentvolunteer.ie account exists (Chirag Aggarwal, 26253925@studentmail.ul.ie). Sign in: Student Login, University of Limerick, then UL single sign-on. The UL password is in 1Password under "University of Limerick - Microsoft student login", which now also lists idp.ul.ie, studentvolunteer.ie and pva.ul.ie.
 - Roles applied for in August 2026: **Buddy for UL Age-Friendly University Programme, Autumn 2026** (status: actively volunteering) and **Calling all engineering students** (status: pending).
 - Logged hours for 2026/27: none.
+- **Age-Friendly buddy role, from email (checked 28 Nov):** run by Dr Maria Hickey. Buddy training on 31 Aug was cancelled and postponed (never rescheduled by email); at the AFU orientation on Wed 2 Sep no matching happened, attendance optional (Chirag said he would attend; attendance not confirmed). The first coffee meeting with the older learners, Wed 7 Oct 14:00 in the Eden restaurant, was declined on 6 Oct. No emails from Maria since 3 Oct, and no learner match. Possible loggable hours: the 2 Sep orientation, only if attended (Maria said training and orientation hours can be logged).
+- The UL International Buddy Programme (buddy Conor Heffernan) has Chirag as the new student being helped, so it is not volunteering.
 
 ## The award
 

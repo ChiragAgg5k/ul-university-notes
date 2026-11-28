@@ -40,3 +40,16 @@ Codex ran Crossref bibliographic searches and screened the first ten titles per 
 | `open source platform strategies Apple IBM Sun` | 10 | 0 | No additional case selected. West (2003) was already in the AI-assisted report bibliography before this search. |
 
 Citation check: Lerner and Tirole (2002), printed p. 225, footnote 33 (PDF page 29), identifies Red Hat’s support business and VA Linux’s complementary hardware.
+
+## Additional assistant-run topic searches, 28 November 2026
+
+Google Scholar via Playwright: submitted `"open source" software business models support services`. Scholar returned HTTP 403 with an automated-query notice. No titles were visible or screened. The remaining queries were run in Crossref, not Scholar. No personal search by the student is recorded here.
+
+| Crossref bibliographic query | Titles screened | Shortlisted for reading | Use or limitation |
+| --- | ---: | ---: | --- |
+| `open source software business models support services` | 10 | 1 | [Seppänen and Helander (2014)](https://doi.org/10.4018/ijossp.2014040102), result 10. A business-model framework. Check the paper for evidence of who buys services before using it for a case. The verified Red Hat support example is in Lerner and Tirole (2002), p. 225, footnote 33. |
+| `open source dual licensing open core business model` | 10 | 0 | The directly relevant hits included working papers. The existing peer-reviewed Riehle (2012), §4.1, distinguishes alternative licence terms from paid additional features. A follow-up Crossref title query, `open core business model open source`, yielded no further selection from the first five titles. |
+| `open source software foundations governance funding` | 10 | 1 | [Governance of Open Source Software Foundations: Who Holds the Power?](https://doi.org/10.22215/timreview/636), result 2. Check how governance rights are allocated and seek separate evidence for any claim about payments. |
+| `open source commercial involvement community contributors inflow retention` | 10 | 1 | [Zhou et al. (2016)](https://doi.org/10.1145/2876443), result 9, already on the candidate list. Use the authors’ definitions of newcomer entry and retention when comparing community outcomes. |
+
+These counts refer to reading leads selected from the displayed titles, not articles added to the final review.
