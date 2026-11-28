@@ -6,7 +6,7 @@ Spec: [End-Of-Term Essay 2026.doc](End-Of-Term%20Essay%202026.doc), plus a video
 | | |
 | --- | --- |
 | Weight | **70%** of the module |
-| Team | 2 people: Chirag and Dhruv |
+| Team | 2 people: Chirag Aggarwal (26253925) and Dhruv Punj (26268396) |
 | Length | 3,000 words ±10%; the spec says 2,500 with a pilot. The agreed plan budgets both and says confirm with Jim; Chirag had assumed 3,500. **Agree one number with Dhruv** |
 | Due | **Friday 4 December 2026, 12:00 midday**, on Brightspace |
 | Topic | **Agreed with Dhruv 27 Nov:** "Real-Time or Post-Match? A Critical Review of Requirements Engineering for AI-Driven Esports Coaching Tools"; mining public user feedback on coaching tools. [Agreed plan](PLAN.md) (12 references, pilot, split). Earlier research notes: [SOURCES.md](SOURCES.md), [research/](research/); low-code candidate in [lowcode-candidate/](lowcode-candidate/) |
