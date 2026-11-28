@@ -7,9 +7,9 @@ Spec: [End-Of-Term Essay 2026.doc](End-Of-Term%20Essay%202026.doc), plus a video
 | --- | --- |
 | Weight | **70%** of the module |
 | Team | 2 people: Chirag and Dhruv |
-| Length | 3,000 words ±10%; the spec says 2,500 with a pilot, which reads like a typo. **Decided 26 Nov: assume 3,500 with the pilot (3,150 to 3,850)** |
+| Length | 3,000 words ±10%; the spec says 2,500 with a pilot. The agreed plan budgets both and says confirm with Jim; Chirag had assumed 3,500. **Agree one number with Dhruv** |
 | Due | **Friday 4 December 2026, 12:00 midday**, on Brightspace |
-| Topic | **Agreed 26 Nov 2026:** "Real-Time or Post-Match? A Critical Review of Requirements Engineering for AI-Driven Esports Coaching Tools". [Sources](SOURCES.md) and [plan](PLAN.md) researched 26 Nov; full notes in [research/](research/). The earlier low-code candidate is in [lowcode-candidate/](lowcode-candidate/), kept for the Masters Project literature review |
+| Topic | **Agreed with Dhruv 27 Nov:** "Real-Time or Post-Match? A Critical Review of Requirements Engineering for AI-Driven Esports Coaching Tools"; mining public user feedback on coaching tools. [Agreed plan](PLAN.md) (12 references, pilot, split). Earlier research notes: [SOURCES.md](SOURCES.md), [research/](research/); low-code candidate in [lowcode-candidate/](lowcode-candidate/) |
 | Filename | `RMESSAY<ID1> <NAME1><ID2> <NAME2>`. The essay title is the topic only, with no module code or assignment name (Jim, lecture of 23 Nov) |
 
 ## Brief
