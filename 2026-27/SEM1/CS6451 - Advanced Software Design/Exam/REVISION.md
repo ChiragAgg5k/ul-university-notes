@@ -1,0 +1,986 @@
+# Software Design
+
+Tue 15 Dec, 09:00, 2 h, pen and paper. Q1 (12) + any two of Q2–Q5 (14 each) = 40.
+One question "likely" on Interceptor (M s.25). Project interview Fri 11 Dec 09:30, so Interceptor is Friday afternoon.
+
+Past papers: [Final 23/24](pdf/sd/FinalCS5721AY2324.pdf) · [Final 22/23](pdf/sd/FinalCS5721Sem1AY2223.pdf) · [Midterm 24/25](pdf/sd/CS5721-Midterm-Sem1AY2425-HANDOUT.pdf) · [Midterm 26/27](https://learn.ul.ie/d2l/le/content/91675/viewContent/1437144/View)
+
+## Lecture plan
+
+### A · Good software and OO recap
+
+[Slides](https://learn.ul.ie/d2l/le/content/91675/viewContent/1401873/View) · Mon 14 Dec
+
+Maintenance eats 50–70% of the budget, half of it comprehension (s.23). Good modules, interfaces as contracts, polymorphism for evolution.
+
+- Good = usable, reliable, affordable, flexible, available (s.23)
+- Module concerns: coupling, cohesion, interface, encapsulation (s.25)
+- Parnas: connections are the modules' assumptions (s.29)
+- Abstraction: client *need not* know more (s.36)
+- Encapsulation: client *not allowed* to know more (s.36)
+- Measure modularisation: MQ (s.24)
+- Notation benefits: reason, communicate, test design early (s.19)
+- Notation liabilities: cost to learn, produce, maintain (s.20)
+- Polymorphism = "one interface, multiple methods" (s.56)
+
+```text
+call                         syntax  semantics      (s.30)
+debit(100, 176588932)         yes     yes
+debit(100.00, 176588932)      no      yes
+debit(176588932, 100)         yes     no   <- compiler can't see this
+Pre : balance - amount > overdraftLimit              (s.33)
+Post: balance decremented, persisted, logged
+```
+
+```java
+// s.52 without polymorphism: client edits per new shape, McCabe up
+for (Object o : list)
+    if (o instanceof Circle) Circle.draw();
+    else if (o instanceof Square) Square.draw();
+// s.48 with polymorphism: add Triangle, client unchanged
+for (IDraw s : list) s.draw();
+```
+
+### B · Requirements and analysis
+
+[Slides](https://learn.ul.ie/d2l/le/content/91675/viewContent/1409976/View) · Sun 13 Dec
+
+Lifecycles, requirements, then use case realisation: from use cases to an analysis class diagram. Analysis = WHAT, domain facing; design = HOW (s.41).
+
+- RUP: use case driven, architecture centric, iterative (s.13)
+- Agile manifesto: four "left over right" values (s.15)
+- NFRs (Gorton): quality, business, technical (s.19)
+- Noun identification, then discard poor candidates (s.25–27)
+- Discard: vague, event, attribute, meta-language, redundant (s.44)
+- `<<include>>`: shared behaviour, arrow base → included (s.29)
+- `<<extend>>`: variant → base, condition + extension point (s.30–31)
+- Associate if A sends, creates, holds, receives B (s.52)
+- CRC: many collaborators = high coupling (s.50)
+
+```text
+[Member] --- (Borrow copy) - - <<include>> - -> (Validate member)
+                  ^
+                  | <<extend>>   condition: fines owed
+             (Pay fine)          extension point: "check fines"
+
+Use case realisation (s.42-53)
+1 candidate classes (DDD nouns vs RDD responsibilities)
+2 per use case: communication diagram (boundary/control/entity) + CRC
+3 use case class diagram
+4 repeat for every use case
+5 merge -> first-cut analysis class diagram
+6 sanity-check associations
+7 second cut: generalisation, aggregation/composition, packages
+```
+
+### C · Analysis diagrams and LSP
+
+[Slides](https://learn.ul.ie/d2l/le/content/91675/viewContent/1414384/View) · Sun 13 Dec
+
+Analysis-level UML: richer associations, sequence frames, statecharts. Then "program to interfaces" and Liskov.
+
+- Aggregation ◇ part shareable; composition ◆ whole owns (s.4–6)
+- Composition: whole-end multiplicity 1 or 0..1 (s.6)
+- Qualified association = map / dictionary (s.10–11)
+- Derived association: `/name` (s.12)
+- OCL invariant: `{self.noOfStudents > 50 implies …}` (s.13)
+- Operators: loop, alt, opt, par, region, neg, ref, sd (s.26)
+- Statechart: one object, all use cases (s.37)
+- Sequence diagram: all objects, one use case (s.37)
+- Triggers: change `when`, call, signal, time `after` (s.40)
+- Guard checked only when its event fires (s.40)
+- `List items = new ArrayList()`: program to interface (s.54)
+- Demand no more, promise no less (s.59)
+- LSP, DbC, behavioural subtyping: subtly different (s.62)
+- UML critique: bloat, incoherence, weak extensibility, semantics (s.64)
+
+```java
+class Order {                      // Order [Product] -> 0..1 OrderLine (s.11)
+    private Map<Product, OrderLine> lineItems = new HashMap<>();
+    public OrderLine getLineItem(Product aProduct) { return lineItems.get(aProduct); }
+    public void addLineItem(Number amount, Product forProduct) {
+        lineItems.put(forProduct, new OrderLine(amount, forProduct));
+    }
+}
+```
+
+Campaign, final statechart (s.44–48; labels from Bennett, slide is an image):
+
+```mermaid
+stateDiagram-v2
+  [*] --> Commissioned
+  Commissioned --> Active : authorised(code) [contract signed] / setCampaignActive()
+  state Active {
+    [*] --> Survey
+    Survey --> Evaluation : surveyComplete()
+    Evaluation --> Survey : runSurvey()
+    --
+    [*] --> AdvertPreparation
+    AdvertPreparation --> Scheduling : advertApproved() / authorise()
+    Scheduling --> RunningAdverts : confirmSchedule()
+    RunningAdverts --> AdvertPreparation : extendCampaign() / modifyBudget()
+  }
+  Active --> Suspended : suspendCampaign() / stopAdverts()
+  Suspended --> Active : resumeCampaign()
+  Active --> Completed : campaignCompleted()
+```
+
+On paper: draw a shallow history (H) in each region so `resumeCampaign()` re-enters the last substate.
+
+### D1 · System design: MVC and Broker
+
+[Slides](https://learn.ul.ie/d2l/le/content/91675/viewContent/1430592/View) · Sun 13 Dec
+
+System design = architecture and standards; detailed design = classes and patterns (s.6). "All architecture is design, but not all design is architecture" (s.32).
+
+- Bass: structures, elements, visible properties, relationships (s.8)
+- Subsystems: reuse, complexity, maintainability, portability (s.10)
+- Client–server beats peer-to-peer: less coupled (s.10)
+- Layering = abstraction levels; partitioning = functions (s.12)
+- 3-layer; 4-layer splits application vs domain (s.13–15)
+- Package: namespace control, not a classifier (s.16)
+- MVC issues: many views, instant propagation (s.22)
+- MVC: model separated, update propagation mechanism (s.23)
+- Alternative to MVC: PAC (s.21)
+- Broker and MVC diagrams are images (s.24–27, s.30)
+- Concurrency: many-to-one vs many-to-many (s.31)
+
+MVC initialisation (s.26):
+
+```mermaid
+sequenceDiagram
+  participant P as Main
+  participant M as Model
+  participant V as View
+  participant C as Controller
+  P->>M: new Model()
+  P->>V: new View(model)
+  V->>M: attach(view)
+  V->>C: makeController()
+  C->>M: attach(controller)
+  P->>C: start event loop
+```
+
+### D2 · Observer
+
+[Slides](https://learn.ul.ie/d2l/le/content/91675/viewContent/1430593/View) · Sat 12 Dec
+
+Publish and subscribe: one-to-many; dependants notified when the subject changes, then query it and resynchronise (s.6).
+
+- Applicability: reuse aspects independently, unknown dependants (s.6)
+- Consequences: abstract coupling, broadcast, unexpected updates (s.9)
+- Push: subject sends detail; pull: observer queries (s.11)
+- Change Manager: avoids n × n links (s.12)
+- Change Manager = Mediator, usually Singleton (s.15)
+- Issues: dangling references, who calls notify (s.10)
+- `java.util.Observable` / `Observer` (s.23–24)
+
+```mermaid
+classDiagram
+  class Subject {
+    <<interface>>
+    +addObserver(Observer)
+    +removeObserver(Observer)
+    +notifyObservers()
+  }
+  class Observer {
+    <<interface>>
+    +update(Subject)
+  }
+  Subject <|.. ConcreteSubject
+  Observer <|.. SportsFan
+  ConcreteSubject o-- "0..*" Observer : observers
+```
+
+```java
+public void notifyObservers() {                 // ConcreteSubject (s.17)
+    for (Object o : observers) ((Observer) o).update(this);
+}
+```
+
+### D3 · Software factories (notes)
+
+[Slides](https://learn.ul.ie/d2l/le/content/91675/viewContent/1430747/View) · Mon 14 Dec
+
+Greenfield and Short, ch. 4: why software is still hand-built. Asked for 4 marks in 23/24 Q1(f).
+
+```text
+P1 Monolithic construction                                   (s.2-3)
+   - platform-specific protocols
+   - WEAK PACKAGING: a component ships with unstated assumptions about
+       components    services needed, who controls execution, data
+       relationships blackboard, bus, event loop; how they talk
+       architecture, processes
+     -> parts can't be assembled, so systems get built as one piece
+   - eager encapsulation: NFR code woven in too early
+   - not invented here: who funds reuse?
+P2 Excessive generality: no DSLs, weak modelling and codegen   (s.4)
+P3 One-off development -> product lines                        (s.5)
+P4 Process immaturity: formalism vs autonomy                   (s.5)
+Fix: systematic reuse, assembly, model-driven development      (s.6)
+```
+
+### E · Factory Method
+
+[Slides](https://learn.ul.ie/d2l/le/content/91675/viewContent/1430702/View) · Sat 12 Dec
+
+A framework knows *when* to create, not *which* class. Put `new` behind an overridable method; subclasses choose the product.
+
+- Use wherever `new` appears (s.8)
+- `TraceFactory.getTrace()`: one place to change (s.14–17)
+- Product, ConcreteProduct, Creator, ConcreteCreator (s.20)
+- Consequences: subclass hooks, parallel hierarchies (s.20)
+- Abstract Factory: families of related products (s.21)
+- Parameterised: `CreateProduct(id)`; templates avoid subclassing (s.22–23)
+- `createMaze()` hard-codes Wall, Room, Door (s.33)
+- Dependency firewall; OCP (s.39)
+- Client still names subclass: add GameFactory (s.39)
+- Creation method: any method returning a new instance (Kerievsky, not in slides)
+- Factory method: polymorphic creation method (Kerievsky, not in slides)
+
+```java
+class MazeGame {                                   // Creator (s.34-35)
+    Maze createMaze() { Room r1 = makeRoom(111); r1.setSide(NORTH, makeWall()); /* … */ }
+    Maze makeMaze()               { return new Maze(); }
+    Room makeRoom(int n)          { return new Room(n); }
+    Wall makeWall()               { return new Wall(); }
+    Door makeDoor(Room a, Room b) { return new Door(a, b); }
+}
+class BombedMazeGame extends MazeGame {            // ConcreteCreator (s.37)
+    Wall makeWall()      { return new BombedWall(); }
+    Room makeRoom(int n) { return new RoomWithABomb(n); }
+}
+MazeGame game = new BombedMazeGame();              // createMaze() unchanged (s.38)
+```
+
+C++ on paper: make each `Make…()` `virtual`.
+
+### F · Decorator and design principles
+
+[Slides](https://learn.ul.ie/d2l/le/content/91675/viewContent/1437004/View) · Sat 12 Dec
+
+Attach responsibilities to an object dynamically. A flexible alternative to subclassing that avoids the combinatorial explosion of pizza subclasses (s.3–4).
+
+- Decorator is-a and has-a Component (s.10)
+- Chain ends on a concrete component (s.10, s.14)
+- Pros: flexible, no feature-laden superclasses (s.11)
+- Cons: decorator ≠ component, object explosion (s.11)
+- Java I/O streams are decorators (s.9)
+- Header prints before trailer, footer after (s.16–18)
+- Uses: pre/postconditions, encrypt, compress, filter (s.21)
+- Four principles mapped to patterns (s.29)
+
+```java
+abstract class Pizza { abstract int cost(); }                       // s.6-8
+class SmallPizza extends Pizza { int cost() { return 8; } }
+class LargePizza extends Pizza { int cost() { return 12; } }
+class PizzaDecorator extends Pizza {
+    Pizza p; PizzaDecorator(Pizza p) { this.p = p; }
+    int cost() { return p.cost(); }
+}
+class WithOlive extends PizzaDecorator {
+    WithOlive(Pizza p) { super(p); } int cost() { return super.cost() + 2; } }
+class WithCheese extends PizzaDecorator {
+    WithCheese(Pizza p) { super(p); } int cost() { return super.cost() + 3; } }
+new WithCheese(new WithOlive(new LargePizza())).cost();   // 12+2+3 = 17
+new WithCheese(new WithCheese(new SmallPizza())).cost();  // 8+3+3 = 14
+```
+
+### G · Command
+
+[Slides](https://learn.ul.ie/d2l/le/content/91675/viewContent/1437005/View) · Sat 12 Dec
+
+"Encapsulates a request as an object … parameterise clients with different requests, queue or log requests, and support undoable operations" (s.7). The invoker never knows the receiver's class or method.
+
+- Code: [Brightspace](https://learn.ul.ie/d2l/le/content/91675/viewContent/1437007/View) · [PDF](pdf/sd/CS6451-G-Command-CODE.pdf)
+- Command: declares `execute()` (s.6)
+- ConcreteCommand: receiver–action pair (s.6)
+- Invoker: remote calls `execute()` on events (s.6)
+- Client: creates commands, sets receivers, registers (s.6)
+- Receiver: Light, GarageDoor do the work (s.6)
+- OO equivalent of procedural callbacks (s.12)
+- Undo: history list; logged commands for crash recovery (s.13)
+- Consequences: decoupled, first-class, macro, easy to add (s.15)
+- Smart vs dumb commands; Memento for undo (s.16)
+- `NoCommand` fills empty slots (code p.5)
+- Refactoring named only: Replace Conditional Dispatcher (s.2)
+
+```mermaid
+sequenceDiagram
+  participant T as Client
+  participant R as RemoteControl
+  participant C as LightOnCommand
+  participant L as Light
+  T->>C: new LightOnCommand(light)
+  T->>R: setCommand(0, on, off)
+  R->>C: execute() on button press
+  C->>L: switchOn()
+  R->>C: undo() on undo press
+  C->>L: switchOff()
+```
+
+```java
+interface Command { void execute(); void undo(); }
+class LightOnCommand implements Command {
+    Light light; LightOnCommand(Light l) { light = l; }
+    public void execute() { light.switchOn(); }
+    public void undo()    { light.switchOff(); }
+}
+class RemoteControl {                          // invoker; slots start as NoCommand
+    Command[] on = new Command[4], off = new Command[4];
+    Command undo = new NoCommand();
+    void setCommand(int i, Command c1, Command c2) { on[i] = c1; off[i] = c2; }
+    void onButtonPushed(int i) { on[i].execute(); undo = on[i]; }
+    void undoButtonPushed()    { undo.undo(); }
+}
+```
+
+### H · Singleton, Composite, State, Strategy
+
+[Slides](https://learn.ul.ie/d2l/le/content/91675/viewContent/1442059/View) · Sat 12 Dec
+
+Four GoF patterns from Bennett ch. 15, then the catalogue: purpose (creational, structural, behavioural) × scope (class = inheritance, object = delegation) (s.29–31).
+
+- Singleton: one Company, `getCompanyInstance()` (s.8)
+- Singleton: controlled access, no globals, subclassable (s.9)
+- Composite: whole and part share an interface (s.14)
+- Solution: inheritance plus aggregation (s.14)
+- Transparency: child ops in Component, leaf no-ops (s.15)
+- Safety: child ops in Composite, `GetComposite()` (s.15–17)
+- RTTI is a smell, but OK here (s.19)
+- State: Campaign `calcCosts()` varies by state (s.21)
+- Strategy: same structure, choice of algorithms (s.23)
+- Alexander: problem plus reusable core solution (s.26)
+
+Two orthogonal hierarchies joined (s.13; 23/24 Q2):
+
+```mermaid
+classDiagram
+  class MediaClip {
+    <<abstract>>
+    +play()
+  }
+  class AdSequence {
+    +play()
+    +add(MediaClip)
+    +remove(MediaClip)
+  }
+  MediaClip <|-- SoundClip
+  MediaClip <|-- VideoClip
+  MediaClip <|-- AdSequence
+  AdSequence o-- "1..*" MediaClip : clips
+```
+
+### I · Interceptor part 1
+
+[Slides](https://learn.ul.ie/d2l/le/content/91675/viewContent/1442061/View) · Fri 11 Dec
+
+POSA2. Context: frameworks that can be extended transparently (s.9). Add services without restructuring or breaking existing ones; let apps monitor and control the framework.
+
+- ORB kernel: marshalling, connections, security (s.5–6)
+- Extras: transactions, load balancing, trader, logging (s.5)
+- Option 1 build all in: infeasible (s.8)
+- Option 2 each client adds its own (s.8)
+- Option 3 kernel + transparent extension (s.8)
+- Not just middleware: bespoke logging (s.7)
+- Callbacks: "Command … OO pattern for callbacks" (s.13)
+- CRC cards for six participants (s.15–17)
+- Benefits and liabilities (s.18–19); 7 steps (s.22)
+- Homework: draw the sequence from memory (s.23)
+
+Dynamics (s.11):
+
+```mermaid
+sequenceDiagram
+  participant A as Application
+  participant F as Framework
+  participant D as Dispatcher
+  participant I as ConcreteInterceptor
+  participant X as ContextObject
+  F->>D: create dispatcher
+  A->>I: create interceptor
+  A->>D: register(interceptor)
+  Note over F: event fires
+  F->>X: create context
+  F->>D: callback(context)
+  loop each registered interceptor
+    D->>I: hook(context)
+    I->>X: query or control framework
+  end
+  D-->>F: framework continues
+```
+
+### J · Interceptor part 2
+
+[Slides](https://learn.ul.ie/d2l/le/content/91675/viewContent/1445786/View) · Fri 11 Dec
+
+The seven steps worked on a client-side ORB (s.11–30), then where Interceptor sits among other patterns (s.32–34).
+
+- Step 1: composite state machine of framework (s.12)
+- Step 2: points, Reader/Writer, intermediary states, groups (s.13–18)
+- Step 3: context semantics, how many, how passed (s.19–23)
+- Step 4: one interceptor per group (s.24)
+- Interceptor = Observer; hook = `update()` (s.24)
+- Step 5: register/remove, priority token (s.25–26)
+- Dispatcher implements the interceptor interface (s.27)
+- Step 6: callbacks via Observer; Strategy for order (s.28–29)
+- Step 7: concrete interceptor, register via `theInstance()` (s.30)
+- Dispatcher ≈ dynamic proxy; Abstract Client (s.32)
+- Meta-programming, like smart proxies (s.33)
+- Variant: Interceptor Proxy (Delegator) (s.34)
+
+```text
+ client side                                     server side
+ Client -> Stub -> ORB  ======= request ======>  ORB -> Skeleton -> method
+          OutRequest group                       InRequest group
+          Pre/PostMarshalOutRequest              Pre/PostMarshalInRequest
+ Client <- Stub <- ORB  <====== reply ========  ORB <- Skeleton <- method
+          InReply group                          OutReply group
+          Pre/PostMarshalInReply                 Pre/PostMarshalOutReply
+                                                               (s.16-18)
+```
+
+### K · Adapter
+
+[Slides](https://learn.ul.ie/d2l/le/content/91675/viewContent/1445572/View) · Sat 12 Dec
+
+"A class has the functionality required but not the interface expected" (s.3). Class adapter inherits the adaptee (s.5); object adapter delegates to it (s.6).
+
+- Roles: ITarget `Shape`, Adaptee `Circle` (s.8)
+- Adapter `CircleShape`, Request `getArea()` (s.8)
+- SpecificRequest `getRadius()` (s.8)
+- Class: one adaptee class, can override, one object (s.13)
+- Object: any adaptee subclass, harder to override (s.13)
+- Issues: how much adaptation, `getPerimeter()` placement (s.14)
+- Pluggable: narrow interface; abstract ops or delegates (s.18–24)
+- Delegate = signature of a method (s.26)
+- Two-way: implements both interfaces (s.42–48)
+
+```mermaid
+classDiagram
+  class Shape {
+    <<interface>>
+    +getArea() float
+  }
+  class Circle {
+    +getRadius() float
+  }
+  Shape <|.. CircleShape
+  Circle <|-- CircleShape
+  Shape <|.. CircleShape2
+  CircleShape2 --> Circle : delegates
+```
+
+```java
+public class CircleShape2 implements Shape {           // object adapter (s.12)
+    private final Circle circle;
+    public CircleShape2(Circle circle) { this.circle = circle; }
+    public float getArea() { return circle.getRadius() * circle.getRadius() * 3.14f; }
+}
+```
+
+### L · SOLID and Martin metrics
+
+[Slides](https://learn.ul.ie/d2l/le/content/91675/viewContent/1448964/View) · Sat 12 Dec
+
+SOLID manages dependencies, which manages volatility (s.35). Package principles and the A/I metrics make that measurable. Formulas and the chart are in the cheat sheet.
+
+- Smells: rigidity, fragility, immobility, viscosity (s.5)
+- …needless complexity, opacity ("7" sins, 6 listed) (s.5)
+- OCP: shape switch vs virtual `Draw()` (s.12–15)
+- Strategic closure: "no program 100% closed" (s.16)
+- LSP: Square breaks Rectangle's `setWidth` contract (s.18–23)
+- DIP: `copy()` gains device flags, then interfaces (s.24–30)
+- ISP: split fat interfaces per client (s.31–33)
+- ADP: dependencies form a DAG (s.36)
+- CCP: separate volatilities, depend on less volatile (s.40)
+- X/Y dilemma fixed by DIP (s.44–50)
+- "Crude indicators … informed interpretation" (s.54)
+- C&K metrics: "look up" (s.57)
+
+```java
+interface Reader { int read(); }                 // DIP (s.28-29)
+interface Writer { void write(int c); }
+class Copier {
+    void copy(Reader r, Writer w) {
+        int c;
+        while ((c = r.read()) != EOF) w.write(c);
+    }
+}
+// before: copy() with tapeReader / tapePunch flags and if/else (s.25-27)
+```
+
+### M · Coupling, components, deployment
+
+[Slides](https://learn.ul.ie/d2l/le/content/91675/viewContent/1460165/View) · Sun 13 Dec
+
+Yourdon and Constantine, then Coad and Yourdon coupling and cohesion; component vs deployment models; exam format and module summary (s.25–28).
+
+- Poor cohesion: coincidental, logical, temporal, sequential (s.4)
+- Interaction coupling: messages × parameters, minimise (s.5)
+- Inheritance coupling: how much subclass needs inherited (s.5)
+- Operation, class, specialisation cohesion (s.6–7)
+- Person/Company from Address: bad specialisation cohesion (s.7)
+- LSP gives maximal inheritance coupling (s.8)
+- Operation design: OCL, decision tables, activity, pseudocode (s.9)
+- `<<import>>` unqualified; `<<access>>` needs `Q::E` (s.12)
+- Component = code view, types, lollipops (s.17–19)
+- Deployment = physical/process view, nodes, artefacts (s.20–22)
+- Microservices in summary: Chen et al. paper talk (s.26)
+
+```text
+COMPONENT (development view, TYPES)       DEPLOYMENT (physical view, INSTANCES)
+ +-----------+ IBilling   +--------+       +----------------+  TCP   +--------------+
+ | <<comp>>  |---O  )-----| <<comp>>|      | <<device>>     |--------| <<device>>   |
+ | Billing   | provided   | UI      |      | AppServer      | 1 Gb/s | DBServer     |
+ +-----------+   required +--------+       |  billing.jar   |        |  gym.db      |
+ depend on interfaces, not internals       +----------------+        +--------------+
+                                           artefacts = component instances on nodes
+```
+
+## Cheat sheet
+
+### Interceptor
+
+```mermaid
+classDiagram
+  class Interceptor {
+    <<interface>>
+    +onPreMarshalRequest(UnmarshaledRequest)
+    +onPostMarshalRequest(MarshaledRequest)
+  }
+  class Dispatcher {
+    +register(Interceptor)
+    +remove(Interceptor)
+    +dispatch(context)
+  }
+  ConcreteFramework "1" o-- "1..*" Dispatcher : owns
+  Dispatcher o-- "0..*" Interceptor : callbacks
+  Interceptor <|.. ConcreteInterceptor
+  Interceptor <|.. Dispatcher
+  ConcreteInterceptor ..> ContextObject : uses
+  ConcreteFramework ..> ContextObject : creates
+  ContextObject --> ConcreteFramework : query and control
+  Application ..> ConcreteInterceptor : creates
+  Application ..> Dispatcher : registers
+```
+
+| Participant (I s.15–17) | Does | Collaborates with |
+| --- | --- | --- |
+| Concrete Framework | app services; owns dispatchers; delegates events | Dispatcher |
+| Interceptor | interface for out-of-band services | none |
+| Concrete Interceptor | one service; controls framework via context | Context Object |
+| Dispatcher | register / remove; fires callbacks | Interceptor, Application |
+| Context Object | read state, control behaviour | Concrete Framework |
+| Application | creates and registers interceptors | Dispatcher, Concrete Interceptor |
+
+```text
+7 STEPS (I s.22, J s.11)
+1 Model framework       composite state machine of intercept-able behaviour
+2 Interception points   (a) find hidden transitions  (b) Reader / Writer sets
+                        (c) intermediary states      (d) disjoint groups
+3 Context objects       3.1 semantics  3.2 one vs many interfaces
+                        3.3 per registration (once) vs per event (costlier)
+4 Interceptors          one per group, one hook per point (= Observer.update)
+5 Dispatchers           5.1 register + priority token  5.2 implements interceptor
+6 Framework callbacks   Observer; context as param or singleton; Strategy order
+7 Concrete interceptors app writes them, registers via theInstance()
+```
+
+| Client point (J s.14) | Use | Set |
+| --- | --- | --- |
+| Binding | monitor load on bind | Reader |
+| PreMarshalOutRequest | load balance, preconditions, encrypt | Reader + Writer |
+| PostMarshalOutRequest | start latency timer | Reader |
+| PreMarshalInReply | stop latency timer | Reader |
+| PostMarshalInReply | postconditions, decrypt, validate | Reader + Writer |
+
+```java
+public interface ClientRequestInterceptor {                 // step 4 (J s.24)
+    void onPreMarshalRequest(UnmarshaledRequest context);
+    void onPostMarshalRequest(MarshaledRequest context);
+}
+public class ClientRequestDispatcher {                      // steps 5-6 (s.26, s.29)
+    private Vector<ClientRequestInterceptor> interceptors = new Vector<>();
+    public synchronized void register(ClientRequestInterceptor i) { interceptors.add(i); }
+    public synchronized void remove(ClientRequestInterceptor i)   { interceptors.remove(i); }
+    public void dispatchPreMarshal(UnmarshaledRequest context) {
+        Vector<ClientRequestInterceptor> copy;
+        synchronized (this) { copy = new Vector<>(interceptors); }   // safe if one registers mid-loop
+        for (ClientRequestInterceptor i : copy) i.onPreMarshalRequest(context);
+    }
+}
+```
+
+```java
+public interface UnmarshaledRequest {                       // context object (J s.22)
+    String getHost();    void setHost(String host);
+    long getPort();      void setPort(long port);
+    String getObjName(); void setObjName(String name);
+    String getMethod();  void setMethod(String name);
+    void addInfo(Object info);                              // security token, tx context
+}
+```
+
+| Benefits (I s.18) | Liabilities (I s.19) |
+| --- | --- |
+| extensibility and flexibility | complex design of APIs and semantics |
+| separation of concerns: functional vs meta path | malicious or erroneous interceptors |
+| monitoring and control (logging) | interception cascades, infinite recursion |
+| layer symmetry: client transform, server inverse | |
+| reusability | |
+
+- Known uses: all middleware, Glassfish, Tomcat, SharePoint, IE plugins (I s.21)
+- Links: Observer (registration), Command (callback), Strategy (order), Singleton (`theInstance()`), Proxy (dispatcher)
+
+### Broker
+
+```text
+Client -> Stub (client-side proxy) -> ORB (client) ~~~ ORB (server) -> Skeleton (server-side proxy) -> remote method
+          generated from IDL          marshal                          unmarshal
+ORB = kernel: marshalling, connection management, security          (I s.6, J s.4)
+```
+
+- POSA1 participants (not in slides): Client, Server, Broker, client/server proxies, Bridge
+- Pros (not in slides): location transparency, portability, interoperability
+- Cons (not in slides): indirection cost, fault tolerance, debugging
+- Interceptor plugs out-of-band services into the ORB
+
+### MVC
+
+- Model: core data and logic; View: shows it, observes Model; Controller: input for its View (D1 s.20)
+- Init: Model → View attaches → View makes Controller → Controller attaches (D1 s.26)
+- View owns Controller: controller is specific to that view's widgets; swap it to change response (Strategy) (POSA1, slide diagrams only)
+- Controller updated: e.g. model state disables a menu item
+
+```mermaid
+sequenceDiagram
+  actor U as User
+  participant C as Controller
+  participant M as Model
+  participant V as View
+  U->>C: handleEvent()
+  C->>M: service()
+  M->>M: notify()
+  M->>V: update()
+  V->>M: getData()
+  M->>C: update()
+  C->>M: getData()
+```
+
+### Patterns at a glance
+
+| Pattern | Intent | Structure keyword | When |
+| --- | --- | --- | --- |
+| Observer | one-to-many notify | Subject 0..* Observer, `update()` | unknown dependants |
+| Factory Method | subclass picks product | Creator `make()` overridden | framework can't know class |
+| Decorator | add duties dynamically | is-a + has-a Component | combinatorial subclasses |
+| Command | request as object | Invoker → Command → Receiver | undo, queue, callbacks |
+| Singleton | exactly one instance | private ctor, static `getInstance()` | one Company object |
+| Composite | treat part and whole alike | Composite ◇ 1..* Component | trees: AdSequence |
+| State | behaviour varies by state | Context → State subclasses | Campaign `calcCosts()` |
+| Strategy | swap algorithms | Context → Strategy subclasses | `evolve()` variants |
+| Adapter | convert an interface | Adapter implements Target, wraps Adaptee | right functionality, wrong interface |
+| Interceptor | transparent framework extension | Dispatcher, context, hooks | out-of-band services |
+
+| Principle (F s.29, H s.32) | Typified by |
+| --- | --- |
+| Program to interfaces, not implementation | Observer (all) |
+| Favour delegation / composition over inheritance | Decorator |
+| Open closed | Factory Method (all) |
+| Find what varies and encapsulate it | Factory Method, Decorator |
+
+```text
+Refactorings (M s.27; Kerievsky, not in slides)
+Replace Conditional Dispatcher with Command  if/else on action name -> Map<String, Handler>
+Replace Constructors with Creation Methods   5 Loan ctors -> Loan.createTermLoan(), createRevolver()
+Replace switch with polymorphism             Fowler ch.1: Movie price code -> Price subclasses (State)
+```
+
+### SOLID
+
+| | Principle | Lecture L example |
+| --- | --- | --- |
+| S | one reason to change (s.7) | one business function per class |
+| O | extend by adding code, not editing (s.9) | `DrawAllShapes` switch → `shape.Draw()` |
+| L | subtypes usable via base interface (s.17) | Square/Rectangle fails `unitTest` |
+| I | many client-specific interfaces (s.31) | segregate polluted interface |
+| D | depend on abstractions (s.24) | `copy(Reader, Writer)` |
+
+### Martin metrics
+
+```text
+Ca = fan-in   (modules depending on me)        Ce = fan-out (modules I depend on)
+I  = Ce / (Ca + Ce)    0 stable .. 1 instable                  (L s.46-47)
+A  = Na / Nc           abstract classes / all classes          (L s.52)
+D  = |A + I - 1|       0 on main sequence .. 1 far             (L s.53)
+ADP no cycles · SDP depend on I <= mine · SAP depend on A >= mine   (L s.55)
+
+  A
+ 1.0 |\                        zone of uselessness (1,1)
+     |  \
+     |    \   main sequence
+     |      \   A + I = 1
+     |        \
+     | zone of  \
+     | pain (0,0) \
+ 0.0 +-------------\------ I
+     0.0               1.0
+```
+
+- Saver: Ca 3, Ce 0, I 0, A 1, D 0; DocumentProcessor and both savers: Ca 0, Ce 1, I 1, A 0, D 0 (L s.38)
+- X/Y fix: new module with interface AC; X uses it, Y implements it (L s.49)
+- Zone names are Martin's, not in slides
+
+### UML notation
+
+```text
+CLASS                 + public  - private  # protected  ~ package     (C s.63)
+  A ------> B         association, navigable A to B
+  A <>----- B         aggregation (part shareable)
+  A <#>---- B         composition (whole owns, mult 1 or 0..1)
+  A ----|> B          generalisation (A is-a B)
+  A - - -|> I         realisation (A implements I)
+  A - - -> B          dependency
+  Order [p:Product] -- 0..1 OrderLine     qualified association
+  /teaches                                 derived association
+  {xor}  {self.n > 50 implies ...}         constraints, OCL
+USE CASE  base - - <<include>> - -> shared    variant - - <<extend>> - -> base
+SEQUENCE  frames: loop alt opt par region neg ref sd    [guard]
+COMMS     1: m1()  1.1: m2()  1.2: m3()   nested numbers
+STATE     event(args) [guard] / action    when(cond)  after(30 days)
+          composite, concurrent regions (dashed), (H) shallow history
+PACKAGE   P::R::C    <<import>> unqualified   <<access>> Q::E
+COMPONENT --O provided (lollipop)   --( required (socket)
+```
+
+## Practice
+
+Mock paper. 2 hours. Q1 and any two of Q2–Q5.
+
+### Q1 · Foundations (12 marks, compulsory)
+
+(a) What are the characteristics of good software? How might modularisation be measured? *[2]*
+
+(b) Critique the UML. Explain "weak extensibility mechanism" with an example. *[2]*
+
+(c) What does SOLID stand for? State the Dependency Inversion Principle and its benefits. Illustrate with a diagram. *[3]*
+
+(d) List four design principles embodied in design patterns, naming a pattern for each. Discuss one in your project. *[2]*
+
+(e) Describe weak packaging as a key contributor to monolithic construction (Greenfield and Short, 2004). *[3]*
+
+**Marking points**
+
+- (a) Usable, reliable, affordable, flexible, available [1]. MQ: intra- vs inter-cluster edges; also coupling/cohesion, Martin D [1].
+- (b) Bloat, linguistic incoherence, weak extensibility, poor semantics [1]. Stereotypes and profiles degrade the standard, tools ignore them: `<<persistent>>` means nothing outside one software house [1].
+- (c) SRP, OCP, LSP, ISP, DIP [½]. "Details depend on abstractions; abstractions not on details" [1]. Benefits: reusable policy, OCP mechanism, testable via fakes [½]. Diagram [1]:
+
+```mermaid
+classDiagram
+  class Reader {
+    <<interface>>
+    +read() int
+  }
+  class Writer {
+    <<interface>>
+    +write(int)
+  }
+  Copier ..> Reader
+  Copier ..> Writer
+  Reader <|.. KeyboardReader
+  Writer <|.. PrinterWriter
+```
+
+- (d) Four principles table above [1]. One concrete project example: interface plus swapped implementation [1].
+- (e) Components ship with unstated assumptions about components, relationships, architecture, processes [1]. So they can't be assembled; teams rebuild everything as one piece [1]. Plus platform-specific protocols, eager encapsulation, NIH [1].
+
+### Q2 · Interceptor (14 marks)
+
+Your gym-membership system is sold to franchises. Each wants its own audit logging and request encryption without the vendor changing the core.
+
+(a) State the context and problem the Interceptor addresses. Why not build every service in? *[2]*
+
+(b) Name the six participants with responsibilities. Draw a class diagram. *[4]*
+
+(c) Draw a sequence diagram: an audit interceptor registers, then a `PreMarshalOutRequest` event is dispatched to it. *[3]*
+
+(d) For the client side, list the interception points, classify each as Reader or Writer, and group them. *[2]*
+
+(e) Write Java for the OutRequest interceptor interface and the dispatcher's register and dispatch methods. *[2]*
+
+(f) Give one benefit and one liability. *[1]*
+
+**Marking points**
+
+- (a) Context: frameworks extended transparently [½]. Problem: add services without restructuring; existing apps unaffected; monitor and control [1]. Infeasible to integrate all at design time [½].
+- (b) ½ per participant (CRC table above) [3]; diagram with 0..* aggregation, realisation, context links [1].
+- (c) Lifelines Application, Framework, Dispatcher, AuditInterceptor, Context [1]; create + `register()` [1]; create context, `dispatch(ctx)`, `loop` of hooks, context calls, return [1]. Same shape as lecture I diagram.
+- (d) Table above [1]; OutRequest {Pre, PostMarshalOutRequest}, InReply {Pre, PostMarshalInReply} [1].
+- (e) Interface [1]; synchronized register/remove + clone-then-loop dispatch [1].
+- (f) Any from the table [½ + ½].
+
+### Q3 · Command (14 marks)
+
+(a) A remote has two columns of on/off buttons and one undo button. It drives vendor classes `Light` and `TV`. Draw the structure. Write a receiver, the invoker, `Command`, one concrete command and `main`. *[6]*
+
+(b) A CD player has Play and Stop buttons. Sketch code where `Button` does not know about `CDPlayer`. *[3]*
+
+(c) Critique a `CatalogApp` whose `executeActionAndGetResponse()` is an if/else chain on action names. Draw the design after Replace Conditional Dispatcher with Command; write the abstract handler. *[3]*
+
+(d) Why is Command "an object-oriented pattern for callbacks"? Where does Interceptor rely on this? *[2]*
+
+**Marking points**
+
+- (a) Diagram [2], code [4]: receiver, invoker with `on[]`, `off[]`, `undo` (lecture G snippet), interface, `LightOnCommand`, `main` wiring slots.
+
+```mermaid
+classDiagram
+  class Command {
+    <<interface>>
+    +execute()
+    +undo()
+  }
+  RemoteControl o-- "0..*" Command : slots
+  Command <|.. LightOnCommand
+  Command <|.. TVOffCommand
+  Command <|.. NoCommand
+  LightOnCommand --> Light : receiver
+  TVOffCommand --> TV : receiver
+  Client ..> RemoteControl : setCommand()
+```
+
+- (b) [3]
+
+```java
+class Button {                                   // knows only Command
+    private final Command command;
+    Button(Command command) { this.command = command; }
+    void press() { command.execute(); }
+}
+class PlayCommand implements Command {
+    private final CDPlayer player;
+    PlayCommand(CDPlayer player) { this.player = player; }
+    public void execute() { player.play(); }
+}
+Button play = new Button(new PlayCommand(cd));
+Button stop = new Button(new StopCommand(cd));
+```
+
+- (c) Critique: long method, grows per action, violates OCP and SRP, hard to test [1]. Diagram: `CatalogApp` → `Map<String, Handler>`; `Handler` ← `NewWorkshopHandler`, `AllWorkshopsHandler` [1]. Code [1]:
+
+```java
+public abstract class Handler {
+    protected final CatalogApp catalogApp;
+    public Handler(CatalogApp catalogApp) { this.catalogApp = catalogApp; }
+    public abstract HandlerResponse execute(Map parameters) throws Exception;
+}
+// CatalogApp: return handlers.get(actionName).execute(parameters);
+```
+
+- (d) Request (receiver + action) stored as an object, invoked later by someone who doesn't know the receiver [1]. Framework calls dispatcher, dispatcher calls interceptor hooks (I s.13) [1].
+
+### Q4 · Creational and structural patterns (14 marks)
+
+(a) Refactor the maze game's `CreateMaze()` to use Factory Method. Show only changed and new classes. *[4]*
+
+(b) Factory Method "acts as a dependency firewall". Illustrate with a scenario on your part (a) code. *[2]*
+
+(c) "All factory methods are creation methods, but not all creation methods are factory methods." Explain using the `Loan` constructors. *[2]*
+
+(d) Draw class and object adapters for `Shape`/`Circle`. Give one consequence of each. Code the object adapter. *[4]*
+
+(e) What does `new Header1(new Header2(new Footer1(new SalesTicket())))` print? Why prefer this to subclassing? *[2]*
+
+**Marking points**
+
+- (a) Four `virtual` make methods; `CreateMaze()` calls only them (lecture E snippet) [4].
+- (b) `BombedMazeGame` overrides `MakeWall`, `MakeRoom`; `CreateMaze()` untouched (OCP); add `GameFactory` so `main` stays clean too [2].
+- (c) Creation method: intention-revealing method returning an instance, e.g. `Loan.createTermLoan(…)`, `createRevolver(…)` over one private catch-all constructor [1]. Factory method: a creation method overridden polymorphically in subclasses [1].
+- (d) Lecture K diagram and code [3]. Class: one adaptee class, can override. Object: works with adaptee subclasses, harder to override [1].
+- (e) HEADER 1, HEADER 2, SALES TICKET, FOOTER 1 [1]. No subclass explosion; order set at run time by the factory (F s.20) [1].
+
+### Q5 · Architecture, statecharts, metrics (14 marks)
+
+(a) Describe MVC and its intent. Draw a sequence diagram of general runtime behaviour. Why does the View own its Controller? *[4]*
+
+(b) Campaign's Active state has concurrent regions Running and Monitoring with shallow history. Draw it. Write `authorised(authorisationCode)`. *[4]*
+
+(c) Dependencies: `ui → billing`, `ui → pricing`, `billing → pricing`, `billing → persistence`, `persistence → pricing`.
+
+| Package | Nc | Na |
+| --- | --- | --- |
+| ui | 4 | 0 |
+| billing | 6 | 1 |
+| pricing | 5 | 4 |
+| persistence | 4 | 0 |
+
+(i) Compute Ca, Ce, I, A, D. *[3]* (ii) Check ADP, SDP, SAP. *[1]* (iii) Remove any violation; recompute changed packages. *[2]*
+
+**Marking points**
+
+- (a) Model / View / Controller roles; intent: one model, many consistent views [1]. Runtime sequence (cheat sheet) [2]. Controller tied to view's widgets; swappable Strategy [1].
+- (b) Statechart in lecture C with H in both regions [2]. Code [2]:
+
+```java
+public void authorised(String authorisationCode) {
+    if (state == State.COMMISSIONED && contractSigned) {   // trigger + guard
+        setCampaignActive();                               // action
+        state = State.ACTIVE;
+    }
+}
+```
+
+- (c)(i) [3]
+
+| Package | Ca | Ce | I | A | D |
+| --- | --- | --- | --- | --- | --- |
+| ui | 0 | 2 | 2/2 = 1 | 0/4 = 0 | \|0 + 1 − 1\| = 0 |
+| billing | 1 | 2 | 2/3 ≈ 0.67 | 1/6 ≈ 0.17 | \|1/6 + 2/3 − 1\| = 1/6 ≈ 0.17 |
+| pricing | 3 | 0 | 0/3 = 0 | 4/5 = 0.8 | \|0.8 + 0 − 1\| = 0.2 |
+| persistence | 1 | 1 | 1/2 = 0.5 | 0/4 = 0 | \|0 + 0.5 − 1\| = 0.5 |
+
+Check: ΣCa = 5 = ΣCe = 5 = edges.
+
+- (c)(ii) ADP ok: no cycle. SDP ok: every edge goes to lower I. SAP fails: billing (A 0.17) → persistence (A 0) [1].
+- (c)(iii) DIP: new package `store` with interface `InvoiceStore`; billing → store, persistence → store; drop billing → persistence [1].
+
+```text
+ui --------------------------------> pricing (I 0, A 0.8)
+ |                                     ^   ^
+ v                                     |   |
+billing -------------------------------+   |
+ |                                         |
+ v                                         |
+store (I 0, A 1) <-------- persistence ----+
+store:       Ca 2, Ce 0, I 0, A 1/1 = 1, D 0
+persistence: Ca 0, Ce 2, I 1, A 0,       D 0
+billing:     Ca 1, Ce 2, I 0.67, D 0.17 (same)
+mean D 0.87/4 = 0.22  ->  0.37/5 = 0.07
+```
+
+[1]
+
+### Past paper drill
+
+Interceptor has never been examined: it is new to this module, so expect it to replace a CS5721 question.
+
+| Paper | Q | Topic | Lecture |
+| --- | --- | --- | --- |
+| [Final 23/24](pdf/sd/FinalCS5721AY2324.pdf) | 1a–c | good software, UML critique, SOLID/DIP | A, C s.64, L |
+| [Final 23/24](pdf/sd/FinalCS5721AY2324.pdf) | 1d, 1f | four principles; weak packaging | F s.29, D3 |
+| [Final 23/24](pdf/sd/FinalCS5721AY2324.pdf) | 2 | Composite: AdSequence, safety vs transparency | H s.13–19 |
+| [Final 23/24](pdf/sd/FinalCS5721AY2324.pdf) | 3 | Command remote, CD player, Conditional Dispatcher | G |
+| [Final 23/24](pdf/sd/FinalCS5721AY2324.pdf) | 4 | MVC structure, init, runtime; architecture | D1 |
+| [Final 23/24](pdf/sd/FinalCS5721AY2324.pdf) | 5 | Factory Method maze, firewall, Creation Methods | E |
+| [Final 22/23](pdf/sd/FinalCS5721Sem1AY2223.pdf) | 1 | architecture, package diagram, MVC | D1, M |
+| [Final 22/23](pdf/sd/FinalCS5721Sem1AY2223.pdf) | 2 | four principles; Command smart home | H s.32, G |
+| [Final 22/23](pdf/sd/FinalCS5721Sem1AY2223.pdf) | 3 | CD player; Fowler movie → State; Campaign statechart | G, H, C s.44–48 |
+| [Final 22/23](pdf/sd/FinalCS5721Sem1AY2223.pdf) | 4 | Agate use cases, class diagram, sequence | B, C |
+| [Final 22/23](pdf/sd/FinalCS5721Sem1AY2223.pdf) | 5 | factory vs creation methods; maze | E |
+| [Midterm 24/25](pdf/sd/CS5721-Midterm-Sem1AY2425-HANDOUT.pdf) | 1–2 | include/extend; use case class diagram steps | B s.29–31, s.42–53 |
+| [Midterm 24/25](pdf/sd/CS5721-Midterm-Sem1AY2425-HANDOUT.pdf) | 3–6 | qualified assoc., subtyping, frames, `authorised()` | C |
+| [Midterm 24/25](pdf/sd/CS5721-Midterm-Sem1AY2425-HANDOUT.pdf) | 7–10 | principles, Observer, MVC init | H, D2, D1 |
+| [Midterm 26/27](https://learn.ul.ie/d2l/le/content/91675/viewContent/1437144/View) | 1–3 | polymorphism (Fowler), good software + MQ, DbC/CBD | A |
+| [Midterm 26/27](https://learn.ul.ie/d2l/le/content/91675/viewContent/1437144/View) | 4–7 | extension point, UML extensibility, qualified code, statechart | B, C |
+| [Midterm 26/27](https://learn.ul.ie/d2l/le/content/91675/viewContent/1437144/View) | 8–10 | architecture, MVC runtime, Observer issues | D1, D2 |
