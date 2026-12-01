@@ -38,12 +38,12 @@ MicroValid: Cojocaru, Uta & Oprescu (2019), "MicroValid: A Validation Framework 
 
 Plan page: https://claude.ai/artifact/XvXfUZpNkGT4WNRU31NzKn
 
-| Person | Code | Report section (marks) |
+| Person | Code (repo split of 29–30 Nov) | Report section (marks) |
 | --- | --- | --- |
-| Dhruv | Member service | Porting approach: Chen steps, DFDs, key microservice properties (4) |
-| Bharat | Membership and Attendance services | Monolith description (1), microservices architecture diagram (2) |
-| Dinesh | Scheduling service | Implementation excerpts (3), evaluation of the approach (2) |
-| **Chirag** | **Billing service (Charge, Invoice), Spring Cloud Gateway with the Interceptor logging, Docker Compose, metric scripts** | **Quality evaluation with MicroValid and metrics (3)** |
+| Dhruv | Membership service (merged #191, #192), Chen DFDs for Membership (#193) | Porting approach: Chen steps, DFDs, key microservice properties (4) |
+| Bharat | Scheduling service (shared with Dinesh, #195) | Monolith description (1), microservices architecture diagram (2) |
+| Dinesh | Member and Attendance services, the shared Notification adapter, the microservices metrics CI job (#194) | Implementation excerpts (3), evaluation of the approach (2) |
+| **Chirag** | **Gateway, Compose, Railway (done, #182, #189); Billing service to the contract in `code/microservices/membership/README.md`** | **Quality evaluation with MicroValid and metrics (3)** |
 | All | purified DFD (Chen step 1) | own contribution paragraph, reflection, GenAI prompts, references |
 
 Decisions: same repo (`services/` modules beside the untouched `code/` monolith), REST between services, a JSON store per service, Spring Cloud Gateway, report Chen's raw candidates but deploy the regrouped services. No team call planned (29 Nov); the DFD still needs drawing before service boundaries are final. Gateway and Compose don't depend on it and can start first. Target: code freeze Sun 6 Dec, submit Tue 8 Dec night.
