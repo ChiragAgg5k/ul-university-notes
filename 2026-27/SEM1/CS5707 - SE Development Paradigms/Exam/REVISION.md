@@ -102,7 +102,7 @@ git pull origin main     # before push; may cause a conflict
 git push origin main     # when stable. Never use --force
 ```
 
-- Branching: painful in SVN, trivial in Git ([p23](pdf/dp/config-mgt-lecture-slides-notes.pdf#page=23))
+- Branching: painful in SVN, trivial in Git ([p18](pdf/dp/config-mgt-lecture-slides-notes.pdf#page=18))
 - Darcs is written in Haskell
 - Dropbox: no merge, "last writer wins" ([p38](pdf/dp/config-mgt-lecture-slides-notes.pdf#page=38))
 - Agile still needs CM: acceptance tests are versioned too
@@ -140,7 +140,7 @@ Move ≙ MoveUp ∨ MoveDown ∨ StableState
 | `x'` | value after the operation |
 | below the line | invariants or predicates |
 
-- [What's missing? p14](pdf/dp/formal-methods-lecture-slides-notes.pdf#page=14): a man fell down a lift shaft
+- [What's missing? p15](pdf/dp/formal-methods-lecture-slides-notes.pdf#page=15): a man fell down a lift shaft
 - The Z spec has no door operations at all
 
 ### L5 · Functional programming
@@ -279,13 +279,13 @@ actual     ████████     +19% time   ← slower
 
 | Evidence | Fact |
 | --- | --- |
-| Security ([p22](pdf/dp/genai-lecture-slides-notes.pdf#page=22)) | 170/1,645 Lovable apps, same flaw |
+| Security ([p23](pdf/dp/genai-lecture-slides-notes.pdf#page=23)) | 170/1,645 Lovable apps, same flaw |
 | ROI ([p24](pdf/dp/genai-lecture-slides-notes.pdf#page=24)) | Goldman: Claude Code, GitHub for engineers only |
 | SPACE ([p26](pdf/dp/genai-lecture-slides-notes.pdf#page=26)) | Afroz 2025, 415 people: productivity paradox |
 | CGO ([p27](pdf/dp/genai-lecture-slides-notes.pdf#page=27)) | pass@1 +3 points (71.6 → 74.6) |
 | Karpathy | hand-wrote it; agents "net unhelpful" |
 
-- R script failed on a C++-style comment ([p31](pdf/dp/genai-lecture-slides-notes.pdf#page=31))
+- R script failed on a C++-style comment ([p34](pdf/dp/genai-lecture-slides-notes.pdf#page=34))
 - Agent wrote PowerShell, not Python ([p39](pdf/dp/genai-lecture-slides-notes.pdf#page=39))
 - All versions: the same O(n) algorithm ([p49](pdf/dp/genai-lecture-slides-notes.pdf#page=49))
 - An agent is "think aloud", not a pair programmer
@@ -603,7 +603,7 @@ Trace `?- fibtr(4, F).` Why does `fib(40, N)` fail?
 fibtr(4,F) → fib1(4,0,1,F) → fib1(3,1,1,F) → fib1(2,1,2,F)
            → fib1(1,2,3,F) → fib1(0,3,5,F) ≡ fib1(0,Answer,_,Answer) → F = 3
 args = (N, current, next, Answer), same as Haskell fib'
-fib(40,N): two calls per level → 3.4M choice points → stack limit exceeded
+fib(40,N): slide shows 3,485,204 choice points, then stack limit exceeded
 ```
 
 ### Q20 · OOP features

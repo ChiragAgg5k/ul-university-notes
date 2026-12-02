@@ -58,10 +58,10 @@ Lifecycles, requirements, then use case realisation: from use cases to an analys
 - CRC: many collaborators = high coupling (s.50)
 
 ```text
-[Member] --- (Borrow copy) - - <<include>> - -> (Validate member)
+[Member] --- (Borrow copy) - - <<include>> - -> (Check for reservation)
                   ^
-                  | <<extend>>   condition: fines owed
-             (Pay fine)          extension point: "check fines"
+                  | <<extend>>   condition: too many books on loan
+             (Refuse loan)
 
 Use case realisation (s.42-53)
 1 candidate classes (DDD nouns vs RDD responsibilities)
@@ -104,25 +104,31 @@ class Order {                      // Order [Product] -> 0..1 OrderLine (s.11)
 }
 ```
 
-Campaign, final statechart (s.44–48; labels from Bennett, slide is an image):
+Campaign, final statechart (s.48):
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Commissioned
-  Commissioned --> Active : authorised(code) [contract signed] / setCampaignActive()
+  [*] --> Commissioned : / assignManager() assignStaff()
+  Commissioned --> Active : authorised(authorisationCode) [contract signed] / setCampaignActive()
+  Commissioned --> Completed : campaignCancelled / calculateCosts() prepareFinalStatement()
   state Active {
     [*] --> Survey
-    Survey --> Evaluation : surveyComplete()
-    Evaluation --> Survey : runSurvey()
+    Survey --> Evaluation : surveyComplete
+    Evaluation --> Survey : runSurvey
     --
     [*] --> AdvertPreparation
-    AdvertPreparation --> Scheduling : advertApproved() / authorise()
-    Scheduling --> RunningAdverts : confirmSchedule()
-    RunningAdverts --> AdvertPreparation : extendCampaign() / modifyBudget()
+    AdvertPreparation --> Scheduling : advertsApproved / authorise
+    Scheduling --> RunningAdverts : confirmSchedule
+    RunningAdverts --> AdvertPreparation : extendCampaign / modifyBudget
   }
-  Active --> Suspended : suspendCampaign() / stopAdverts()
-  Suspended --> Active : resumeCampaign()
-  Active --> Completed : campaignCompleted()
+  Active --> Suspended : suspendCampaign() / stopAdverts
+  Suspended --> Active : resumeCampaign (to H in each region)
+  Active --> Completed : campaignCancelled / cancelSchedule() calculateCosts() prepareFinalStatement()
+  Active --> Completed : campaignCompleted / prepareFinalStatement()
+  Completed --> Completed : paymentReceived(payment) [paymentDue - payment > 0]
+  Completed --> Paid : paymentReceived(payment) [paymentDue - payment = 0]
+  Completed --> Paid : paymentReceived(payment) [paymentDue - payment < 0] / generateRefund
+  Paid --> [*] : archiveCampaign / unassignStaff() unassignManager()
 ```
 
 On paper: draw a shallow history (H) in each region so `resumeCampaign()` re-enters the last substate.
@@ -303,7 +309,7 @@ new WithCheese(new WithCheese(new SmallPizza())).cost();  // 8+3+3 = 14
 - Consequences: decoupled, first-class, macro, easy to add (s.15)
 - Smart vs dumb commands; Memento for undo (s.16)
 - `NoCommand` fills empty slots (code p.5)
-- Refactoring named only: Replace Conditional Dispatcher (s.2)
+- Refactoring named only: Replace Conditional Dispatcher (M s.27)
 
 ```mermaid
 sequenceDiagram
@@ -352,13 +358,15 @@ Four GoF patterns from Bennett ch. 15, then the catalogue: purpose (creational, 
 - Strategy: same structure, choice of algorithms (s.23)
 - Alexander: problem plus reusable core solution (s.26)
 
-Two orthogonal hierarchies joined (s.13; 23/24 Q2):
+Two orthogonal hierarchies joined (s.13; 23/24 Q2). Drawn transparent, as on s.13: add/remove on MediaClip.
 
 ```mermaid
 classDiagram
   class MediaClip {
     <<abstract>>
     +play()
+    +add(MediaClip)
+    +remove(MediaClip)
   }
   class AdSequence {
     +play()
@@ -526,7 +534,7 @@ Yourdon and Constantine, then Coad and Yourdon coupling and cohesion; component 
 - `<<import>>` unqualified; `<<access>>` needs `Q::E` (s.12)
 - Component = code view, types, lollipops (s.17–19)
 - Deployment = physical/process view, nodes, artefacts (s.20–22)
-- Microservices in summary: Chen et al. paper talk (s.26)
+- Module summary: the topic checklist for the exam (s.26)
 
 ```text
 COMPONENT (development view, TYPES)       DEPLOYMENT (physical view, INSTANCES)
@@ -554,7 +562,7 @@ classDiagram
     +remove(Interceptor)
     +dispatch(context)
   }
-  ConcreteFramework "1" o-- "1..*" Dispatcher : owns
+  ConcreteFramework "1" *-- "*" Dispatcher : owns
   Dispatcher o-- "0..*" Interceptor : callbacks
   Interceptor <|.. ConcreteInterceptor
   Interceptor <|.. Dispatcher

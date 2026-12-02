@@ -109,7 +109,7 @@ flowchart LR
 ### L4 · Common faults
 [Slides](pdf/cc/lecture-4-w04-common-faults.pdf) · Sun 6 Dec
 
-Key: [Race p.6](pdf/cc/lecture-4-w04-common-faults.pdf#page=6) · [Semaphore p.13](pdf/cc/lecture-4-w04-common-faults.pdf#page=13) · [Deadlock p.23](pdf/cc/lecture-4-w04-common-faults.pdf#page=23) · [Livelock p.30](pdf/cc/lecture-4-w04-common-faults.pdf#page=30)
+Key: [Race p.6](pdf/cc/lecture-4-w04-common-faults.pdf#page=6) · [Semaphore p.14](pdf/cc/lecture-4-w04-common-faults.pdf#page=14) · [Deadlock p.23](pdf/cc/lecture-4-w04-common-faults.pdf#page=23) · [Livelock p.28](pdf/cc/lecture-4-w04-common-faults.pdf#page=28)
 
 ```text
 Race: withdraw(600) || withdraw(500), balance 1000
