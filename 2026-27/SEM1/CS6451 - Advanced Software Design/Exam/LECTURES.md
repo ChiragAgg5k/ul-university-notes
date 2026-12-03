@@ -1,30 +1,39 @@
 ## A · Good software and OO recap
 [Slides](https://learn.ul.ie/d2l/le/content/91675/viewContent/1401873/View) · 65 slides
 
-**Likely in the exam:** characteristics of good software and the Stevens and Pooley summary (23/24 Q1a, midterm 26/27 Q2), measuring modularisation with MQ, interfaces with pre/postconditions and CBD via Meyer (midterm 26/27 Q3; M s.26 item 3), syntax versus semantics, polymorphism with and without, including Fowler's movie rental (midterm 26/27 Q1), and UML benefits and liabilities (23/24 Q1b).
+This lecture sets the vocabulary for the whole module. It asks what makes software "good" and answers mostly in terms of structure: how a system is split into parts and how those parts depend on each other. That matters because most of a system's cost comes after it ships, when people have to read and change it. The sections cover: what good software and good modules are; why we draw designs in UML at all; interfaces as contracts; Design by Contract and component reuse; and polymorphism as the OO tool that makes change cheap.
 
 ### Good software and modules
 
+Before talking about patterns, you need a target. This section gives the qualities of good software and the structural ideas (modules, dependencies, cohesion, encapsulation) used to judge a design for the rest of the module.
+
 > Good systems should be **usable, reliable (bug free), affordable, flexible, and available** (s.23).
 
-Why design matters: maintenance is **50–70%** of lifecycle budget, and **50%** of maintenance is **comprehension**.
+**Why design matters.** Maintenance is **50–70%** of the lifecycle budget, and **50%** of maintenance is **comprehension**: just working out what the code does. A design that is easy to understand saves money on every later change.
 
-**Parnas** (early 1970s): a system is a collection of **modules** (file, class, package, library, subsystem), each hiding a design decision likely to change. "The connections between modules are the **assumptions** which the modules make about each other" (s.29), so document assumptions in interfaces and check them, ideally automatically.
+**Modules (Parnas, early 1970s).** A **module** is any unit you can treat as one piece: a file, class, package, library or subsystem. Parnas said each module should hide one design decision that is likely to change, so when it changes, only that module is touched. "The connections between modules are the **assumptions** which the modules make about each other" (s.29). For example, if module A assumes B returns a sorted list, that assumption is a hidden connection; if B stops sorting, A breaks. So write those assumptions into the interface and check them, ideally automatically.
 
-Measuring modularisation: **MQ (Modularisation Quality)** (Mancoridis et al.) scores a decomposition high when intra-module links (cohesion) are many and inter-module links (coupling) few. Supporting measures: fan-in/fan-out, McCabe cyclomatic complexity, duplicated code.
+**Measuring modularisation.** Two words first. **Cohesion** is how strongly the things *inside* one module belong together. **Coupling** is how strongly *separate* modules depend on each other. Good designs have high cohesion and low coupling. **MQ (Modularisation Quality)** (Mancoridis et al.) turns this into a score: a decomposition scores high when links inside modules (cohesion) are many and links between modules (coupling) are few. Supporting measures:
+- **fan-in / fan-out**: how many modules call this one / how many this one calls;
+- **McCabe cyclomatic complexity**: the number of independent paths through code (more branches, higher number);
+- **duplicated code**.
 
-Definitions (s.25, s.36), learn word for word:
-- **A depends on B** if a change to B could require a change to A (A client, B server). Avoid **circular** dependencies: neither module can change or be reused without the other.
+**Definitions** (s.25, s.36). Learn these word for word:
+- **A depends on B** if a change to B could require a change to A (A is the client, B the server). Avoid **circular** dependencies: neither module can then change or be reused without the other.
 - **High cohesion**: the module's interface provides an abstraction of some intuitively understood concept.
 - **Abstraction**: a client **does not need** to know more than is in the interface.
 - **Encapsulation**: a client **is not allowed** to know more than is in the interface.
 - **Information hiding** = encapsulation + abstraction.
 
-Stevens and Pooley (s.37), the model answer:
+The difference between abstraction and encapsulation is "need not" versus "may not". A car's pedals are an abstraction (you do not need to know about the engine); a sealed bonnet is encapsulation (you are not allowed to touch the engine).
+
+Stevens and Pooley (s.37) pull it together. This is the model answer:
 
 > A good system consists of **encapsulated modules** with **high cohesion** and **managed dependencies** that are at the **correct level of abstraction**. The services provided by the system are clearly specified through **interfaces**.
 
 ### Benefits and liabilities of a design notation (UML)
+
+The module models designs in **UML** (Unified Modelling Language), the standard set of diagrams for OO systems. Drawing a design before coding costs time, so it is worth knowing what you get for it and what it costs.
 
 | Benefits (s.19) | Liabilities (s.20) |
 | --- | --- |
@@ -34,15 +43,19 @@ Stevens and Pooley (s.37), the model answer:
 | stress-test the design before construction; bugs cheaper to fix at design time | managers rewarded for code, not design |
 | move from artisan to factory-level production | agile approaches tend to dislike UML |
 
+Takeaway: a design notation pays off when the system is big or the team is spread out; it costs most when diagrams are not kept up to date with the code.
+
 The four-point UML critique (weak extensibility, bloat, linguistic incoherence, poor semantics) is in lecture C.
 
 ### Interfaces as contracts
 
-An interface is a **contract**: methods the provider must provide and the client may use (s.26). One class can offer several interfaces, one per client perspective (car sharing: `IEnquirer`, `ICarSharer`, both implemented by `Person`). A client typed by an interface can only call what it promises.
+The Stevens and Pooley definition ends with "specified through interfaces". This section explains what an interface promises and, importantly, what a compiler can and cannot check about that promise.
 
-The services a module **requires** are its **context dependencies**; provided interfaces plus context dependencies form its contract (s.31).
+An interface is a **contract**: the methods the provider must provide and the client may use (s.26). One class can offer several interfaces, one per kind of client. In a car-sharing system, `Person` implements both `IEnquirer` (for someone just asking about trips) and `ICarSharer` (for someone sharing a car). A client typed by an interface can only call what that interface promises, so it cannot accidentally depend on the rest of `Person`.
 
-**Syntax versus semantics** (s.30). Server: `+ debit(amount: integer, accountNo: integer): integer`; Jim has 100 in account 176588932.
+The services a module **requires** from others are its **context dependencies**. Its provided interfaces plus its context dependencies form its full contract (s.31).
+
+**Syntax versus semantics** (s.30). **Syntax** is whether a call has the right form (right number and types of arguments). **Semantics** is whether it means the right thing. Take the server operation `+ debit(amount: integer, accountNo: integer): integer`, where Jim has 100 in account 176588932.
 
 | Client call | Syntactically correct | Semantically correct |
 | --- | --- | --- |
@@ -50,11 +63,11 @@ The services a module **requires** are its **context dependencies**; provided in
 | `debit(100.00, 176588932)` | no (not an integer) | yes |
 | `debit(176588932, 100)` | yes | no (arguments swapped) |
 
-**Compilers enforce syntax, not semantics**, so contracts need more than signatures.
+The third row is the dangerous one: it compiles, then debits 176 million from account 100. **Compilers enforce syntax, not semantics**, so a contract needs more than method signatures. The next section adds that "more".
 
 ### Design by Contract and CBD
 
-Pre- and postconditions are the contract's fine print (s.33). `debit(amount)` on `Account`:
+**Design by Contract** (Meyer) writes the meaning of an operation down as conditions, so that both sides know who is responsible for what. A **precondition** is what must be true *before* the call (the client's job). A **postcondition** is what will be true *after* it (the provider's job). They are the contract's fine print (s.33). For `debit(amount)` on `Account`:
 
 ```text
 Pre:  balance - amount > overdraftLimit
@@ -63,15 +76,31 @@ Post: balance decremented by amount; transaction persisted; transaction logged
 
 Worked example, balance 100, limit -50: `debit(120)` gives -20 > -50, so it must succeed; `debit(200)` gives -100, precondition fails, the server has no obligation.
 
-Rules (s.34): precondition false → provider has **no obligation**; precondition true → provider **guarantees** the postcondition; the **client** ensures the precondition, which removes **defensive programming**. Meyer, "Design by Contract" (1992), led to **Eiffel**. Subclass rules ("demand no more, promise no less") are in lecture C.
+The rules (s.34):
+- precondition false → the provider has **no obligation** (it may do anything);
+- precondition true → the provider **guarantees** the postcondition;
+- the **client** ensures the precondition.
 
-**Component-Based Development** (s.38): a highly cohesive, loosely coupled module with several interfaces can be **reused or replaced** as a pluggable component, provided it fits the architecture it was built for (**architecture-centric CBD**). To realise CBD (midterm 26/27 Q3) components must ship with **complete contracts**: provided and required interfaces, pre/postconditions and invariants, not just signatures (syntax cannot stop semantic misuse); clients must stop relying on undocumented assumptions (Parnas); contracts should be checked automatically. Weak packaging (D3) is the same problem.
+Why bother: without this split, both sides check everything "just in case", which is called **defensive programming** and clutters code with duplicated checks. With a contract, each check lives in exactly one place. Meyer's "Design by Contract" (1992) led to the **Eiffel** language, which checks contracts at run time. The rules for subclasses ("demand no more, promise no less") are in lecture C.
+
+**Component-Based Development (CBD)** is the idea of building systems by plugging together ready-made parts, like hardware boards (s.38). A highly cohesive, loosely coupled module with several interfaces can be **reused or replaced** as a pluggable **component**, provided it fits the architecture it was built for (**architecture-centric CBD**).
+
+What has to change to make CBD real (midterm 26/27 Q3):
+- components must ship with **complete contracts**: provided and required interfaces, pre/postconditions and **invariants** (conditions that must always hold for the object, e.g. "balance is never below the overdraft limit"), not just signatures, because syntax cannot stop semantic misuse;
+- clients must stop relying on undocumented assumptions (Parnas);
+- contracts should be checked automatically.
+
+Weak packaging (lecture D3) is the same problem seen from the other side: components ship without these contracts, so they cannot be assembled.
 
 ### Polymorphism with and without
 
+Contracts make a component safe to use. Polymorphism makes the client safe from change: it lets you add new kinds of object without editing the code that uses them. That is why it keeps coming back in exam questions about "supporting evolution".
+
 > Polymorphism: **"one interface, multiple methods"** (s.56). Compile time: overloading. Run time: overriding, i.e. **dynamic (late) binding**, choosing the code to run by the object's type at run time.
 
-With polymorphism (interface or abstract superclass):
+**Overloading** is several methods with the same name but different parameters, chosen by the compiler. **Overriding** is a subclass replacing a superclass method; which version runs is decided only when the program runs, by looking at the real object. That run-time choice is dynamic binding.
+
+With polymorphism (an interface or abstract superclass):
 
 ```java
 interface IDraw { void draw(); }
@@ -82,7 +111,7 @@ List<IDraw> shapes = List.of(new Circle(), new Square());
 for (IDraw s : shapes) s.draw();          // dynamic binding picks the method
 ```
 
-Without polymorphism, type tests (s.51–53):
+Without polymorphism, the client must test types itself (s.51–53):
 
 ```java
 for (Object o : list) {
@@ -91,9 +120,14 @@ for (Object o : list) {
 }                                  // o.draw() will not compile: Object has no draw()
 ```
 
-Problems: adding `Triangle` forces a change to the client's **core business logic**; each `if` raises **McCabe cyclomatic complexity**, V(G) = decisions + 1. Here for, if, else-if give V(G) = 4, and Triangle makes it 5; the polymorphic loop stays at 2. The other non-polymorphic option, one list and one loop per type, **duplicates business logic** (up to 30% of codebases are duplicates).
+**What goes wrong without it.**
+- Adding `Triangle` forces a change to the client's **core business logic**.
+- Each `if` raises **McCabe cyclomatic complexity**, V(G) = decisions + 1. Here `for`, `if`, `else if` are three decisions, so V(G) = 4; Triangle makes it 5. The polymorphic loop has one decision, so it stays at 2.
+- The other non-polymorphic option, one list and one loop per type, **duplicates business logic** (up to 30% of codebases are duplicates).
 
-Benefits (s.57): with a supertype, server-side change (new subclass) has minimal client impact, so polymorphism supports **extensibility and evolution**. In C++ the base method must be `virtual`, otherwise `Shape* s = new Circle(); s->draw();` runs `Shape::draw()`; in Java non-static, non-final, non-private methods are virtual by default.
+**Benefits** (s.57): with a supertype, a server-side change (a new subclass) has minimal client impact, so polymorphism supports **extensibility and evolution**.
+
+Language detail: a method that can be overridden with dynamic binding is called **virtual**. In C++ the base method must be declared `virtual`; otherwise `Shape* s = new Circle(); s->draw();` runs `Shape::draw()`. In Java non-static, non-final, non-private methods are virtual by default.
 
 Pay example (s.59): `:PaySlip` sends `calculatePay()` to hourly, weekly and monthly paid employees; same message, three methods. Fowler's movie rental (midterm 26/27 Q1) is worked in lecture H: the `priceCode` switch becomes a `Price` hierarchy, so a new category is a new subclass and `statement()` never changes.
 
@@ -114,20 +148,25 @@ Pay example (s.59): `:PaySlip` sends `calculatePay()` to hourly, weekly and mont
 ## B · Requirements and analysis
 [Slides](https://learn.ul.ie/d2l/le/content/91675/viewContent/1409976/View) · 58 slides
 
-**Likely in the exam:** use case diagrams (22/23 Q4a), `<<include>>` versus `<<extend>>` and extension points (midterm 24/25 Q1, 26/27 Q4), and the seven steps from use case realisation to the analysis class diagram (midterm 24/25 Q2, 22/23 Q4b); NFRs and lifecycles are on the module summary (M s.26).
+Before you can design classes you need to know what the system must do. This lecture covers how requirements are captured as **use cases** (stories of someone using the system) and how those use cases are turned, step by step, into a first **class diagram**. It solves the gap between "what the customer said" and "what classes we write". The sections go: lifecycles and kinds of requirement; use case basics with a library example; the `<<include>>` and `<<extend>>` relationships; and the seven steps from use cases to an analysis class diagram.
 
 ### Lifecycles and requirements in brief
 
-- **RUP**: use case driven, architecture centric, iterative and incremental; phases Inception, Elaboration, Construction, Transition; strong up-front design. **Agile Manifesto**: individuals and interactions over processes and tools; working software over comprehensive documentation; customer collaboration over contract negotiation; responding to change over following a plan. XP adds TDD, refactoring, pair programming. Large agile projects still sketch UML in architecture workshops.
-- **Functional** requirements: what the system does (credit, debit). **NFRs**: availability, reliability, performance, extensibility. Gorton splits NFRs into quality attributes ("ilities"), business constraints (Sarbanes-Oxley) and technical constraints (must use Java).
+Requirements work happens inside some development process, so this section first names the two processes the module contrasts, then the kinds of requirement and what a requirements model contains.
+
+- **RUP** (Rational Unified Process): use case driven, architecture centric, iterative and incremental; phases Inception, Elaboration, Construction, Transition; strong up-front design.
+- **Agile Manifesto**: individuals and interactions over processes and tools; working software over comprehensive documentation; customer collaboration over contract negotiation; responding to change over following a plan. XP adds TDD, refactoring, pair programming. Large agile projects still sketch UML in architecture workshops.
+- **Functional** requirements: what the system does (credit, debit). **NFRs** (non-functional requirements): how well it does it, e.g. availability, reliability, performance, extensibility. Gorton splits NFRs into quality attributes ("ilities"), business constraints (Sarbanes-Oxley, a US financial-reporting law) and technical constraints (must use Java).
 - **Requirements model** = use case diagram + use case descriptions + NFRs + prototypes.
 
 ### Use cases: rules and the library example
 
+A use case diagram is the one-page picture of who uses the system and for what. It is deliberately simple so customers can read it.
+
 - A **use case** is a coherent unit of functionality done with the system's support; name it with a verb ("Borrow copy of book").
-- An **actor** is a **role** played by anything external (person, system, device). **Primary** actors get value; **secondary** take part without benefit.
-- A scenario is an instance of a use case; each use case has a textual description.
-- Identifying them: find actors; for each, what they need; estimate risk and time; prioritise by risk into iterations; walk the use cases to validate (they give system tests).
+- An **actor** is a **role** played by anything external (person, system, device). One person can play several roles. **Primary** actors get value from the use case; **secondary** actors take part without benefit.
+- A **scenario** is one instance of a use case (one particular run through it); each use case has a textual description.
+- How to find them: find the actors; for each, ask what they need; estimate risk and time; prioritise by risk into iterations; walk the use cases to validate them (they also give you system tests).
 
 Library: members borrow up to six items for three weeks, staff up to 12, only staff borrow journals.
 
@@ -157,11 +196,13 @@ flowchart LR
   LI --- U8
 ```
 
-On paper: stick-figure actors outside a system box, ovals inside, plain lines.
+Notice the actors are roles (BookBorrower, JournalBorrower), not job titles: a staff member plays both. On paper: stick-figure actors outside a system box, ovals inside, plain lines.
 
 ### `<<include>>`, `<<extend>>` and generalisation
 
-**`<<include>>`** (s.29): factors out **common, mandatory** behaviour; arrow **from base to included**; always runs.
+Once you have several use cases you notice overlap (two use cases do the same check) and variation (sometimes a use case goes a different way). UML has two relationships for these, and mixing them up is a classic exam mistake.
+
+**`<<include>>`** factors out **common, mandatory** behaviour, like a function that two use cases both call. The arrow goes **from the base to the included** use case, and the included part always runs (s.29).
 
 ```mermaid
 flowchart LR
@@ -171,7 +212,7 @@ flowchart LR
   E -. "include" .-> C
 ```
 
-**`<<extend>>`** (s.30–31): a main use case plus **optional variant** behaviour; arrow **from extension to base**. The description states the **condition** and the **extension point**, the place in the base flow where the condition is tested and behaviour diverges. The base stays unaware of, and complete without, the extension.
+**`<<extend>>`** adds an **optional variant** to a main use case, like a detour that is taken only under some condition. The arrow goes **from the extension to the base** (s.30–31). The description states the **condition** and the **extension point**. An extension point is a named place in the base flow where the condition is tested and, if true, behaviour diverges. The base stays unaware of, and complete without, the extension.
 
 ```mermaid
 flowchart LR
@@ -188,13 +229,19 @@ On paper: a line across the base oval with "extension points" listed underneath,
 | Runs | always | only if the condition holds at the extension point |
 | Base complete without it? | no | yes |
 
-**Generalisation** (s.32) applies to actors and use cases (hollow triangle at the general end). Agate: Campaign Manager specialises Staff Contact; abstract *Assign staff to work on a campaign* is specialised by Assign individual staff and Assign team of staff.
+Takeaway: the arrow points at whoever "doesn't know" about the other. The included use case doesn't know who includes it; the base doesn't know who extends it.
+
+**Generalisation** (s.32) works as in class inheritance, for both actors and use cases (hollow triangle at the general end). Agate (the advertising agency case study used throughout): Campaign Manager specialises Staff Contact; abstract *Assign staff to work on a campaign* is specialised by Assign individual staff and Assign team of staff.
 
 ### The seven steps to the analysis class diagram
 
-Analysis = WHAT, design = HOW. The preferred method is **use case realisation** (s.42–53).
+Use cases say what users do; now you need the classes that make it happen. **Analysis = WHAT** the system must represent, **design = HOW** it is built; this section stays at "what". The preferred method is **use case realisation**: work through each use case and find the objects needed to carry it out (s.42–53).
 
-**Step 1. Candidate classes.** **Data-driven design (DDD)**: noun identification, underline nouns in the requirements. **Responsibility-driven design (RDD)**: find responsibilities, assign them to classes (CRC cards). Keep candidates with **state, behaviour and identity**; discard vague, redundant, events, meta-language, attributes, operations and associations. Library: discard library (out of scope), short term loan (event), member of the library (redundant), week (measure), item (vague), system and rules (meta-language); keep book, journal, copy, library member, member of staff.
+**Step 1. Candidate classes.** Two ways to find them:
+- **Data-driven design (DDD)**: noun identification. Underline the nouns in the requirements text; each is a possible class.
+- **Responsibility-driven design (RDD)**: find the responsibilities (things the system must know or do) and assign them to classes, e.g. with CRC cards (below).
+
+Keep candidates that have **state, behaviour and identity** (data, operations, and are distinguishable from each other). Discard nouns that are vague, redundant, events, meta-language (words about the requirements themselves), attributes, operations or associations. Library: discard library (out of scope), short term loan (event), member of the library (redundant), week (measure), item (vague), system and rules (meta-language); keep book, journal, copy, library member, member of staff.
 
 ```mermaid
 classDiagram
@@ -204,7 +251,12 @@ classDiagram
   LibraryMember <|-- MemberOfStaff
 ```
 
-**Step 2. Realise each use case.** Identify its collaboration (dashed oval linked by `<<realize>>`), then draw a **communication diagram** with **boundary, control and entity** objects; it shows links, from which associations are derived. Check with **CRC cards** (Class, Responsibilities, Collaborators): too many collaborators means high coupling, too many responsibilities means poor cohesion. Agate, *Add a new advert to a campaign*:
+**Step 2. Realise each use case.** A **collaboration** is the set of objects that work together to carry out one use case; draw it as a dashed oval linked to the use case by `<<realize>>`. Then draw a **communication diagram** (objects as boxes, numbered messages along the links) using three kinds of object:
+- **boundary**: talks to the actor (a screen, form or API);
+- **control**: runs the steps of the use case;
+- **entity**: holds lasting business data (Client, Campaign).
+
+The links in this diagram tell you which associations the classes need. Check the result with **CRC cards** (Class, Responsibilities, Collaborators): too many collaborators on a card means high coupling, too many responsibilities means poor cohesion. Agate, *Add a new advert to a campaign*:
 
 ```mermaid
 flowchart LR
@@ -219,7 +271,7 @@ flowchart LR
 
 Stereotype icons: boundary is a circle with a T on its side, control a circle with an arrowhead, entity a circle with a line underneath.
 
-**Step 3. Use case class diagram** from the realisation.
+**Step 3. Use case class diagram.** Turn the objects in the realisation into classes, with the operations they received as messages.
 
 ```mermaid
 classDiagram
@@ -254,11 +306,17 @@ classDiagram
   Campaign "1" -- "0..*" Advert : conducted by
 ```
 
-No associations between boundary, control and entity classes: those links are transient for one use case, and associations record lasting domain relationships (between entities).
+There are no associations between boundary, control and entity classes. Why: those links exist only while one use case runs, whereas an association records a lasting domain relationship, which only entities have.
 
-**Step 4.** Repeat steps 2–3 for every use case. **Step 5.** Merge into a first-cut class diagram. **Step 6.** Sanity-check associations: A is associated with B if A **sends B a message**, **creates** B, has an **attribute** of type B (or a collection), or **receives B as an argument**. **Step 7.** Second cut: add **generalisations** (top-down "is a kind of", bottom-up shared attributes and messages), **aggregation/composition**, and allocate classes to **packages**.
+**Step 4.** Repeat steps 2–3 for every use case.
 
-Boundary maps to MVC view/controller, entity to model, control to service classes. Stereotypes and profiles as UML's extension mechanism are critiqued in lecture C.
+**Step 5.** Merge them into a first-cut class diagram.
+
+**Step 6.** Sanity-check associations. A is associated with B if A **sends B a message**, **creates** B, has an **attribute** of type B (or a collection of B), or **receives B as an argument**.
+
+**Step 7.** Second cut: add **generalisations** (top-down "is a kind of", or bottom-up from shared attributes and messages), **aggregation/composition**, and allocate classes to **packages**.
+
+Where these go later: boundary maps to MVC view/controller, entity to model, control to service classes. Stereotypes and profiles as UML's extension mechanism are critiqued in lecture C.
 
 ### Check yourself
 
@@ -277,11 +335,13 @@ Boundary maps to MVC view/controller, entity to model, control to service classe
 ## C · Analysis diagrams and LSP
 [Slides](https://learn.ul.ie/d2l/le/content/91675/viewContent/1414384/View) · 66 slides
 
-**Likely in the exam:** qualified association code for Order/OrderLine (midterm 24/25 Q3, 26/27 Q6), interaction operators (24/25 Q5), the Campaign statechart with concurrent regions and history plus `authorised()` code (22/23 Q3c, 24/25 Q6, 26/27 Q7), behavioural subtyping and LSP (24/25 Q4), the sequence diagram for adding an advert (22/23 Q4c), and the UML critique (23/24 Q1b, 26/27 Q5).
+Lecture B produced a first class diagram. This lecture gives you the rest of the UML vocabulary needed to describe a system precisely: richer class diagram notation, sequence diagrams (who calls whom, in what order) and statecharts (how one object's state changes over time). It then returns to contracts, asking when a subclass can safely stand in for its parent (the Liskov Substitution Principle). The sections run: class notation; qualified associations; sequence and communication diagrams; statecharts; programming to interfaces; contracts, behavioural subtyping and LSP; and a critique of UML.
 
 ### Class diagram notation for analysis
 
-**Aggregation** (open diamond at the whole): part-whole; the part can belong to other wholes (a Module is part of several Honours Courses). **Composition** (filled diamond): the whole strongly owns the part; a part has one whole; delete or copy the whole and its parts go with it; multiplicity at the whole end is 1 or 0..1 (each Square is part of one Board). In C++, aggregation holds a pointer, composition holds by value.
+A class diagram can say much more than "A is linked to B". This section lists the extra notation: how strongly parts belong to wholes, how many objects take part, who can see whom, and rules the objects must obey.
+
+**Aggregation** (open diamond at the whole) is a loose part-whole link: the part can belong to other wholes too (a Module is part of several Honours Courses). **Composition** (filled diamond) is strong ownership: a part has exactly one whole, and if you delete or copy the whole its parts go with it. So the multiplicity at the whole end is 1 or 0..1 (each Square is part of one Board). In C++, aggregation holds a pointer, composition holds by value. Analogy: a playlist aggregates songs (delete the playlist, the songs remain); a book is composed of pages.
 
 ```mermaid
 classDiagram
@@ -290,18 +350,20 @@ classDiagram
   Module "6" --> "1..*" Student : is taking
 ```
 
-- **Roles and multiplicity**: label each end (Advisor *advises* / Student *advisee*); each Student takes 6 Modules, each Module has 1..* Students.
-- **Navigability**: an arrowhead says who can message whom. If A knows B, A cannot be reused without B, so add navigability only when needed.
-- **Derived association**: `/teaches student` between Student and Lecturer follows from is taking + teaches; the `/` marks it derived.
-- **Constraints** are class invariants in OCL: `{ self.noOfStudents > 50 implies (not (self.room = S205)) }`. 60 students in S205 violates it. `{xor}` between two associations means exactly one holds: a Copy is a copy of a Book or of a Journal, never both or neither.
-- **Association class**: a mark belongs to the Student–Module pair, so attach a class `IsTaking (mark: int)` to the association with a dashed line; it must share the association's name.
-- **Abstract class**: italic or `{abstract}`; at least one operation unimplemented; none implemented means it is effectively an interface.
-- **Template**: `List<T>` bound explicitly (`StudentList` with `<<bind>>(Student)`) or implicitly (`List<Game>`); Java generics.
+- **Roles and multiplicity**: label each end with the part the object plays (Advisor *advises* / Student *advisee*) and how many take part. Here each Student takes 6 Modules and each Module has 1..* Students.
+- **Navigability**: an arrowhead says who can send messages to whom. If A knows B, A cannot be reused without B, so add navigability only when it is needed.
+- **Derived association**: `/teaches student` between Student and Lecturer can be worked out from *is taking* + *teaches*; the `/` marks it as derived (not stored separately).
+- **Constraints** are rules in braces. A **class invariant** is a condition that must be true of every object of the class at all times. UML writes them in **OCL** (Object Constraint Language): `{ self.noOfStudents > 50 implies (not (self.room = S205)) }`. 60 students in S205 violates it. `{xor}` between two associations means exactly one of them holds: a Copy is a copy of a Book or of a Journal, never both or neither.
+- **Association class**: some data belongs to the link, not to either end. A mark belongs to the Student–Module pair, so attach a class `IsTaking (mark: int)` to the association with a dashed line; it must share the association's name.
+- **Abstract class**: italic name or `{abstract}`; at least one operation unimplemented; if none are implemented it is effectively an interface.
+- **Template**: a class with a type parameter, `List<T>`, bound explicitly (`StudentList` with `<<bind>>(Student)`) or implicitly (`List<Game>`). Java generics are the same idea.
 - **Syntax**: attribute `- balance : Money [1] = 0 {readOnly}`; operation `+ debit(amount : Integer) : Boolean {query}`; visibility `+` public, `-` private, `#` protected, `~` package.
 
 ### Qualified associations
 
-A qualifier is a key in a small box at the source end: the UML form of a map. Board `[row, col]` → exactly 1 Square. Fowler: `Order [Product] → 0..1 OrderLine`, role `line item`, OrderLine has `amount: Number`. Given an Order and a Product there is at most one OrderLine.
+Sometimes one object holds many others but looks each one up by a key, like a dictionary. A qualified association is UML's way of drawing that, and it maps directly to a `Map` in code.
+
+A **qualifier** is the key, drawn in a small box at the source end. Board `[row, col]` → exactly 1 Square: give a board a row and column and you get one square. Fowler: `Order [Product] → 0..1 OrderLine`, role `line item`, OrderLine has `amount: Number`. Given an Order and a Product there is at most one OrderLine.
 
 ```text
 +-------+---------+               0..1 +----------------+
@@ -330,9 +392,13 @@ class OrderLine {
 }
 ```
 
+Takeaway: qualifier = map key; the multiplicity after the qualifier (0..1) is how many objects one key can return.
+
 ### Sequence diagrams and interaction operators
 
-Lifelines are vertical dashed lines, activations thin rectangles, and an arrow to a box partway down is object creation. *Add a new advert to a campaign* (22/23 Q4c):
+Class diagrams show structure but not behaviour. A **sequence diagram** shows one scenario as messages between objects in time order, top to bottom. It is the diagram you draw to show "what happens when the user does X".
+
+Notation: each object has a **lifeline** (vertical dashed line); an **activation** (thin rectangle on the lifeline) shows when it is busy; an arrow ending at a box partway down means the object is created at that point. *Add a new advert to a campaign* (22/23 Q4c):
 
 ```mermaid
 sequenceDiagram
@@ -354,7 +420,7 @@ sequenceDiagram
   Ca->>N: Advert()
 ```
 
-The whole diagram sits in a frame labelled `sd Name`. A **combined fragment** wraps messages in a frame labelled with an operator; guards go in square brackets (`[For all client's campaigns]`). A message to self (`getOverheads()`) is a reflexive message with a nested activation.
+The whole diagram sits in a frame labelled `sd Name`. To show loops and branches, a **combined fragment** wraps some messages in a frame labelled with an operator. A **guard** is a condition in square brackets that must be true for that part to run (`[For all client's campaigns]`). A message an object sends to itself (`getOverheads()`) is a reflexive message, drawn with a nested activation.
 
 | Operator | Meaning |
 | --- | --- |
@@ -367,13 +433,21 @@ The whole diagram sits in a frame labelled `sd Name`. A **combined fragment** wr
 | `ref` | refers to an interaction drawn elsewhere |
 | `sd` | names the sequence diagram (frame label) |
 
+Takeaway: the operators are just programming constructs in picture form: `loop` is a loop, `alt` is if/else, `opt` is if, `ref` is a function call to another diagram.
+
 Variant *add advert if within budget*: `ref` boxes for "List client campaigns" and "Get campaign budget", then `alt [totalCost within budget]` creates an `Advert`, `[else]` creates a `Request`.
 
-**Communication diagrams** carry the same messages laid out on links, ordered by nested numbers: `4: m1()`, `4.1: m2()`, `4.2: m3()` means m2 then m3 are sent while handling m1. Forms: `3.1.2: name := getName()`, `[balance > 0] 5: debit(amount)`, `*[For all ...] 3.1.1: getCampaignDetails()`, `3.1a, 3.1b / 4: playVideo()` (waits for both threads).
+**Communication diagrams** carry the same messages but lay the objects out freely and write the messages along the links. Order is given by nested numbers instead of vertical position: `4: m1()`, `4.1: m2()`, `4.2: m3()` means m2 then m3 are sent while handling m1. Other forms:
+- `3.1.2: name := getName()`: the result is stored;
+- `[balance > 0] 5: debit(amount)`: sent only if the guard holds;
+- `*[For all ...] 3.1.1: getCampaignDetails()`: `*` means repeated;
+- `3.1a, 3.1b / 4: playVideo()`: waits for both threads a and b before sending 4.
 
 ### Statecharts
 
-A statechart captures all possible responses of **one object** to **all the use cases** it is involved in, i.e. its life cycle; a sequence diagram captures **all objects** in **one use case**. From Harel (1987). Transition string: `event(args) [guard] / action`. Initial state is a filled circle, final a bullseye.
+A sequence diagram follows many objects through one scenario. A statechart does the opposite: it follows **one object** through **all** the scenarios (use cases) it takes part in, i.e. its whole life cycle. Use one when an object behaves differently depending on what state it is in, e.g. a campaign cannot take payments until it is completed. They come from Harel (1987).
+
+Each arrow is a transition labelled `event(args) [guard] / action`: when the event happens and the guard is true, do the action and move to the new state. The initial state is a filled circle, the final state a bullseye.
 
 | Trigger | Fires when | Notation |
 | --- | --- | --- |
@@ -382,7 +456,7 @@ A statechart captures all possible responses of **one object** to **all the use 
 | Signal | the object receives a signal | signature |
 | Relative time | a period passes | `after(30 days)` |
 
-A change trigger is watched continuously; a guard is checked only when its event fires. Transitions out of a state must be mutually exclusive: with paymentDue 500, payment 300 stays Completed (`> 0`), 500 goes to Paid (`= 0`), 600 goes to Paid with `/generateRefund` (`< 0`).
+A change trigger is watched continuously; a guard is checked only when its event fires. Transitions out of a state must be mutually exclusive, otherwise the object would not know which to take. With paymentDue 500: a payment of 300 stays Completed (`> 0`), 500 goes to Paid (`= 0`), 600 goes to Paid with `/generateRefund` (`< 0`).
 
 Small example for "a statechart other than Campaign" (26/27 Q7):
 
@@ -394,7 +468,7 @@ stateDiagram-v2
   Lapsed --> [*] : after(1 year)
 ```
 
-**Composite and concurrent states**: Active contains two **concurrent regions** split by a dashed line, Monitoring (Survey ⇄ Evaluation) and Running (Advert Preparation → Scheduling → Running Adverts → back). **Shallow history** `(H)` in each region returns to the last active substate when Active is re-entered from Suspended; on paper `resumeCampaign` goes to a fork bar splitting into the two H circles. This is the full answer to 22/23 Q3c:
+**Composite and concurrent states.** A **composite state** contains its own little statechart inside. **Concurrent regions** are parts of it, split by a dashed line, that are all active at the same time. In the Campaign below, Active has two regions: Monitoring (Survey ⇄ Evaluation) and Running (Advert Preparation → Scheduling → Running Adverts → back). **Shallow history** `(H)` remembers the last active substate in a region, so when Active is re-entered from Suspended each region resumes where it left off instead of starting over. On paper `resumeCampaign` goes to a fork bar splitting into the two H circles. This is the full answer to 22/23 Q3c:
 
 ```mermaid
 stateDiagram-v2
@@ -422,7 +496,7 @@ stateDiagram-v2
 
 Mermaid cannot draw history: add `(H)` by hand in each region.
 
-Implementing the call trigger (24/25 Q6):
+**Implementing a call trigger** (24/25 Q6). A call trigger becomes a method. Inside it, check the current state and the guard, do the action, then change state; if the check fails, the event is ignored.
 
 ```java
 enum CampaignState { COMMISSIONED, ACTIVE, SUSPENDED, COMPLETED, PAID }
@@ -444,7 +518,9 @@ class Campaign {
 
 ### Program to interfaces, not implementation
 
-Interfaces document what a client may depend on; signatures are enforced by the compiler, semantics (pre/postconditions) must be written down. Fowler's Order: typing the field as `List` rather than `ArrayList` means no other part of Order depends on ArrayList; swapping in `LinkedList` changes only the `new` (which Factory Method, lecture E, removes).
+This is the first of the design principles that recur in every pattern lecture. The idea: let clients depend on an interface, so the class behind it can change without the client noticing. It links back to lecture A: interfaces document what a client may depend on. Signatures are enforced by the compiler; semantics (pre/postconditions) must be written down.
+
+Fowler's Order: typing the field as `List` rather than `ArrayList` means no other part of Order depends on ArrayList. Swapping in `LinkedList` changes only the one `new` (and Factory Method, lecture E, removes even that).
 
 ```mermaid
 classDiagram
@@ -462,15 +538,20 @@ classDiagram
   List <|.. ArrayList
 ```
 
-**Separated Interface**: put the interface in the client's package (`Control` holds `Button` and `<<interface>> OnOff`), implementations in others (`Furnace::Heater`, `Lighting::Light`), so the client package depends on nothing outside it. Notation: UML 1.x lollipop on the provider with a dashed dependency from the client; UML 2 ball (provided) and socket (required).
+**Separated Interface** goes one step further: put the interface in the *client's* package and the implementations in other packages. Example: package `Control` holds `Button` and `<<interface>> OnOff`; `Furnace::Heater` and `Lighting::Light` implement OnOff. Now the client package depends on nothing outside itself; the dependency arrows point inwards. Notation: UML 1.x draws a lollipop on the provider with a dashed dependency from the client; UML 2 draws a ball (provided interface) and socket (required interface).
 
 ### Design by Contract, behavioural subtyping and LSP
 
-Meyer's rule for subclasses: **demand no more, promise no less**. An overriding method's **precondition may not be stronger** and its **postcondition may not be weaker**.
+Polymorphism lets a client use a subclass wherever the parent is expected. That is only safe if the subclass keeps the parent's contract. This section gives the rule for that, and the name for breaking it.
 
-Worked example. `Account.withdraw(amount)`: pre `amount <= balance + 500`; post `balance' = balance - amount`. `StudentAccount` with pre `amount <= balance + 1000` is weaker: allowed. `JuniorAccount` with pre `amount <= balance` is stronger: a client withdrawing 300 from balance 0 breaks. A subclass that sometimes does not deduct weakens the post: not allowed.
+Meyer's rule for subclasses: **demand no more, promise no less**. An overriding method's **precondition may not be stronger** (it must accept at least what the parent accepted) and its **postcondition may not be weaker** (it must deliver at least what the parent delivered). Why: the client wrote its code against the parent's contract and does not know a subclass is there.
 
-**LSP**: a client must be able to treat a derived class as its base class. Violation: `MortgageAccount extends ChequeAccount` but must not allow `debit()`, so it hides or throws; a client holding a ChequeAccount breaks. Fix: common `Account` with only `credit()`; `ChequeAccount` adds `debit()`, `MortgageAccount` adds `interestRate` and `calculateInterest()`. Every subclass then uses all it inherits (maximal inheritance coupling).
+Worked example. `Account.withdraw(amount)`: pre `amount <= balance + 500`; post `balance' = balance - amount` (`balance'` means the balance after the call).
+- `StudentAccount` with pre `amount <= balance + 1000` accepts more: weaker, allowed.
+- `JuniorAccount` with pre `amount <= balance` accepts less: stronger, not allowed. A client withdrawing 300 from balance 0 is fine for an Account but breaks on a JuniorAccount.
+- A subclass that sometimes does not deduct weakens the postcondition: not allowed.
+
+**LSP (Liskov Substitution Principle)**: a client must be able to treat a derived class as its base class without noticing. Violation: `MortgageAccount extends ChequeAccount`, but a mortgage must not allow `debit()`, so it hides or throws; a client holding a ChequeAccount calls `debit()` and breaks. Fix: a common `Account` with only `credit()`; `ChequeAccount` adds `debit()`, `MortgageAccount` adds `interestRate` and `calculateInterest()`. Every subclass then uses all it inherits (maximal inheritance coupling).
 
 ```mermaid
 classDiagram
@@ -490,15 +571,24 @@ classDiagram
   Account <|-- MortgageAccount
 ```
 
-Three related ideas, subtly different: the **DbC rule** is about pre/postconditions of overridden methods; **LSP** is about substitutability for clients; **behavioural subtyping** (Liskov and Wing) is the formal property: the contract rule plus preserving the supertype's invariants and history constraint. Example: `Square extends Rectangle`. `setWidth(w)` promises "height unchanged"; Square changes height too, a weaker postcondition. `r.setWidth(5); r.setHeight(4);` expects area 20 but a Square gives 16. Square is a Java subtype, not a behavioural subtype.
+Three related ideas, subtly different:
+
+| Idea | What it is about |
+| --- | --- |
+| **DbC rule** | pre/postconditions of overridden methods |
+| **LSP** | substitutability for clients |
+| **Behavioural subtyping** (Liskov and Wing) | the formal property: the contract rule, plus preserving the supertype's invariants and **history constraint** (rules about how the object's state may change over time) |
+
+Example: `Square extends Rectangle`. `setWidth(w)` promises "height unchanged"; Square changes height too, a weaker postcondition. `r.setWidth(5); r.setHeight(4);` expects area 20 but a Square gives 16. Square is a Java subtype (it compiles) but not a behavioural subtype (it breaks clients).
 
 ### UML critique and extensibility
 
-Four criticisms (23/24 Q1b):
-1. **Weak extensibility**: only stereotypes and profiles; they degrade the standard and lack tool support.
+Having used a lot of UML, the lecture ends by asking where it falls short. These four criticisms are a standard short-answer question (23/24 Q1b):
+
+1. **Weak extensibility**: the only way to add your own concepts is **stereotypes** (`<<name>>` labels) and **profiles** (published sets of stereotypes); they degrade the standard and lack tool support.
 2. **Bloat**: too many diagrams and notations (three ways to draw a boundary class).
 3. **Linguistic incoherence**: overlapping, inconsistent concepts.
-4. **Poorly defined semantics**: diagrams read different ways, blocking code generation and verification.
+4. **Poorly defined semantics**: diagrams can be read different ways, which blocks code generation and verification.
 
 Weak extensibility example (26/27 Q5): a team invents `<<persistent>>` for classes stored in a database. UML gives it no meaning, other tools ignore it and another team may define it differently, so the model is no longer portable. Dependencies (dashed arrows) can link any two model elements; show them explicitly.
 
@@ -519,22 +609,32 @@ Weak extensibility example (26/27 Q5): a team invents `<<persistent>>` for class
 ## D1 · System design: MVC and Broker
 [Slides](https://learn.ul.ie/d2l/le/content/91675/viewContent/1430592/View) · 33 slides
 
-**Likely in the exam:** MVC intent, structure, initialisation and runtime sequences and why the view owns its controller (in every final and both midterms), MVC in your project with a framework (22/23 Q1c), the definition of software architecture with a package diagram (22/23 Q1a, 26/27 Q8), and Broker as the base for Interceptor (M s.26 item 11).
+Analysis (lectures B and C) said what the system must do. Design decides how, and starts at the largest scale: the **architecture**, meaning the big parts of the system and how they connect. Getting this right first matters because big structural decisions are the most expensive to change later. The sections cover: analysis versus design; what architecture is; splitting a system into subsystems and layers; then two **architectural patterns** (reusable whole-system structures): MVC for interactive applications, in detail, and Broker for distributed systems.
 
 ### Analysis versus design; system versus detailed design
 
-- **Analysis = WHAT** the system should do (domain facing). **Design = HOW** it will be implemented (implementation facing) (s.4–6).
-- In OO the **same model** is refined from analysis into design (seamless); structured methods switch notation (DFDs to structure charts).
+This section separates two pairs of terms that exam answers often blur: analysis versus design, and the two levels of design.
+
+- **Analysis = WHAT** the system should do (faces the problem domain). **Design = HOW** it will be implemented (faces the technology) (s.4–6).
+- In OO the **same model** is refined from analysis into design, so the move is seamless. Older structured methods switch notation between the two (data flow diagrams to structure charts).
 - **System design**: the overall **architecture** and **standards** (HCI, code). **Detailed design**: individual components that fit the architecture: objects, design patterns.
 - Architecture is "programming in the large", detailed design "programming in the small". "All architecture is design, but not all design is architecture" (s.32).
 
 ### What is software architecture?
 
+"Architecture" gets used loosely, so the exam wants the standard definition and the ability to apply it to your own project.
+
 Bass, Clements and Kazman (s.8):
 
 > "The software architecture of a program or computing system is the **structure or structures** of the system, which comprise **software elements**, the **externally visible properties** of those elements, and the **relationships** among them."
 
-Name the four parts in an answer: structures (plural: module, runtime, deployment views), elements, externally visible properties (interfaces and quality attributes, not internals), relationships. Example: the project's 3-layer business tier.
+Name the four parts in an answer:
+- **structures**, plural, because one system can be viewed several ways: modules, run-time processes, deployment onto machines;
+- **elements**: the parts;
+- **externally visible properties**: interfaces and quality attributes, not internals;
+- **relationships**: who depends on whom.
+
+Example: the project's 3-layer business tier.
 
 ```mermaid
 flowchart TD
@@ -542,24 +642,26 @@ flowchart TD
   BUS -.->|"uses repositories"| DATA["data package: DTOs and repositories"]
 ```
 
-Each package depends only on the one below, through interfaces (closed layering). Package diagram notation is covered in lecture M.
+Each package depends only on the one below, through interfaces (closed layering, explained next). Package diagram notation is covered in lecture M.
 
 ### Subsystems, layering and partitioning
 
-(s.10–15) Subsystems give smaller units of development, component reuse, maintainability and portability; each needs a clear boundary and fully defined interfaces.
+A large system is split into **subsystems** so that each can be built, reused, maintained and ported on its own; each needs a clear boundary and fully defined interfaces (s.10–15). This section is about the two directions you can split in, and how strictly layers may talk to each other.
 
-- **Client–server**: the server does not depend on the client. **Peer-to-peer**: each depends on the other. Client–server is better: less tightly coupled.
-- **Layering**: subsystems at different **levels of abstraction**. **Partitioning**: subsystems side by side for different **areas of functionality** (Agate: Advert versus Campaign Costs subsystems on a shared Campaign Domain layer).
-- **Closed** layering: a layer calls only the layer directly below (portable, replaceable layers, some performance cost). **Open**: any lower layer (faster, more coupling).
+- **Client–server**: the server does not depend on the client. **Peer-to-peer**: each depends on the other. Client–server is better because it is less tightly coupled.
+- **Layering** stacks subsystems at different **levels of abstraction** (UI on top of business logic on top of data). **Partitioning** puts subsystems side by side for different **areas of functionality** (Agate: Advert and Campaign Costs subsystems both sitting on a shared Campaign Domain layer). Think floors of a building (layers) versus rooms on one floor (partitions).
+- **Closed** layering: a layer calls only the layer directly below. Layers are portable and replaceable, at some performance cost. **Open** layering: a layer may call any lower layer. Faster, but more coupling.
 - **Three layers** (presentation, business logic, database) remove tight coupling between UI and data. **Four layers** split business logic into application logic and domain, useful when several applications share one domain.
 
 ### MVC: intent, forces and structure
 
+**The problem.** An interactive application shows the same data in several places (a table, a chart, a summary), and every one of them must update the moment the data changes. If the screen code also holds the data and the business rules, every new screen means copying logic, and changing the UI risks breaking the core. **Analogy:** a football match (model) shown on the stadium screen, TV and a phone app (views), while the referee's decisions (controller input) change the match; every screen follows the match, not each other.
+
 POSA1 intent (s.20–23), the sentence to write: *MVC divides an interactive application into three components. The **model** contains the core functionality and data. **Views** display information to the user. **Controllers** handle user input. Views and controllers together make up the user interface. A **change-propagation mechanism** ensures consistency between the user interface and the model.*
 
-Forces (s.22): the same information shown in different formats in different windows; changes in one view reflected **immediately** in all others; the UI easy to change; core functionality independent of the interface so several UI styles can co-exist. Benefits: maintenance and portability; tailored views per user (Agate campaign manager versus creative artist).
+**Forces** are the pressures a pattern must balance (s.22): the same information shown in different formats in different windows; changes in one view reflected **immediately** in all others; the UI easy to change; core functionality independent of the interface so several UI styles can co-exist. Benefits: maintenance and portability; tailored views per user (Agate campaign manager versus creative artist).
 
-Structure applied to Agate (s.24). The model is the Observer **subject**; view and controller are **observers**:
+**Structure** applied to Agate (s.24). The change-propagation mechanism is the Observer pattern (lecture D2): the model is the **subject** that announces changes, and view and controller are **observers** that react to them.
 
 ```mermaid
 classDiagram
@@ -588,9 +690,11 @@ classDiagram
   AdvertController "*" --> "1" CampaignModel : updates
 ```
 
+Takeaway: arrows point towards the model, never away from it. The model knows nothing about screens, so you can add views without touching it.
+
 ### MVC initialisation sequence
 
-(s.26) Asked in 23/24 Q4a and midterm 24/25 Q10.
+Before MVC can run, the three objects must be created and wired together in the right order: the model must exist before anyone can observe it. This sequence is asked in 23/24 Q4a and midterm 24/25 Q10 (s.26).
 
 ```mermaid
 sequenceDiagram
@@ -613,7 +717,7 @@ Order: model first; view created and initialised with the model; view attaches; 
 
 ### MVC runtime sequence
 
-(s.27) Asked in 22/23 Q1b, 23/24 Q4b, midterm 26/27 Q9.
+Once wired, this is what happens on every user action: input goes in through the controller, the model changes, and the change flows back out to every observer. Asked in 22/23 Q1b, 23/24 Q4b and midterm 26/27 Q9 (s.27).
 
 ```mermaid
 sequenceDiagram
@@ -631,19 +735,24 @@ sequenceDiagram
   C->>M: getData()
 ```
 
+Note the model never sends data in `update()`; it only says "I changed", and each observer then asks for what it needs with `getData()` (the "pull" style, explained in D2).
+
 Agate version (s.25): `changeAdvert()` → `modifyAdvert()` → `notify()` → `AdvertView.update()` → `displayAdvert()` → `getAdvertData()`, then `AdvertController.update()` → `getAdvertData()`.
 
-**Scenario where the controller is updated** (23/24 Q4b): the controller observes the model because its input handling depends on model state. When a campaign becomes Completed, the controller's `update()` reads the state and disables the "change advert" button; later clicks are ignored.
+**Scenario where the controller is updated** (23/24 Q4b): the controller observes the model because how it handles input depends on model state. When a campaign becomes Completed, the controller's `update()` reads the state and disables the "change advert" button; later clicks are ignored.
 
 ### Why does the view own its controller?
 
-Asked in four past papers.
-1. **One-to-one and view-specific**: a controller interprets input in terms of its view's widgets, so it means nothing outside that view.
+In the initialisation sequence the view, not the main program, creates the controller. This looks odd at first, and it is asked in four past papers.
+
+1. **One-to-one and view-specific**: a controller interprets input in terms of its view's widgets ("click at x,y" means "the Save button" only in that view), so it means nothing outside that view.
 2. **The view creates it** in `makeController()`, so the view controls the pair's lifetime.
-3. **Swappable behaviour**: a view subclass overrides `makeController()` (a **Factory Method**) to install a different controller; GoF call the View–Controller relationship a **Strategy** (e.g. a read-only controller for a disabled view).
+3. **Swappable behaviour**: a view subclass overrides `makeController()` (a **Factory Method**, lecture E) to install a different controller. GoF call the View–Controller relationship a **Strategy** (an interchangeable algorithm object), e.g. a read-only controller for a disabled view.
 4. Input (controller) stays separate from output (view) while the two remain paired as the UI half.
 
 ### MVC in Java and in a framework
+
+The code below is the whole structure in miniature: model as subject, view and controller as observers, view creating its controller. Read the comments against the diagrams above.
 
 ```java
 interface Observer { void update(); }
@@ -682,11 +791,13 @@ class AdvertController implements Observer {
 //       view.getController().changeAdvert("Summer sale");
 ```
 
-**Spring Boot** (s.28–29, 22/23 Q1c "with reference to frameworks"): packages `domain`, `controllers` (`@RestController`), `services`, `repositories`. Critique: the Spring controller is a request handler and the view a template or JSON response; HTTP has no model-to-view observer link, so it is really layered (controller → service → repository) rather than Smalltalk MVC. The microservices version gives each service (customer, order) its own controller/service/repository stack and data.
+**Spring Boot** (s.28–29; 22/23 Q1c asks "with reference to frameworks"). A Spring app uses packages `domain`, `controllers` (`@RestController`), `services`, `repositories`. Critique: the Spring "controller" is a request handler and the "view" is a template or JSON response. HTTP has no link from model to view, so nothing gets notified when data changes. It is really layered (controller → service → repository) rather than Smalltalk MVC. The microservices version gives each service (customer, order) its own controller/service/repository stack and its own data.
 
 ### Broker
 
-(s.30) POSA1 intent: structure **distributed** systems with **decoupled** components that interact by **remote service invocations**; the broker coordinates communication, forwarding requests and transmitting results and exceptions. Interceptor (lectures I and J) plugs services into a broker (an ORB).
+**The problem.** In a distributed system the client and the server run on different machines. If the client has to know where the server is, how to send bytes over the network and how to decode replies, that networking code is tangled into every client, and moving a server breaks them all. **Analogy:** a post office. You hand a letter to the counter (client-side proxy), the postal service finds the address and carries it (broker), and a local sorting office delivers it (server-side proxy). You never need to know the route.
+
+POSA1 intent (s.30): structure **distributed** systems with **decoupled** components that interact by **remote service invocations** (calls to methods on other machines); the broker coordinates communication, forwarding requests and transmitting results and exceptions. Interceptor (lectures I and J) plugs extra services into a broker (an ORB).
 
 ```mermaid
 sequenceDiagram
@@ -710,7 +821,24 @@ sequenceDiagram
   CP-->>C: result
 ```
 
-Participants: **Client**; **Client-side proxy** (stub, makes the remote call look local, marshals); **Broker** (registers and locates servers, forwards requests and responses); **Server-side proxy** (skeleton, unmarshals and calls the server); **Server**; optional **Bridge** linking brokers on different networks. Pros: location transparency, changeability, interoperability, reuse. Cons: indirection costs performance, the broker is a single point of failure, harder testing and debugging. Examples: CORBA ORB, Java RMI, gRPC.
+`packData()` is **marshalling**: turning a method call and its arguments into bytes for the network. `unpackData()` reverses it.
+
+Participants:
+- **Client**;
+- **Client-side proxy** (stub): makes the remote call look local and marshals it;
+- **Broker**: registers and locates servers, forwards requests and responses;
+- **Server-side proxy** (skeleton): unmarshals and calls the server;
+- **Server**;
+- optional **Bridge**: links brokers on different networks.
+
+| Pros | Cons |
+| --- | --- |
+| location transparency (client doesn't know where the server is) | indirection costs performance |
+| changeability | the broker is a single point of failure |
+| interoperability | harder testing and debugging |
+| reuse | |
+
+Examples: CORBA ORB (Object Request Broker), Java RMI, gRPC.
 
 ### Check yourself
 
@@ -729,18 +857,22 @@ Participants: **Client**; **Client-side proxy** (stub, makes the remote call loo
 ## D2 · Observer
 [Slides](https://learn.ul.ie/d2l/le/content/91675/viewContent/1430593/View) · 25 slides
 
-**Likely in the exam:** the Observer structure diagram, applicability, consequences and implementation issues such as aspects of interest and the Change Manager (midterm 24/25 Q8–Q9, 26/27 Q10).
+This is the first full **design pattern** in the module. A design pattern is a named, reusable solution to a problem that keeps coming up in OO design, catalogued by the "Gang of Four" (GoF: Gamma, Helm, Johnson, Vlissides). Observer solves the problem of keeping many objects in step with one object that changes, without tying them tightly together. It is the change-propagation mechanism inside MVC from D1. The sections cover: intent and when to use it; structure and code; consequences; the implementation choices; and the Change Manager for complex cases.
 
 ### Intent and applicability
 
-GoF intent: *Define a one-to-many dependency between objects so that when one object changes state, all its dependents are notified and updated automatically.* Also known as Dependents, Publish-Subscribe. Observers depend on subjects, not the reverse; dependants are notified, then query the subject and synchronise (s.6). It is the change-propagation mechanism inside MVC.
+**The problem.** One object holds data that several others display or depend on. When the data changes they must all update. If the data object calls each of them by name, it has to be edited every time a new dependant is added, and it can't be reused without them. **Analogy:** a newsletter. Readers subscribe; when a new issue comes out it is sent to everyone on the list. The publisher doesn't know or care who the readers are, and readers can subscribe or unsubscribe at any time.
+
+GoF intent: *Define a one-to-many dependency between objects so that when one object changes state, all its dependents are notified and updated automatically.* Also known as Dependents, Publish-Subscribe. The changing object is the **subject**; the dependants are **observers**. Observers depend on subjects, not the reverse. Dependants are notified, then query the subject and synchronise (s.6).
 
 Use Observer when (midterm 24/25 Q8):
-1. An abstraction has **two aspects, one dependent on the other**; separate objects let you vary and reuse them independently (data and its charts).
+1. An abstraction has **two aspects, one dependent on the other**; putting them in separate objects lets you vary and reuse them independently (data and its charts).
 2. A change to one object requires changing others and you **don't know how many**.
 3. An object should notify others **without assumptions about who they are** (no tight coupling).
 
 ### Structure and collaborations
+
+The structure is two interfaces and two concrete classes. The key line is the aggregation from Subject to Observer: the subject holds a list typed by the *interface*, so it never names a concrete observer class.
 
 ```mermaid
 classDiagram
@@ -769,7 +901,15 @@ classDiagram
   ConcreteObserver --> ConcreteSubject : subject
 ```
 
-On paper add the GoF notes: `notify(): for all o in observers { o.update() }`; `getState(): return subjectState`; `update(): observerState = subject.getState()`. Participants: Subject (knows its observers, attach/detach), Observer (update interface), ConcreteSubject (state of interest, notifies on change), ConcreteObserver (reference to the subject, state kept consistent with it).
+On paper add the GoF notes: `notify(): for all o in observers { o.update() }`; `getState(): return subjectState`; `update(): observerState = subject.getState()`.
+
+Participants:
+- **Subject**: knows its observers; offers attach/detach;
+- **Observer**: defines the `update` interface;
+- **ConcreteSubject**: holds the state of interest; notifies observers when it changes;
+- **ConcreteObserver**: keeps a reference to the subject and keeps its own state consistent with it.
+
+The collaboration: someone changes the subject, the subject notifies everyone, each observer asks for the new state.
 
 ```mermaid
 sequenceDiagram
@@ -783,6 +923,8 @@ sequenceDiagram
   S->>O2: update()
   O2->>S: getState()
 ```
+
+Note that O1 made the change but is still notified like everyone else; it does not update itself directly.
 
 ```java
 interface Observer { void update(Subject s); }
@@ -809,24 +951,46 @@ class SportsFan implements Observer {                      // ConcreteObserver
 
 ### Consequences (s.9)
 
-- **Abstract coupling**: the subject knows only a list of `Observer`s, never their concrete classes, so they can sit in different layers.
-- **Broadcast communication**: notification goes to every subscriber; observers can be added and removed at any time.
-- **Unexpected updates**: observers do not know about each other, so a small change can cascade; without a precise protocol they cannot tell what changed.
+Every pattern has trade-offs, which GoF call consequences. Observer buys loose coupling at the cost of less control over when and how much updating happens.
+
+- **Abstract coupling**: the subject knows only a list of `Observer`s, never their concrete classes, so the two can sit in different layers (e.g. a business-layer subject with UI-layer observers).
+- **Broadcast communication**: a notification goes to every subscriber; observers can be added and removed at any time.
+- **Unexpected updates**: observers do not know about each other, so a small change can cascade into many updates; without a precise protocol they cannot tell what changed.
 
 ### Implementation issues (s.10–11)
 
-1. **Mapping subjects to observers**: store references in each subject, or a shared hash table to save space.
-2. **Observing more than one subject**: the subject passes itself, `update(Subject s)`.
-3. **Who triggers the update**: subject-driven (setters call `notify()`, cannot be forgotten, but many updates) or client-driven (client calls `notify()` after a batch, efficient but may be forgotten).
-4. **Dangling references**: a deleted subject notifies its observers so they drop the reference.
-5. **Self-consistent subject before notifying**: a subclass calling an inherited notifying operation can fire early; use a template method with notify last.
-6. **Avoiding observer-specific update protocols: push and pull**. Push sends detailed change data (subject assumes what observers need, less reusable); pull sends a minimal notification and observers query (more reusable, may be inefficient). Java's `update(Observable o, Object arg)` supports both.
-7. **Specifying modifications of interest explicitly**: observers register for an **aspect**, `attach(Observer o, Aspect interest)`, and the subject calls `update(Subject s, Aspect a)` only for interested observers.
-8. **Encapsulating complex update semantics**: the Change Manager (6–8 are the options in midterm 26/27 Q10).
+The structure leaves several decisions open. These are the eight GoF list; each is a choice you must make when writing a real Observer.
+
+1. **Mapping subjects to observers**: store references in each subject (simple), or keep a shared hash table from subject to observers (saves space when many subjects have no observers).
+2. **Observing more than one subject**: the observer needs to know which one changed, so the subject passes itself, `update(Subject s)`.
+3. **Who triggers the update**:
+   - subject-driven: setters call `notify()`. It cannot be forgotten, but a batch of changes causes many updates;
+   - client-driven: the client calls `notify()` after a batch. Efficient, but it may be forgotten.
+4. **Dangling references**: when a subject is deleted, observers would still point at it. So a deleted subject notifies its observers so they drop the reference.
+5. **Self-consistent subject before notifying**: a subclass operation that calls an inherited operation which notifies can fire before the subclass has finished changing state, so observers read half-updated data. Fix: a template method (a base method that runs fixed steps in order) with notify as the last step.
+6. **Avoiding observer-specific update protocols: push and pull**.
+   - **Push**: the subject sends detailed change data with the notification. The subject has to assume what observers need, so it is less reusable.
+   - **Pull**: the subject sends a minimal notification and observers ask for what they need. More reusable, but may be inefficient (observers may have to work out what changed).
+   - Java's `update(Observable o, Object arg)` supports both.
+7. **Specifying modifications of interest explicitly**: observers register for an **aspect** (one part of the subject's state), `attach(Observer o, Aspect interest)`, and the subject calls `update(Subject s, Aspect a)` only for observers interested in that aspect.
+8. **Encapsulating complex update semantics**: the Change Manager (next section).
+
+Items 6–8 are the options in midterm 26/27 Q10.
 
 ### The Change Manager
 
-(s.12–15) An object between subjects and observers that keeps the subject-to-observer **mapping**, avoids **n × n** links, defines the **update policy**, and receives attach, detach and notify delegated by subjects. Subclasses: **SimpleChangeManager** (update every observer of each changed subject) and **DAGChangeManager** (mark observers in a dependency DAG, then update each once, even if several of its subjects changed). It is an instance of **Mediator** and usually a **Singleton**. `Subject.attach(o)` calls `chman.register(this, o)`; `Subject.notify()` calls `chman.notify()`.
+When many subjects and observers depend on each other, simple notification breaks down: an observer of three subjects that all change gets three updates, and every subject needs links to every observer. The Change Manager moves all that bookkeeping into one object (s.12–15).
+
+It sits between subjects and observers and:
+- keeps the subject-to-observer **mapping**, so subjects and observers don't need **n × n** direct links;
+- defines the **update policy** (when and in what order observers are updated);
+- receives attach, detach and notify, which subjects delegate to it.
+
+Two subclasses:
+- **SimpleChangeManager**: update every observer of each changed subject;
+- **DAGChangeManager**: treat the dependencies as a DAG (directed acyclic graph: arrows, no cycles), mark the affected observers, then update each once, even if several of its subjects changed.
+
+It is an instance of the **Mediator** pattern (one object that coordinates many others so they don't talk directly) and is usually a **Singleton** (only one instance exists). `Subject.attach(o)` calls `chman.register(this, o)`; `Subject.notify()` calls `chman.notify()`.
 
 ```mermaid
 classDiagram
@@ -859,18 +1023,26 @@ classDiagram
 ## D3 · Software factories (notes)
 [Slides](https://learn.ul.ie/d2l/le/content/91675/viewContent/1430747/View) · 6 slides
 
-**Likely in the exam:** weak packaging as a cause of monolithic construction (23/24 Q1f, 4 marks) and the four problems with their remedies.
+Other industries build products by assembling standard parts; software is still mostly built by hand, one system at a time. These short notes, from Greenfield and Short's *Software Factories*, explain why, and what would have to change for software to be assembled from components like cars are. It ties back to lecture A: the missing piece is the same semantic contract that Design by Contract asks for. The sections cover the causes of monolithic construction (especially weak packaging), then the four problems with their remedies.
 
 ### Monolithic construction and weak packaging
 
-Greenfield and Short (2004, ch. 4): systems are built as one piece, not assembled from parts. Four causes:
+**Monolithic construction** means building a system as one piece rather than assembling it from existing parts (Greenfield and Short, 2004, ch. 4). They give four causes:
 
-- **Platform-specific protocols**: components cannot be combined across platforms.
-- **Weak packaging**: a component ships with little more than operation signatures; its assumptions stay **implicit**. They concern the **component** (services it requires, who controls execution, how information is owned, persisted and cached), its **relationships** (interaction style: blackboard, message bus, event loop; communication: synchronous call, asynchronous message, shared data), the **architecture** it expects (layers, client–server, framework) and the **processes** it assumes (transaction or deployment lifecycle). Conflicting assumptions (both own the event loop; one pushes, one polls) mean components do not fit even when signatures match: **architectural mismatch**. So developers build monolithically. This is the missing semantic contract of lecture A.
-- **Eager encapsulation**: NFRs (security, logging, transactions, distribution) woven into functional code early, so the component cannot be reused where different NFRs apply. Decorator and Interceptor add such concerns from outside instead.
-- **Not Invented Here**: teams build rather than reuse; underneath, who funds the extra cost of reusability?
+- **Platform-specific protocols**: components built for one platform cannot be combined with components from another.
+- **Weak packaging**: a component ships with little more than its operation signatures, so the assumptions it makes stay **implicit** (unwritten). Those assumptions concern:
+  - the **component** itself: what services it requires, who controls execution, how information is owned, persisted and cached;
+  - its **relationships**: interaction style (blackboard, message bus, event loop) and communication (synchronous call, asynchronous message, shared data);
+  - the **architecture** it expects (layers, client–server, framework);
+  - the **processes** it assumes (transaction or deployment lifecycle).
+
+  When two components make conflicting assumptions (both expect to own the event loop; one pushes data while the other polls for it), they do not fit together even when their signatures match. This is **architectural mismatch**. Analogy: two plugs with the same shape but different voltages. Because parts don't fit, developers build monolithically. This is the missing semantic contract of lecture A.
+- **Eager encapsulation**: non-functional concerns (security, logging, transactions, distribution) are woven into the functional code early, so the component cannot be reused where different NFRs apply. Decorator (lecture F) and Interceptor add such concerns from outside instead.
+- **Not Invented Here**: teams build rather than reuse. Underneath this is a funding question: who pays the extra cost of making something reusable?
 
 ### The other problems and the remedies
+
+Monolithic construction is one of four problems. Each has a remedy that moves software towards factory-style production:
 
 ```text
 P1 Monolithic construction -> development by assembly, systematic reuse
@@ -880,6 +1052,8 @@ P3 One-off development     -> software product lines (families)
 P4 Process immaturity      -> process frameworks
    (excessive formalism versus excessive autonomy: managing complexity versus change)
 ```
+
+Terms: a **DSL** (domain-specific language) is a small language made for one kind of problem, as opposed to a general-purpose language like Java. A **software product line** is a family of related products built from shared parts, instead of each built from scratch.
 
 ### Check yourself
 
@@ -898,17 +1072,27 @@ P4 Process immaturity      -> process frameworks
 ## E · Factory Method
 [Slides](https://learn.ul.ie/d2l/le/content/91675/viewContent/1430702/View) · 41 slides
 
-**Likely in the exam:** refactoring the maze game to Factory Method, the dependency firewall and how it supports change, and creation versus factory methods with the Loan example (full question in 22/23 Q5 and 23/24 Q5).
+Every `new SomeClass()` in your code is a hard-wired dependency on that exact class. Factory Method is a **creational** pattern (a pattern about how objects get made) that removes that dependency, so the class being created can change without editing the code that uses it. The sections cover: the problem and intent; the structure; the exam's maze game example; how the pattern acts as a "dependency firewall"; and Kerievsky's distinction between creation methods and factory methods.
 
 ### The problem and intent
 
-A framework (or any class) knows **when** an object must be created but only knows abstract classes or interfaces, so it cannot know **which** concrete class (s.5–7). Factory Method puts `new` behind an overridable method: it defers instantiation to subclasses, hides concrete classes from clients, localises creation in one place, and cuts the cost of change on the client side (s.8). Use one wherever `new` names a class that may vary.
+**The problem.** A framework (or any class) knows **when** an object must be created, but it only knows abstract classes or interfaces, which cannot be instantiated. So it cannot know **which** concrete class to create (s.5–7). And code that writes `new ConcreteClass()` everywhere must be edited everywhere when that class changes. **Analogy:** a restaurant menu says "soup of the day". The menu (framework) knows a soup will be served; each night's chef (subclass) decides which soup.
 
-GoF intent: *Define an interface for creating an object, but let subclasses decide which class to instantiate. Factory Method lets a class defer instantiation to subclasses.* Also known as **Virtual Constructor**.
+Factory Method puts `new` behind a method that subclasses can override. That:
+- defers instantiation to subclasses;
+- hides concrete classes from clients;
+- localises creation in one place;
+- cuts the cost of change on the client side (s.8).
 
-Trace example (s.9–18): clients that write `Trace log = new SystemTrace();` must all be edited to switch to file logging. With `TraceFactory.getTrace()` returning a `Trace`, the switch to `new FileTrace()` (falling back to `SystemTrace` on `IOException`) is one line in one class. Strictly, a static `getTrace()` is a **creation method**, not a GoF factory method (see below).
+Use one wherever `new` names a class that may vary.
+
+GoF intent: *Define an interface for creating an object, but let subclasses decide which class to instantiate. Factory Method lets a class defer instantiation to subclasses.* Also known as **Virtual Constructor** (a constructor can't be overridden, but a factory method can).
+
+**Trace example** (s.9–18). `Trace` is an interface for logging, with two implementations: `SystemTrace` (prints to the console) and `FileTrace` (writes to a file). Clients that write `Trace log = new SystemTrace();` must all be edited to switch to file logging. With `TraceFactory.getTrace()` returning a `Trace`, the switch to `new FileTrace()` (falling back to `SystemTrace` on `IOException`) is one line in one class. Strictly, a static `getTrace()` is a **creation method**, not a GoF factory method (see the last section).
 
 ### Structure, participants, consequences
+
+The GoF structure has two parallel hierarchies: products (what gets made) and creators (who makes it). The Creator's own code calls `factoryMethod()` and works with whatever Product comes back; a subclass decides which product that is.
 
 ```mermaid
 classDiagram
@@ -934,16 +1118,25 @@ classDiagram
 - **Creator**: declares the factory method (abstract, or concrete with a default product) and calls it in its own operations.
 - **ConcreteCreator**: overrides it to return a ConcreteProduct.
 - **Collaboration**: the Creator relies on its subclasses to return the right product.
-- **Consequences**: hooks for subclasses (an extended product can be swapped in); connects parallel class hierarchies.
-- **Why use it** (s.25): weak coupling between the application and a family of classes; customisation hooks. The products must share a base class or interface.
+- **Consequences**: gives subclasses a hook (an extended product can be swapped in); connects parallel class hierarchies.
+- **Why use it** (s.25): weak coupling between the application and a family of classes; customisation hooks. The catch: the products must share a base class or interface, otherwise the Creator can't use them.
 
-**Parameterised factory method** (s.22–24): one method creates several products chosen by an identifier, e.g. `createProduct(ProductId id)` with a `switch`; a subclass can override it, handle new ids and call `super.createProduct(id)` for the rest.
+**Parameterised factory method** (s.22–24): one method creates several kinds of product, chosen by an identifier, e.g. `createProduct(ProductId id)` with a `switch`. A subclass can override it, handle new ids and call `super.createProduct(id)` for the rest.
 
-**Abstract Factory** (s.21), in brief: an interface for creating **families** of related products (`WidgetFactory.createWindow()`, `createScrollBar()`, with Motif and PM factories). Factory Method creates one product by inheritance (a subclass overrides); Abstract Factory creates a family by composition (the client is given a factory object), and its `createX()` methods are usually factory methods.
+**Abstract Factory** (s.21), in brief: an interface for creating **families** of related products that must match (`WidgetFactory.createWindow()`, `createScrollBar()`, with Motif and PM factories, so all widgets share one look). The difference:
+
+| | Factory Method | Abstract Factory |
+| --- | --- | --- |
+| Creates | one product | a family of products |
+| Mechanism | inheritance: a subclass overrides | composition: the client is given a factory object |
+
+Abstract Factory's `createX()` methods are usually factory methods.
 
 ### The maze game refactored to Factory Method
 
-The exam supplies the C++ "before" code: `MazeGame::CreateMaze()` calls `new Maze`, `new Room(111)`, `new Door(r1, r2)` and `new Wall` directly, so a new kind of maze means rewriting it. The refactoring changes only `MazeGame` and adds subclasses; `MapSite`, `Room`, `Wall`, `Door` and `Maze` are untouched (s.34–38).
+This is the exam's standard Factory Method question. The exam supplies the C++ "before" code: `MazeGame::CreateMaze()` calls `new Maze`, `new Room(111)`, `new Door(r1, r2)` and `new Wall` directly. So a new kind of maze (say, with bombs) means rewriting `CreateMaze()`. The refactoring changes only `MazeGame` and adds subclasses; `MapSite`, `Room`, `Wall`, `Door` and `Maze` are untouched (s.34–38). `MapSite` is the common base class of everything that can be part of a maze.
+
+The move: replace each `new` in `CreateMaze()` with a call to a virtual `Make...()` method that returns the default product. A subclass then overrides only the ones it wants to change.
 
 ```cpp
 class MazeGame {                                      // Creator
@@ -984,7 +1177,9 @@ int main() {
 }
 ```
 
-(The slide declares every factory method as returning `Maze*`; each should return its own product.) In Java the same shape: `Wall makeWall() { return new Wall(); }` in `MazeGame`, overridden with `@Override Wall makeWall() { return new BombedWall(); }`. Participants: Creator `MazeGame`, ConcreteCreator `BombedMazeGame`, Products `MapSite`/`Room`/`Wall`/`Door`/`Maze`, ConcreteProducts `BombedWall`, `RoomWithABomb`.
+(The slide declares every factory method as returning `Maze*`; each should return its own product.) In Java the same shape: `Wall makeWall() { return new Wall(); }` in `MazeGame`, overridden with `@Override Wall makeWall() { return new BombedWall(); }`.
+
+Mapping to the participants: Creator `MazeGame`, ConcreteCreator `BombedMazeGame`, Products `MapSite`/`Room`/`Wall`/`Door`/`Maze`, ConcreteProducts `BombedWall`, `RoomWithABomb`.
 
 ```mermaid
 classDiagram
@@ -1008,9 +1203,13 @@ classDiagram
 
 ### Dependency firewall and supporting change
 
-(s.39) `CreateMaze()` and the code that plays the game depend only on `MapSite`, `Room`, `Wall`, `Door`, never on `BombedWall`. New concrete classes are added behind the factory methods and the change does not cross into the code that uses them: a **dependency firewall**. `MazeGame` is closed for modification and open for extension (**OCP**).
+The refactoring above pays off when requirements change again. This section shows why: the factory methods form a wall that dependencies on new classes cannot cross. A **firewall** in a building stops fire spreading from one section to the next; here it stops a change spreading into existing code.
 
-Scenario (23/24 Q5b, 22/23 Q5c): a mined maze is required. Add `MinedRoom extends Room`, `BoobyTrappedDoor extends Door` and `MinedMazeGame` overriding `makeRoom` and `makeDoor`. Nothing existing is edited. The client still names the concrete game (`new BombedMazeGame`), so add a **GameFactory** with a parameterised factory method:
+`CreateMaze()` and the code that plays the game depend only on `MapSite`, `Room`, `Wall`, `Door`, never on `BombedWall` (s.39). New concrete classes are added behind the factory methods, and the change does not cross into the code that uses them: a **dependency firewall**. `MazeGame` is closed for modification and open for extension. That is the **Open Closed Principle (OCP)**: you extend behaviour by adding new code, not by editing working code.
+
+Scenario (23/24 Q5b, 22/23 Q5c): a mined maze is required. Add `MinedRoom extends Room`, `BoobyTrappedDoor extends Door` and `MinedMazeGame` overriding `makeRoom` and `makeDoor`. Nothing existing is edited.
+
+One gap remains: the client still names the concrete game (`new BombedMazeGame`). Close it with a **GameFactory** holding a parameterised factory method:
 
 ```java
 class GameFactory {
@@ -1025,17 +1224,21 @@ class GameFactory {
 MazeGame game = GameFactory.createGame(GameType.valueOf(config.get("game")));
 ```
 
-Now the dependency on new concrete classes stops at the factory and the choice can come from configuration.
+Now the dependency on new concrete classes stops at the factory, and the choice can come from configuration.
 
 ### Creation methods versus factory methods (Kerievsky)
 
-Asked in both finals (22/23 Q5a, 23/24 Q5c), from *Refactoring to Patterns*:
+People call many things "factory methods". Kerievsky's *Refactoring to Patterns* draws a precise line, and both finals ask about it (22/23 Q5a, 23/24 Q5c).
 
-- A **creation method** is any method, static or not, that creates and returns an object: `Loan.createTermLoan()`, `TraceFactory.getTrace()`.
-- A **factory method** is a non-static creation method returning an abstract type and overridden in a hierarchy, so creation is polymorphic: `MazeGame.makeWall()`.
-- So **all factory methods are creation methods, but not all creation methods are factory methods**: a static method cannot be overridden.
+| | Creation method | Factory method |
+| --- | --- | --- |
+| What it is | any method, static or not, that creates and returns an object | a non-static creation method returning an abstract type, overridden in a hierarchy |
+| Can a subclass change what it creates? | not if static | yes: creation is polymorphic |
+| Example | `Loan.createTermLoan()`, `TraceFactory.getTrace()` | `MazeGame.makeWall()` |
 
-**Replace Constructors with Creation Methods.** The creational problem in `Loan`: five overloaded constructors whose parameter lists do not say which kind of loan you get (term loan, revolver, RCTL), and a constructor that picks the `CapitalStrategy` with `if (expiry == null) ... else if (maturity == null) ...`. Fix: one private full constructor and intention-revealing static methods, each passing its strategy explicitly; when they crowd `Loan`, move them to a simple **`LoanFactory`**.
+So **all factory methods are creation methods, but not all creation methods are factory methods**: a static method cannot be overridden.
+
+**Replace Constructors with Creation Methods.** This refactoring fixes a different creational problem. `Loan` has five overloaded constructors whose parameter lists do not say which kind of loan you get (term loan, revolver, RCTL). One constructor picks the `CapitalStrategy` (the object that calculates capital for that loan type) with `if (expiry == null) ... else if (maturity == null) ...`. A reader can't tell from `new Loan(...)` what they will get. Fix: one private full constructor plus intention-revealing static methods, each passing its strategy explicitly. When they crowd `Loan`, move them to a simple **`LoanFactory`**.
 
 ```java
 public class Loan {
@@ -1070,6 +1273,8 @@ classDiagram
   CapitalStrategy <|-- CapitalStrategyRCTL
 ```
 
+Takeaway: `$` marks static methods; these are creation methods, not factory methods, because nothing overrides them.
+
 ### Check yourself
 
 **Q1.** Refactor the maze game's `CreateMaze()` to use Factory Method, reproducing only the modified and new classes. (22/23 Q5b, 23/24 Q5a)
@@ -1087,15 +1292,21 @@ classDiagram
 ## F · Decorator and design principles
 [Slides](https://learn.ul.ie/d2l/le/content/91675/viewContent/1437004/View) · 30 slides
 
-**Likely in the exam:** the Decorator structure and pizza and sales ticket code, and the four design principles embodied in patterns with a pattern for each (22/23 Q2a, 23/24 Q1d, midterm 24/25 Q7).
+Inheritance is the obvious way to add features to a class, but it fixes the features at compile time and multiplies classes when features combine. Decorator is a **structural** pattern (about how objects are put together) that adds features at run time by wrapping one object inside another. The lecture then steps back and names four design principles that the patterns so far (Observer, Factory Method, Decorator) have in common. The sections cover: the problem and intent; structure; the pizza and sales-ticket code; consequences; and the four principles.
 
 ### Intent and the problem it solves
 
+**The problem.** You want optional extras on an object, in any combination. Making one subclass per combination explodes in number, and you cannot change the extras once the object exists. **Analogy:** a coffee order. You don't have a separate menu item for "latte with oat milk, extra shot and caramel"; the barista starts with a coffee and adds each extra on top, and the price is the base plus each extra.
+
 GoF intent: *Attach additional responsibilities to an object dynamically. Decorators provide a flexible alternative to subclassing for extending functionality.* Also known as **Wrapper**. Responsibilities can be added and removed at run time without affecting other objects of the same class (s.3).
 
-**Combinatorial explosion** (s.4–5): a pizza shop with 3 sizes and 4 toppings, each on or off, needs 3 × 2^4 = 48 subclasses, and double cheese needs more. With decorators: 3 sizes + 1 abstract decorator + 4 toppings = 8 classes, and any combination (including double cheese) is built at run time.
+**Combinatorial explosion** (s.4–5). A pizza shop has 3 sizes and 4 toppings, each on or off. Subclassing needs 3 × 2^4 = 48 subclasses, and double cheese needs more. With decorators: 3 sizes + 1 abstract decorator + 4 toppings = 8 classes, and any combination (including double cheese) is built at run time.
+
+Takeaway: subclassing grows by multiplication, decorators by addition.
 
 ### Structure and collaborations
+
+The trick is that a decorator is two things at once: it *is* a component (so it can be used anywhere a component can) and it *has* a component (the one it wraps). That lets decorators wrap decorators, like layers of an onion.
 
 ```mermaid
 classDiagram
@@ -1123,7 +1334,9 @@ classDiagram
   Decorator <|-- ConcreteDecoratorB
 ```
 
-A Decorator **IS-A** Component (inheritance, for type matching, so it can stand in for one and be wrapped itself) and **HAS-A** Component (aggregation, so it can wrap one). `Decorator.operation()` forwards to `component.operation()`; a concrete decorator adds behaviour before and/or after forwarding. The chain always ends at a ConcreteComponent (s.10).
+A Decorator **IS-A** Component (inheritance, for type matching, so it can stand in for one and be wrapped itself) and **HAS-A** Component (aggregation, so it can wrap one). `Decorator.operation()` forwards to `component.operation()`; a concrete decorator adds behaviour before and/or after forwarding. The chain always ends at a ConcreteComponent, the real object at the centre (s.10).
+
+The call travels inwards through each wrapper to the core, and each wrapper adds its part on the way back out:
 
 ```mermaid
 sequenceDiagram
@@ -1139,11 +1352,13 @@ sequenceDiagram
   D1-->>Client: 14 + 3 = 17
 ```
 
-Java I/O is the classic example (s.9): `InputStream` is the component, `FileInputStream` a concrete component, and `BufferedInputStream` and `DataInputStream` are decorators via `FilterInputStream`: `new DataInputStream(new BufferedInputStream(new FileInputStream("data.bin")))`.
+Java I/O is the classic real example (s.9). `InputStream` is the component, `FileInputStream` a concrete component, and `BufferedInputStream` and `DataInputStream` are decorators via `FilterInputStream`: `new DataInputStream(new BufferedInputStream(new FileInputStream("data.bin")))` reads a file, adds buffering, then adds reading of typed values.
 
 ### Pizza and sales ticket code
 
-Pizza (s.6–8): each decorator forwards, then adds its price on the way back. Sales ticket (s.15–19): a factory builds the chain, and the order of output depends on whether a decorator acts before or after calling its trailer.
+Two code examples. The pizza shows decorators adding to a result on the way back. The sales ticket shows that *where* a decorator does its work (before or after forwarding) decides the order of the output.
+
+Pizza (s.6–8): each decorator forwards, then adds its price on the way back. Sales ticket (s.15–19): a factory builds the chain; a header prints and then calls the next object in the chain (its "trailer"), a footer calls its trailer first and then prints.
 
 ```java
 abstract class Pizza { abstract int cost(); }
@@ -1185,21 +1400,35 @@ class Factory {                                 // builds the chain, separate fr
 }
 ```
 
-Output of `new Factory().getComponent().prtTicket()`: HEADER 1 / SALES TICKET / FOOTER 1. With `Header2` and `Footer2` written the same way, `new Header1(new Header2(new Footer1(new SalesTicket())))` prints HEADER 1 / HEADER 2 / SALES TICKET / FOOTER 1, and `new Footer2(new Header1(new Footer1(new SalesTicket())))` prints HEADER 1 / SALES TICKET / FOOTER 1 / FOOTER 2 (outer footers print last).
+Output of `new Factory().getComponent().prtTicket()`: HEADER 1 / SALES TICKET / FOOTER 1.
 
-**Why not a control method or Strategy** (s.12–14): one optional header and footer can be handled by a control method in `SalesTicket.prtTicket()` ("if header wanted, print it"). Choosing one of several headers is Strategy. Several headers and footers in varying order needs Decorator: it chains the behaviour in the required order and separates building the chain (the factory) from the chain's components.
+With `Header2` and `Footer2` written the same way:
+
+| Chain | Prints |
+| --- | --- |
+| `new Header1(new Header2(new Footer1(new SalesTicket())))` | HEADER 1 / HEADER 2 / SALES TICKET / FOOTER 1 |
+| `new Footer2(new Header1(new Footer1(new SalesTicket())))` | HEADER 1 / SALES TICKET / FOOTER 1 / FOOTER 2 |
+
+Takeaway: headers print in chain order at the top; footers print in reverse chain order at the bottom (the outermost footer prints last).
+
+**Why not a control method or Strategy** (s.12–14). The pattern should match the amount of variation:
+- one optional header and footer: a control method in `SalesTicket.prtTicket()` is enough ("if header wanted, print it");
+- choosing one of several headers: Strategy;
+- several headers and footers in varying order: Decorator. It chains the behaviour in the required order and separates building the chain (the factory) from the chain's components.
 
 ### Consequences and uses
 
+Decorator's flexibility comes with costs, mostly around object identity and the number of small objects.
+
 - **More flexible than static inheritance**: add, remove and repeat responsibilities at run time (s.11).
-- **Avoids feature-laden classes** high in the hierarchy; pay only for features used.
-- **A decorator is not identical to its component**: `==` and `instanceof LargePizza` fail on a wrapped object.
+- **Avoids feature-laden classes** high in the hierarchy; you pay only for features you use.
+- **A decorator is not identical to its component**: `==` and `instanceof LargePizza` fail on a wrapped object, because the outer object is a `WithCheese`, not the pizza.
 - **Lots of little objects** that look alike: harder to learn and debug.
 - Uses (s.21): checking pre- and postconditions (a decorator checks the contract, then forwards), I/O streams, encryption and decoding, compression, filtering.
 
 ### Four design principles embodied in patterns
 
-(s.29; also H s.32) The answer to 22/23 Q2a and 23/24 Q1d. These are augmented by Martin's SOLID principles (lecture L).
+Observer, Factory Method and Decorator look different, but they rest on the same few principles. Knowing the principles lets you explain *why* a pattern works, which is what the exam asks (22/23 Q2a, 23/24 Q1d). They are later augmented by Martin's SOLID principles (lecture L). (s.29; also H s.32)
 
 | Principle | Typified by | How the pattern embodies it |
 | --- | --- | --- |
@@ -1207,6 +1436,8 @@ Output of `new Factory().getComponent().prtTicket()`: HEADER 1 / SALES TICKET / 
 | **Favour delegation (composition, aggregation, consultation) over inheritance** | **Decorator** | features are added by wrapping and forwarding to a held Component, not by a subclass per combination |
 | **Open Closed Principle** | all; e.g. **Factory Method** | `MazeGame` is never edited; new mazes come from subclasses overriding factory methods |
 | **Find what varies and encapsulate it** | **Factory Method**, **Decorator** | Factory Method encapsulates which class is created; Decorator encapsulates which extra features an object has |
+
+Takeaway: each principle is a way of keeping change local. Interfaces hide which class; delegation avoids class explosions; OCP means adding, not editing; encapsulating what varies puts each likely change in one place.
 
 Worked example (midterm 24/25 Q7): in the sales ticket what varies is the set and order of headers and footers, so each is its own decorator and the ordering lives in `Factory.getComponent()`; `SalesTicket` and the client never change. Project example (23/24 Q1d): the UI holds `MembershipService service = ServiceFactory.membershipService();` and never names the implementation, so the monolith service can be swapped for a REST client to the microservice without touching the UI.
 
@@ -1224,16 +1455,25 @@ Worked example (midterm 24/25 Q7): in the sales ticket what varies is the set an
 
 **Answer.** HEADER 1, HEADER 2, SALES TICKET, FOOTER 1. Each header prints and then calls its trailer; each footer calls its trailer first and then prints. So headers appear in chain order at the top and footers in reverse chain order at the bottom. For the pizza shop, subclassing needs a class per size and topping combination: 3 × 2^4 = 48 classes before double toppings, against 8 with decorators.
 
+
 ## G · Command
 [Slides](https://learn.ul.ie/d2l/le/content/91675/viewContent/1437005/View) · 18 slides · Code: [Brightspace](https://learn.ul.ie/d2l/le/content/91675/viewContent/1437007/View) · [PDF](pdf/sd/CS6451-G-Command-CODE.pdf) · 13 pages
 
-**Likely in the exam:** the remote control with undo (diagram plus code for Command, a receiver, a concrete command, the invoker and main), the CD player with a reusable Button, and Replace Conditional Dispatcher with Command (22/23 Q2b–c and Q3a, 23/24 Q3).
+Command is a design pattern that turns "a request to do something" into an object you can hold, pass around and run later. It exists because the code that *triggers* an action (a button) often should not know *who* does the action or *how* (a light, a TV, a garage door). Once a request is an object, you also get undo, queues, logs and macros almost for free. Below: the pattern's intent and roles, the remote-control code with undo, a reusable CD-player button, the pattern's trade-offs, and a refactoring (Replace Conditional Dispatcher with Command) that uses the same idea to remove a long `if/else` chain.
 
 ### Intent, problem and participants (s.4–8)
 
+**The problem in plain words.** You are building a universal remote control before you know which devices it will drive. Each vendor's class has its own method names: `Light.switchOn()`, `GarageDoor.open()`, `TV.on()`. If the remote called them directly, it would need an `if` per vendor and a rebuild for every new device.
+
+**Analogy: an order slip in a restaurant.** The waiter takes your order on a slip and hangs it on the kitchen rail. The waiter does not cook and does not need to know which chef makes the dish. The slip carries everything needed ("table 4, pasta, no cheese"). Slips can be queued, cancelled or kept as a record. In Command, the slip is the command object, the waiter is the invoker, the chef is the receiver.
+
 GoF intent (s.7): "Encapsulates a request as an object, thereby letting you parameterise clients with different requests, queue or log requests, and support undoable operations."
 
-The problem (s.4): build a remote control framework **before** the vendor classes and their method signatures are known (`Light.switchOn()`, `GarageDoor.open()`, `TV.on()`). Calling them directly would need an `if` per vendor and a rebuild per device. Command puts an object with one uniform method, `execute()`, between the button and the device. The command is given everything it needs (the receiver) when it is created.
+"Parameterise clients with different requests" means you can hand the same button a different command object and it does something else, without changing the button's code.
+
+**The fix.** Command puts an object with one uniform method, `execute()`, between the button and the device (s.4). The command is given everything it needs (the receiver, i.e. the device object that really does the work) when it is created (s.8). The button only ever calls `execute()`.
+
+The five roles:
 
 | Participant | Remote example | Responsibility (s.6) |
 | --- | --- | --- |
@@ -1242,6 +1482,8 @@ The problem (s.4): build a remote control framework **before** the vendor classe
 | Invoker | `RemoteControl` | asks the command to carry out the request when a button is pressed |
 | Client | test class with `main` | creates receivers and concrete commands, registers them with the invoker |
 | Receiver | `Light`, `TV` | performs the real operation |
+
+The sequence below shows the order of events: the client builds the command and gives it to the invoker once; later, every button press goes invoker → command → receiver.
 
 ```mermaid
 sequenceDiagram
@@ -1255,11 +1497,21 @@ sequenceDiagram
   K->>R: switchOn()
 ```
 
-Applicability (s.12–13): parameterise objects with an action (the OO version of a callback); queue and execute requests at different times (even across processes); support undo with a history list walked backwards (undo) and forwards (redo); log commands with `store()`/`load()` and re-execute them after a crash; build transactions.
+Takeaway: the invoker talks only to the `Command` interface, so it never needs to know the receiver's class or method names.
+
+**When to use it** (s.12–13). Because a request is now an object, you can:
+
+- **parameterise objects with an action.** In procedural languages this is done with a *callback* (passing a function to be called later). Command is the OO version of a callback.
+- **queue and execute requests at different times**, even in another process, since the command lives on after the original request.
+- **support undo**: keep a history list of executed commands; walk it backwards to undo and forwards to redo.
+- **log commands** with `store()`/`load()` and re-execute them after a crash.
+- **build transactions** (a group of commands that succeed or fail together).
 
 ### The remote with two columns of on/off and undo (code p.4–8)
 
-The past-paper remote: rows LIGHT and TV, each with ON and OFF, spare rows filled with `NoCommand`, and one UNDO button.
+This is the past-paper version of the remote, and the code you should be able to write. The remote has rows LIGHT and TV, each with an ON and an OFF button, spare rows filled with `NoCommand`, and one UNDO button.
+
+`NoCommand` is a **null object**: a command whose `execute()` does nothing. Putting it in empty slots means the remote never has to check for `null` before pressing a button.
 
 ```mermaid
 classDiagram
@@ -1293,6 +1545,8 @@ classDiagram
   TVOffCommand --> TV
   RemoteControlTest ..> RemoteControl : creates
 ```
+
+Read the diagram: `RemoteControl` holds many `Command`s; every concrete command realises the interface; only the concrete commands point at a device.
 
 ```java
 interface Command { void execute(); void undo(); }
@@ -1336,13 +1590,15 @@ public class RemoteControlTest {                     // client
 }
 ```
 
-`LightOffCommand`, `TVOnCommand` and `TVOffCommand` follow the same shape. This stores one `undoCommand`, so one level of undo; a stack of executed commands gives multi-level undo.
+`LightOffCommand`, `TVOnCommand` and `TVOffCommand` follow the same shape. **How undo works:** each button press remembers the command it just ran in `undoCommand`; UNDO calls that command's `undo()`, which does the opposite action. This stores one `undoCommand`, so one level of undo; a stack of executed commands gives multi-level undo.
 
-**Undo that needs state** (code p.6): `CeilingFanOffCommand.execute()` saves `prevSpeed = fan.getSpeed()` before `fan.off()`, and `undo()` restores HIGH, MEDIUM or LOW from it. The general solution is **Memento**: an opaque snapshot of the receiver's state kept by the command. **Macro commands** (code p.9–13): `MacroCommand implements Command` holds a `Command[]`; `execute()` runs them in order and `undo()` runs their `undo()` in reverse. A command made of commands is Composite (lecture H).
+**Undo that needs state** (code p.6). Sometimes "the opposite" depends on what things were like before. A ceiling fan has speeds HIGH, MEDIUM and LOW; undoing "off" must restore the *previous* speed. So `CeilingFanOffCommand.execute()` saves `prevSpeed = fan.getSpeed()` before `fan.off()`, and `undo()` restores HIGH, MEDIUM or LOW from it. The general solution is **Memento**: an opaque snapshot of the receiver's state kept by the command ("opaque" means the command stores it but does not look inside).
+
+**Macro commands** (code p.9–13). A macro is one button that runs several commands ("party mode": lights down, TV on). `MacroCommand implements Command` holds a `Command[]`; `execute()` runs them in order and `undo()` runs their `undo()` in reverse. A command made of commands is Composite (lecture H).
 
 ### The CD player: a reusable Button (s.17)
 
-A `Button` that knows only `Command` can be reused for any device; the same idea builds a UI toolkit (menu items and toolbar buttons share one `PasteCommand`).
+The remote showed Command for one device family. This section shows the payoff for **reuse**: a `Button` class that knows only the `Command` interface can be reused for any device, because what it does is decided by the command it is given. The same idea builds a UI toolkit: a menu item and a toolbar button can share one `PasteCommand`, so "paste" is written once.
 
 ```java
 interface Command { void execute(); }   class CDPlayer { void play() { } void stop() { } }
@@ -1363,15 +1619,34 @@ class Button {                                       // no reference to CDPlayer
 // new Button(new PlayCommand(p)).press(); new Button(new StopCommand(p)).press();
 ```
 
+Takeaway: one `Button` class, two behaviours. Without Command you would need `PlayButton` and `StopButton` subclasses, each tied to `CDPlayer`.
+
 ### Consequences and implementation issues (s.15–16)
 
-(1) **Decoupling**: the invoker is decoupled from the object that performs the operation. (2) **Commands are first-class objects**: stored, passed, queued, logged. (3) **Composite commands**: macros. (4) **Easy to add commands**: a new class, no existing class changes (open-closed).
+Every pattern trades something. Here is what Command gives you and what you must decide when you build it.
 
-Issues: how intelligent a command should be (dumb: delegates fully to the receiver; smart: does work itself, duplicating domain logic); avoid error accumulation in repeated undo/redo; correct undo may need receiver state stored in the command (Memento).
+**Consequences:**
+
+1. **Decoupling**: the invoker is decoupled from the object that performs the operation. The remote can be shipped before the devices exist.
+2. **Commands are first-class objects**: they can be stored, passed, queued and logged like any other object.
+3. **Composite commands**: commands can be grouped into macros.
+4. **Easy to add commands**: a new command is a new class; no existing class changes (open-closed).
+
+**Implementation issues:**
+
+- **How intelligent should a command be?** A *dumb* command delegates fully to the receiver. A *smart* one does work itself, which risks duplicating domain logic that belongs in the receiver.
+- **Error accumulation in undo/redo.** Undoing and redoing many times can drift away from the true state if each step is slightly lossy. Undo must give back exactly the original state.
+- **Undo may need the receiver's earlier state** stored in the command (the fan example). Use Memento for this.
 
 ### Replace Conditional Dispatcher with Command (Kerievsky)
 
-The smell (23/24 Q3c, `CatalogApp.executeActionAndGetResponse`): a long `if (actionName.equals(NEW_WORKSHOP)) ... else if (actionName.equals(ALL_WORKSHOPS)) ...` chain, each branch a block of logic. Critique: violates OCP (every new action edits the method), the method is long, mixes many responsibilities and is hard to test. Refactoring: move each branch into a handler class with a common abstract `execute()`, register handlers in a map keyed by action name, and replace the chain with a lookup.
+A **conditional dispatcher** is a method that decides what to do by checking a name in a long `if/else` chain. This refactoring (from Kerievsky's *Refactoring to Patterns*) replaces the chain with command objects. It is the same idea as the remote: the caller looks up an object and calls `execute()` instead of knowing every case.
+
+**The smell** (23/24 Q3c, `CatalogApp.executeActionAndGetResponse`): a long `if (actionName.equals(NEW_WORKSHOP)) ... else if (actionName.equals(ALL_WORKSHOPS)) ...` chain, each branch a block of logic.
+
+**Why it is bad:** it violates OCP (every new action edits the method); the method is long; it mixes many responsibilities; and it is hard to test one action alone.
+
+**The refactoring:** move each branch into a handler class with a common abstract `execute()`, register the handlers in a map keyed by action name, and replace the chain with a lookup.
 
 ```mermaid
 classDiagram
@@ -1399,6 +1674,8 @@ public abstract class Handler {                      // the abstract handler
 // dispatch: return handlers.get(actionName).execute(parameters);
 ```
 
+Takeaway: the `if` chain becomes one line, `handlers.get(actionName).execute(parameters)`. A new action is a new class plus one `put`.
+
 ### Check yourself
 
 **Q1.** Design a remote with two columns of on/off buttons for a Light and a TV, plus an undo button, using Command. Draw the structure and write a receiver, the invoker, the Command, one concrete command and `main`. (Final 23/24 Q3a; 22/23 Q2b–c)
@@ -1416,11 +1693,17 @@ public abstract class Handler {                      // the abstract handler
 ## H · Singleton, Composite, State, Strategy
 [Slides](https://learn.ul.ie/d2l/le/content/91675/viewContent/1442059/View) · 34 slides
 
-**Likely in the exam:** Composite with the AdSequence/MediaClip example and safety versus transparency (23/24 Q2), State or Strategy for Fowler's movie rental (22/23 Q3b), Singleton code, and the GoF purpose/scope classification.
+This lecture covers four more GoF ("Gang of Four", the authors of the original *Design Patterns* book) patterns, each fixing a different everyday design problem. Singleton guarantees there is exactly one of something. Composite lets you treat a group of objects the same way as one object. State and Strategy both replace a big `if/switch` with objects you can swap, but for different reasons. The lecture ends with the GoF table that sorts every pattern by purpose and scope. Order below: Singleton, Composite (and its transparency vs safety choice), State, Strategy, the classification.
 
 ### Singleton (s.7–9)
 
-Intent: ensure a class has **only one instance** and give global access to it. Agate example (s.8): company details must be held in one place and reachable by all objects. A global variable holding the `Company` reference would violate encapsulation, so use a **class-scope (static)** attribute and operation: `Company.getCompanyInstance()`.
+**The problem in plain words.** Some things must exist exactly once in a program, and everyone must be able to reach that one copy. If two copies existed, they could disagree.
+
+**Analogy: a country's president.** There is one at a time, and everyone reaches "the president" through the office, not by creating their own.
+
+Intent: ensure a class has **only one instance** and give global access to it.
+
+Agate example (s.8): company details must be held in one place and reachable by all objects. The obvious fix, a global variable holding the `Company` reference, would violate encapsulation (anyone could overwrite it). So use a **class-scope (static)** attribute and operation instead: `Company.getCompanyInstance()`. "Class scope" means the attribute belongs to the class itself, not to any one object, so there is only one of it.
 
 ```mermaid
 classDiagram
@@ -1430,6 +1713,8 @@ classDiagram
     +getInstance()$ Singleton
   }
 ```
+
+In the diagram `$` marks static members and `-` marks private ones. The private constructor is the key: nobody outside can call `new`.
 
 ```java
 public class Company {
@@ -1445,13 +1730,31 @@ public class Company {
 // any client: Company.getCompanyInstance().getCompanyDetails();
 ```
 
-Advantages (s.9): **controlled access** to the sole instance; **no global variables** polluting the name space; the class **can be subclassed** (`getInstance()` can return a configured subclass). `synchronized` stops two threads creating two instances.
+"Lazy creation" means the object is built only the first time someone asks for it.
+
+Advantages (s.9):
+
+- **Controlled access** to the sole instance: all access goes through one method.
+- **No global variables** polluting the name space.
+- The class **can be subclassed**: `getInstance()` can return a configured subclass.
+
+`synchronized` stops two threads from both seeing `null` at the same moment and creating two instances.
 
 ### Composite (s.10–14)
 
-Intent (GoF): compose objects into **tree structures** to represent **part-whole hierarchies**; let clients treat individual objects and compositions **uniformly**.
+**The problem in plain words.** Many things are trees: a folder holds files and other folders; a drawing holds shapes and groups of shapes. Without help, client code is full of type tests ("if it's a file do X, if it's a folder loop over its contents"). Composite lets the client call one method on anything, single item or group, and get the right result.
 
-**Motivation**: many things are trees of leaves and groups (a graphics package with shapes and groups, folders and files, an Agate ad sequence of clips). Without a common interface, client code fills with type tests. **Applicability**: you want part-whole hierarchies, and clients should ignore the difference between single objects and compositions. **Solution** (s.14): combine the inheritance and aggregation hierarchies: Composite is both a subclass of Component and an aggregation of Components. Agate (23/24 Q2): two **orthogonal hierarchies**, inheritance (`MediaClip` → `VideoClip`, `SoundClip`) and aggregation (`AdSequence` made of clips). Composite makes `AdSequence` a `MediaClip` that also aggregates `MediaClip`s, so a sequence can contain sequences and `play()` works on anything. General form: Component / Leaf / Composite with `anOperation()`.
+**Analogy: a military order.** A general tells an army "march". The army passes it to each division, each division to its battalions, down to single soldiers. The general does not care whether he is talking to one soldier or ten thousand.
+
+Intent (GoF): compose objects into **tree structures** to represent **part-whole hierarchies**; let clients treat individual objects and compositions **uniformly**. A *part-whole hierarchy* is one where a whole is made of parts that may themselves be wholes.
+
+**Motivation**: many things are trees of leaves and groups (a graphics package with shapes and groups, folders and files, an Agate ad sequence of clips). Without a common interface, client code fills with type tests.
+
+**Applicability**: you want part-whole hierarchies, and clients should ignore the difference between single objects and compositions.
+
+**Solution** (s.14): combine the inheritance and aggregation hierarchies. Composite is both a **subclass** of Component (so it can go anywhere a Component can) and an **aggregation** of Components (so it can hold children). General form: Component / Leaf / Composite with `anOperation()`.
+
+Agate (23/24 Q2): there are two **orthogonal hierarchies** (independent of each other): inheritance (`MediaClip` → `VideoClip`, `SoundClip`) and aggregation (`AdSequence` made of clips). Composite merges them by making `AdSequence` a `MediaClip` that also aggregates `MediaClip`s. So a sequence can contain sequences, and `play()` works on anything.
 
 ```mermaid
 classDiagram
@@ -1482,7 +1785,9 @@ classDiagram
   AdSequence o-- "*" MediaClip : clips
 ```
 
-`AdSequence.play()`: for all m in clips, `m.play()`, recursively covering the subtree. The transparent version (child operations in the base class):
+Takeaway: the loop from `AdSequence` back to `MediaClip` (inherits from it *and* holds many of it) is what makes the tree.
+
+`AdSequence.play()`: for all m in clips, `m.play()`. Because a child may itself be an `AdSequence`, this recursively covers the whole subtree. The **transparent** version (child operations declared in the base class) is:
 
 ```java
 public abstract class MediaClip {
@@ -1510,6 +1815,8 @@ campaign.play();                           // video intro, sound jingle, video o
 
 ### Composite: transparency versus safety (s.15–19)
 
+Where do you declare the child operations (`add`, `remove`, `getChild`)? This is the one big design choice in Composite, and exam questions ask you to pick and justify. Putting them in the base class makes every object look the same (**transparency**). Putting them only in the composite stops anyone adding a child to a leaf (**safety**). You cannot have both.
+
 | | Transparency | Safety |
 | --- | --- | --- |
 | Child ops (`add`, `remove`, `getChild`) | in the base `Component` | only in `Composite` |
@@ -1517,11 +1824,27 @@ campaign.play();                           // video intro, sound jingle, video o
 | Cost | a client can call `add()` on a leaf, which makes no sense | leaf and composite interfaces differ, so the client must find out the type and cast |
 | Fix | leaves get **null-op** defaults | `Component` declares `getComposite()`: returns null in a leaf, `this` in a composite |
 
-Safe client: `Composite c = component.getComposite(); if (c != null) c.add(new Leaf());`. RTTI (`if (x instanceof Composite) ((Composite) x).add(...)`) also works; it is normally a bad smell (a switch on type) but acceptable here (s.19). In an answer, pick one and justify it: transparency when uniform treatment and generic sequence building matter; safety when the compiler should stop anyone adding a child to a `SoundClip`.
+Safe client: `Composite c = component.getComposite(); if (c != null) c.add(new Leaf());`.
+
+RTTI (run-time type information: asking an object its class while running, e.g. `if (x instanceof Composite) ((Composite) x).add(...)`) also works. It is normally a bad smell (a switch on type) but acceptable here (s.19).
+
+In an answer, pick one and justify it: **transparency** when uniform treatment and generic sequence building matter; **safety** when the compiler should stop anyone adding a child to a `SoundClip`.
 
 ### State (s.20–22)
 
-Problem: an object's behaviour changes with its internal state, so it seems to change class at run time. `Campaign.calcCosts()` is a conditional: `IF COMMISSIONED {a;b;c} IF ACTIVE {d;e;f} IF COMPLETED {g;h;i} IF PAID {j;k;l}`, and every new state edits it and every other method switching on state. Solution: move each branch into a subclass of an abstract state; the context delegates to its current state object and swaps it on transitions.
+**The problem in plain words.** An object behaves differently depending on what "mode" it is in, so it seems to change class at run time. The naive code checks the mode in every method with a big conditional. Every new mode means editing every one of those conditionals.
+
+**Analogy: a vending machine.** Pressing "dispense" does nothing with no coin inserted, gives a snack with a coin, and refunds when sold out. Same button, different behaviour, depending on the machine's state.
+
+Agate example: `Campaign.calcCosts()` is a conditional:
+
+```text
+IF COMMISSIONED {a;b;c} IF ACTIVE {d;e;f} IF COMPLETED {g;h;i} IF PAID {j;k;l}
+```
+
+Every new state edits this method and every other method that switches on state.
+
+**Solution:** move each branch into a subclass of an abstract state. The context (`Campaign`) holds a reference to its current state object and delegates to it. On a transition it swaps in a different state object.
 
 ```mermaid
 classDiagram
@@ -1541,7 +1864,9 @@ classDiagram
   CampaignState <|-- Paid
 ```
 
-The same refactoring ("replace type code with State/Strategy", 22/23 Q3b) fixes Fowler's movie rental, whose `Customer.statement()` switches on `Movie.priceCode`. `Movie` holds a `Price`; each category overrides the charge and points, so a new category is a new subclass and `statement()`/`htmlStatement()` never change.
+Takeaway: `Campaign.calcCosts()` becomes `ref.calcCosts()`. A new state is a new subclass; no existing `if` to edit.
+
+The same refactoring ("replace type code with State/Strategy", 22/23 Q3b) fixes Fowler's movie rental. There, `Customer.statement()` switches on `Movie.priceCode` (regular, children's, new release) to work out charges. After the refactoring, `Movie` holds a `Price` object, and each category's subclass overrides the charge and the frequent-renter points. A new category is a new subclass, and `statement()`/`htmlStatement()` never change.
 
 ```java
 public class Movie {
@@ -1571,9 +1896,17 @@ class NewReleasePrice extends Price {
     int getFrequentRenterPoints(int d) { return d > 1 ? 2 : 1; } }
 ```
 
+One switch remains, in `setPriceCode()`, because something has to turn the code into an object. It is now in one place instead of in every method.
+
 ### Strategy (s.23–24)
 
-Same structure as State, different intent: a **family of interchangeable algorithms**, chosen by the client. Slide example: `Context.learn()` calls `ref.evolve()` on an abstract `EvolutionaryComputation` with subclasses GeneticAlgorithms, GeneticProgramming, GrammaticalEvolution, EvolutionaryStrategies.
+**The problem in plain words.** You have several ways (algorithms) to do the same job and want to pick one at run time without `if`s everywhere.
+
+**Analogy: getting to the airport.** Car, bus or train all achieve "get to the airport". You choose one based on cost or time; the trip itself does not care which.
+
+Strategy has the **same structure as State** (a context holding a reference to an abstract class with swappable subclasses) but a **different intent**: a **family of interchangeable algorithms**, chosen by the client.
+
+Slide example: `Context.learn()` calls `ref.evolve()` on an abstract `EvolutionaryComputation` with subclasses GeneticAlgorithms, GeneticProgramming, GrammaticalEvolution, EvolutionaryStrategies.
 
 | | State | Strategy |
 | --- | --- | --- |
@@ -1581,14 +1914,21 @@ Same structure as State, different intent: a **family of interchangeable algorit
 | Who swaps the object | the context itself, on transitions | usually the client, by configuration |
 | Example | `Campaign.calcCosts()` | `Context.learn()` calls `evolve()` |
 
+Takeaway: if you are asked to tell them apart, the class diagrams look identical. The difference is **why** the object changes and **who** changes it.
+
 ### GoF classification (s.29–31)
 
-**Purpose**: creational (creating objects), structural (composing groups of objects), behavioural (how objects communicate). **Scope**: class patterns use inheritance, fixed at compile time; object patterns use delegation, so relationships can change at run time (more flexible).
+The GoF sort every pattern on two axes, so you can say where a pattern sits in one line.
+
+- **Purpose** (what it is for): **creational** (creating objects), **structural** (composing groups of objects), **behavioural** (how objects communicate).
+- **Scope** (how it is built): **class** patterns use inheritance, fixed at compile time; **object** patterns use delegation (one object forwarding work to another it holds), so relationships can change at run time and are more flexible.
 
 | Scope \ Purpose | Creational | Structural | Behavioural |
 | --- | --- | --- | --- |
 | Class | Factory Method | Adapter (class) | Interpreter, Template Method |
 | Object | Abstract Factory, Builder, Prototype, Singleton | Adapter (object), Bridge, Composite, Decorator, Facade, Flyweight, Proxy | Chain of Responsibility, Command, Iterator, Mediator, Memento, Observer, State, Strategy, Visitor |
+
+Takeaway: most patterns are object patterns. Adapter is the only one in both rows (lecture K).
 
 ### Check yourself
 
@@ -1607,11 +1947,37 @@ Same structure as State, different intent: a **family of interchangeable algorit
 ## I · Interceptor part 1
 [Slides](https://learn.ul.ie/d2l/le/content/91675/viewContent/1442061/View) · 23 slides
 
-**Likely in the exam:** the Interceptor intent, forces, structure and sequence diagrams, participants and consequences; one question is likely on Interceptor (M s.25), and it has never been on a past paper, so expect it in place of an older question.
+Interceptor is an **architectural pattern** (a pattern for the shape of a whole system or framework, bigger than a GoF class-level pattern) from the POSA2 book (Schmidt et al., *Pattern-Oriented Software Architecture* vol. 2). It answers one question: how do you let *other people* add new services to your framework after you have shipped it, without changing the framework's code? The answer is to open up "hooks" at chosen moments in the framework's processing and let outsiders plug code into them. This part covers the why and the what: the motivating ORB example, the options for extending a framework, the pattern's problem and solution, its six participants (as a class diagram and CRC cards), how they interact at run time, its links to patterns you know, its consequences, and the list of seven implementation steps that lecture J works through.
+
+#### The four ideas you need first
+
+Read this before anything else in I or J. Every later section uses these words.
+
+**Framework.** A piece of reusable software that runs *your* code inside *its* flow. You do not call a framework the way you call a library; it calls you. Example: an ORB (below) takes your method call, turns it into bytes, sends it over the network and hands back the result. The order of those steps belongs to the framework, not to you.
+
+**Interception point.** A specific moment in the framework's processing where outside code is allowed to run. "Just before the request is turned into bytes" is one. "Just after the reply arrives" is another. The framework designer chooses these moments in advance and promises to stop at each one and say "anyone want to do something here?".
+
+**Context object.** When the framework stops at an interception point, it hands the outside code a small object describing *what is happening right now*: which host the request is going to, which method, its parameters. Through this object the outside code can **read** that state and, at some points, **change** it (for example, redirect the request to a different host). The outside code never touches the framework's internals directly; it only sees what the context object exposes.
+
+**Dispatcher.** The object at each interception point that keeps a **list of who signed up** to run there, and calls each of them in turn when the moment comes. The framework does not know the list; it only tells the dispatcher "we are at this point, here is the context", and the dispatcher does the rest.
+
+**The outside code itself** is called an **interceptor** (its interface) or **concrete interceptor** (a real implementation such as a logger). The service it provides is called an **out-of-band service**: extra work done *beside* the main job (logging, security, timing), not *as* the main job.
+
+**Analogy: a parcel conveyor in a sorting office.** The conveyor is the framework: parcels move along a fixed route. At certain spots the office has built inspection stations: those are the interception points. Outside companies (customs, a tracking firm, a fraud checker) can sign up to work at a station: they are the concrete interceptors. Each station has a supervisor with a clipboard of who signed up; when a parcel arrives, the supervisor calls each signed-up inspector in turn: that is the dispatcher. Each inspector is handed a window onto the parcel's label. At some stations the window is read only (look, note it down); at others they may rewrite the address (send it to a different depot): that window is the context object. The conveyor itself never changes when a new inspector signs up.
+
+```text
+ framework's normal flow:  [call] --> (point A) --> [marshal] --> (point B) --> [send]
+                                         |                           |
+                                     dispatcher A                dispatcher B
+                                     calls each                  calls each
+                                     registered                  registered
+                                     interceptor,                interceptor,
+                                     passing a context           passing a context
+```
 
 ### The motivating scenario: an ORB (s.5–6)
 
-A software house is building an **Object Request Broker (ORB)**: middleware based on the **Broker** architecture (lecture D1) (s.5).
+The lecture's running example is an ORB, so first what that is. An **Object Request Broker (ORB)** is middleware (software that sits between a client and a server) that lets a program call a method on an object living on another machine as if it were local. It follows the **Broker** architecture from lecture D1. A software house is building one (s.5).
 
 What the ORB already does (its "kernel", the core services) (s.5–6):
 
@@ -1623,7 +1989,7 @@ What applications using the ORB may also need (s.5): **transaction support, load
 
 How middleware frameworks work (s.6):
 
-- An **Interface Definition Language (IDL)** describes the remote interface. A compiler generates **stubs** (client-side proxies) and **skeletons** (server-side proxies), as long as a language binding exists.
+- An **Interface Definition Language (IDL)** describes the remote interface. A compiler generates **stubs** (client-side proxies) and **skeletons** (server-side proxies), as long as a language binding exists (a mapping from the IDL to your programming language).
 - The client makes what looks like a **local** call on the stub. Proxies, ORBs and the broker do the heavy lifting.
 - The ORB is a **kernel with core services**.
 - Question: **how can additional, out-of-band services be supported?**
@@ -1637,7 +2003,9 @@ flowchart LR
   SK --> RM["(Remote) method"]
 ```
 
-The slide's picture (s.5): a CLIENT ORB and a SERVER ORB joined by the network, each with two "plug" points. On each side a **Security Service** and a **Logging Service** are plugged into those points (logging drawn dashed, as an optional add-on).
+Takeaway: a call passes through several framework steps on each side. Each step is a possible place to plug in an extra service.
+
+The slide's picture (s.5) shows a CLIENT ORB and a SERVER ORB joined by the network, each with two "plug" points. On each side a **Security Service** and a **Logging Service** are plugged into those points (logging drawn dashed, as an optional add-on).
 
 ```text
   Client                                         Remote Object
@@ -1654,11 +2022,13 @@ The slide's picture (s.5): a CLIENT ORB and a SERVER ORB joined by the network, 
 
 ### It need not be middleware (s.7)
 
-Interceptor is not only for ORBs. You release or sell an application. A customer needs a bespoke **logging** service. Instead of you writing it, build the Interceptor pattern into the application so the customer can implement the logging as an out-of-band service and plug it in (s.7). The picture shows "Application without logging service" plus a separate "Logging Service" that plugs in.
+The ORB is only the textbook example. The same need shows up in any product you ship to customers. Say you release or sell an application, and one customer needs a bespoke **logging** service. Instead of writing it for them, build the Interceptor pattern into the application so the customer can write the logging as an out-of-band service and plug it in (s.7). The slide shows "Application without logging service" plus a separate "Logging Service" that plugs in.
 
 For the module project, you proved your interceptor works by implementing logging as an out-of-band service (J s.5).
 
 ### Three options for extending a framework (s.8)
+
+So a framework needs new services it did not ship with. Who adds them, and where? The lecture compares three answers. The first two fail, which is why the pattern exists.
 
 | Option | Idea | Problem |
 | --- | --- | --- |
@@ -1668,7 +2038,11 @@ For the module project, you proved your interceptor works by implementing loggin
 
 "Transparent" means the framework and existing applications do not change and do not need to know the new service exists.
 
+Takeaway: option 3 is a middle path. The framework does not contain every service (option 1) and does not leave applications helpless (option 2); it provides the plug points.
+
 ### Context, problem and forces (s.9)
+
+Patterns are written in a fixed form: the **context** (the situation you are in), the **problem**, and the **forces** (the competing requirements any good solution must balance). Here they are for Interceptor.
 
 **Context:** developing frameworks that can be extended transparently.
 
@@ -1676,9 +2050,11 @@ For the module project, you proved your interceptor works by implementing loggin
 
 - A framework should allow additional services to be integrated **without restructuring the system architecture**.
 - Integration should **not affect existing services or applications** that use the framework.
-- Applications using a framework may need to **monitor and control** the framework's behaviour. Example: an application may use the **Reflection** pattern to monitor fault-tolerance strategies and the **Strategy** pattern to change them.
+- Applications using a framework may need to **monitor and control** the framework's behaviour. Example: an application may use the **Reflection** pattern to monitor fault-tolerance strategies and the **Strategy** pattern to change them. (Reflection: a program inspecting its own structure or behaviour while running.)
 
 ### Solution (s.12–13)
+
+The solution in one sentence: **the framework announces chosen events, outsiders register to hear them, and when an event happens the framework calls them back with a context object they can use to look at and steer the framework.** The slide gives it in three headline points, then in detail.
 
 1. Out-of-band services **register with the framework through predefined interfaces**.
 2. The framework **triggers** those services when certain events fire.
@@ -1686,13 +2062,15 @@ For the module project, you proved your interceptor works by implementing loggin
 
 In detail:
 
-- For a specified set of events that the framework processes, **define and expose an interceptor callback interface**. Applications derive **concrete interceptors** from it to implement out-of-band services that process those events (s.12).
+- For a specified set of events that the framework processes, **define and expose an interceptor callback interface**. Applications derive **concrete interceptors** from it to implement out-of-band services that process those events (s.12). A **callback** is a method you hand to someone else so that *they* call it later, when something happens.
 - Provide a **dispatcher** that lets applications register their concrete interceptors with the framework (s.12).
 - When an event occurs, the framework notifies the appropriate dispatcher, which invokes the callback of each registered concrete interceptor (s.13).
 - The **Command** design pattern is the OO pattern for callbacks (s.13): each interceptor is effectively a command object the framework holds and executes later without knowing its class.
-- Define **context objects** that let a concrete interceptor **introspect and control** certain aspects of the framework (s.13). Context objects provide methods to **access and modify** the framework's internal state. They can be passed to concrete interceptors when the framework dispatches them.
+- Define **context objects** that let a concrete interceptor **introspect and control** certain aspects of the framework (s.13). Context objects provide methods to **access and modify** the framework's internal state. They can be passed to concrete interceptors when the framework dispatches them. (*Introspect* = look inside and read the current state.)
 
 ### Structure (s.14)
+
+The class diagram shows the six participants and how they connect. You should be able to draw it from memory. Before reading it, recall the four ideas above: the **framework** owns **dispatchers**, the **application** creates **interceptors** and registers them with a dispatcher, and interceptors talk to the framework only through a **context**.
 
 The POSA2 class diagram, as drawn on the slide:
 
@@ -1739,13 +2117,15 @@ classDiagram
 
 How to read it, relationship by relationship:
 
-- **ConcreteFramework composes `*` Dispatchers** (filled diamond on the framework). The framework owns its dispatchers; there can be one per interception group.
+- **ConcreteFramework composes `*` Dispatchers** (filled diamond on the framework). The framework owns its dispatchers; there can be one per interception group (a set of related interception points, defined in J step 2).
 - **ConcreteFramework depends on Context** (dashed arrow): it creates context objects when events fire and implements the operations the context exposes (`access_internals()`).
 - **Dispatcher associates with `1..*` Interceptor**: it keeps a list of registered interceptors, typed by the abstract interface, never by concrete class.
 - **ConcreteInterceptor realises Interceptor** (dashed line, hollow triangle).
 - **ConcreteInterceptor `<<uses>>` Context**: inside a callback it reads and changes framework state through the context.
 - **Interceptor depends on Context**: the callback signatures take a context parameter.
 - **Application composes `*` ConcreteInterceptors** and **`<<register>>` / `<<remove>>`s** them with the Dispatcher.
+
+Takeaway: there is **no arrow from the framework to any concrete interceptor**. The framework knows only dispatchers and contexts. That missing arrow is the whole point: new services never change the framework.
 
 A simpler sketch for drawing by hand:
 
@@ -1766,7 +2146,7 @@ A simpler sketch for drawing by hand:
 
 ### Participants as CRC cards (s.15–17)
 
-Each participant is given as a Class-Responsibility-Collaborator card.
+The slides give each participant as a **CRC card** (Class-Responsibility-Collaborator): a small card naming the class, what it is responsible for, and which other classes it works with. It is the "who does what" view of the same six classes you just saw in the diagram.
 
 | Class | Responsibility | Collaborator |
 | --- | --- | --- |
@@ -1778,6 +2158,8 @@ Each participant is given as a Class-Responsibility-Collaborator card.
 | **Application** | Runs on top of the concrete framework. Instantiates concrete interceptors and registers them with dispatchers. | Dispatcher, Concrete Interceptor |
 
 (s.15–17)
+
+In the sorting-office analogy: the conveyor is the Concrete Framework, the job description for inspectors is the Interceptor, the customs company is a Concrete Interceptor, the station supervisor is the Dispatcher, the label window is the Context Object, and the business that hires customs and signs them up is the Application.
 
 A CRC card drawn in the exam:
 
@@ -1796,6 +2178,8 @@ A CRC card drawn in the exam:
 ```
 
 ### Dynamics (s.10–11)
+
+"Dynamics" means how the participants behave over time: who calls whom, in what order. There are two phases. **Set-up**: dispatchers are created and interceptors are registered, once. **Each event**: the framework creates a context and the call goes framework → dispatcher → each interceptor → context → framework, then the framework carries on.
 
 The POSA2 sequence diagram (s.10), redrawn:
 
@@ -1832,8 +2216,8 @@ sequenceDiagram
 The steps in words, with the slide's design questions answered (s.11):
 
 1. **The framework creates its dispatcher(s).** *One or many?* One dispatcher per interception group is typical (e.g. one for outgoing requests, one for incoming replies), so each has a small, focused interface. A single dispatcher is simpler but its interface grows with every event.
-2. **The application creates concrete interceptors (the out-of-band services) and registers them with the dispatcher** (`attach()` / `register()`). *What is the interceptor interface?* One callback hook method per interception point, each taking a context object. *Who implements the interceptor?* The application developer (a third party), not the framework developer. The framework only defines the interface. The dispatcher also implements it (J s.27).
-3. **An event occurs. The framework creates a context object**: a handle that lets the out-of-band service query and control the framework. *What is the context object's API?* Getters for the state relevant to that event and, for writer interception points, setters and service methods (J s.19–22).
+2. **The application creates concrete interceptors (the out-of-band services) and registers them with the dispatcher** (`attach()` / `register()`). *What is the interceptor interface?* One callback hook method per interception point, each taking a context object. (A **hook method** is a method the framework promises to call at a set moment, left for others to fill in.) *Who implements the interceptor?* The application developer (a third party), not the framework developer. The framework only defines the interface. The dispatcher also implements it (J s.27).
+3. **An event occurs. The framework creates a context object**: a handle that lets the out-of-band service query and control the framework. *What is the context object's API?* Getters for the state relevant to that event and, for writer interception points (points where changes are allowed), setters and service methods (J s.19–22).
 4. **The framework calls back the dispatcher**, passing a reference to the context object. *How is the callback implemented?* With the Observer pattern: the dispatcher is registered with the framework and the framework calls its hook method (J s.28). Command is the underlying callback idea (s.13).
 5. **The dispatcher calls back each registered concrete interceptor** in turn (`iterate_list()`), passing the context object.
 6. **The concrete interceptor queries the framework and invokes framework services via the context object** (`get_value()`, `consume_service()`), which internally calls `access_internals()` on the framework.
@@ -1842,6 +2226,8 @@ The steps in words, with the slide's design questions answered (s.11):
 The two "calls back" are the heart of the pattern: framework to dispatcher, dispatcher to interceptors. The framework never knows which concrete interceptors exist.
 
 ### How Interceptor relates to patterns you already know
+
+Interceptor is built out of smaller patterns from earlier lectures. Spotting them makes the design easier to remember and gives you extra marks in a "relate it to other patterns" question.
 
 | Pattern | Where it appears in Interceptor |
 | --- | --- |
@@ -1852,7 +2238,11 @@ The two "calls back" are the heart of the pattern: framework to dispatcher, disp
 | Proxy | The dispatcher acts like a dynamic proxy between framework and interceptors (J s.32) |
 | Broker (D1) | The framework being extended in the running example |
 
+Takeaway: the closest relative is Observer. A dispatcher is a subject; interceptors are observers that also get a context object to act on.
+
 ### Consequences (s.18–20)
+
+What you gain and what it costs. Each benefit follows from the plug-point design; each liability comes from letting outside code run inside the framework.
 
 **Benefits** (s.18, repeated on s.20):
 
@@ -1870,6 +2260,8 @@ The two "calls back" are the heart of the pattern: framework to dispatcher, disp
 
 ### Known uses (s.21)
 
+Real systems that use the pattern, useful as one-line evidence in an answer:
+
 - All middleware platforms.
 - GlassFish (`javax.interceptor`).
 - Apache Tomcat (cluster interceptors).
@@ -1878,7 +2270,7 @@ The two "calls back" are the heart of the pattern: framework to dispatcher, disp
 
 ### The seven implementation steps (s.22)
 
-Lecture J works through these in detail. Memorise the list in order:
+Knowing the participants is not enough; you also need a recipe for building the pattern into a real framework. POSA2 gives seven steps. Lecture J works through each in detail. Memorise the list in order:
 
 1. Model the internal behaviour of the framework.
 2. Identify and model interception points.
@@ -1888,7 +2280,9 @@ Lecture J works through these in detail. Memorise the list in order:
 6. Implement the callback mechanisms in the concrete framework.
 7. Implement the concrete interceptors.
 
-A way to remember the order: **M**odel, **P**oints, **C**ontext, **I**nterceptor, **D**ispatcher, **C**allbacks, **C**oncrete ("My Points Can Interest Dull Coders Considerably"). You need the framework's behaviour before you can find points; you need the points before you can define what their context offers; you need contexts before you can write hook signatures; and so on.
+A way to remember the order: **M**odel, **P**oints, **C**ontext, **I**nterceptor, **D**ispatcher, **C**allbacks, **C**oncrete ("My Points Can Interest Dull Coders Considerably").
+
+**Why this order.** Each step needs the one before it. You need the framework's behaviour before you can find points in it; you need the points before you can say what each point's context offers; you need the contexts before you can write the hook signatures that take them; you need the hooks before the dispatcher can call them; and only then can the framework call the dispatchers and the application write real interceptors.
 
 ### Check yourself
 
@@ -1907,9 +2301,11 @@ A way to remember the order: **M**odel, **P**oints, **C**ontext, **I**nterceptor
 ## J · Interceptor part 2
 [Slides](https://learn.ul.ie/d2l/le/content/91675/viewContent/1445786/View) · 37 slides
 
-**Likely in the exam:** the seven implementation steps applied to the ORB with Java code for the context, interceptor interface, dispatcher and a concrete interceptor, plus the class and sequence diagrams; the Interceptor question is likely (M s.25).
+Part 1 said *what* Interceptor is: a framework that stops at chosen moments (interception points), hands a context object to a dispatcher, and the dispatcher calls every registered interceptor. This part says *how to build it*, using POSA2's seven steps on the client side of an ORB. Each step answers one design question in order: what does the framework do (1), where may outsiders hook in (2), what may they see and change there (3), what methods do they implement (4), who keeps the list and calls them (5), how does the framework call that list (6), and what does a real interceptor look like (7). After the steps come a complete Java example with its class and sequence diagrams, the full client-plus-server request path, links to other patterns, and a checklist for exam answers.
 
 ### Step 1: model the internal behaviour of the framework (s.12)
+
+You cannot decide where to let outsiders in until you know what the framework does, step by step. So step 1 draws the framework's behaviour as a **state machine**: the states it can be in and the transitions between them. A **composite state machine** is one where some states contain their own smaller state machine inside (here, Binding and Sending and Receiving each have sub-steps).
 
 Create a **composite state machine** that captures the aspects of the framework that are subject to interception (s.12). The example is the state machine of the client-side ORB:
 
@@ -1944,7 +2340,11 @@ Read it: the ORB initialises, then idles. To talk to a remote object it first **
 
 Why a state machine: interception points are **transitions** of the framework. You cannot choose where to open the framework until you have modelled its behaviour.
 
+Takeaway: every arrow in this diagram is a candidate interception point. Step 2 chooses which ones to open.
+
 ### Step 2: identify and model interception points (s.13–18)
+
+With the framework's behaviour drawn, step 2 picks the moments where outsiders may hook in. An **interception point** is a transition in the state machine (a move from one state to another) at which the framework will pause and call registered interceptors. This step finds those transitions, decides which are look-only and which allow changes, adds them to the state machine, and groups related ones together.
 
 Four sub-steps, (a) to (d).
 
@@ -1997,9 +2397,11 @@ The disjoint groups (s.18):
 - **InReply** group: PreMarshalInReply, PostMarshalInReply.
 - **InRequest** and **OutReply** groups are on the server side.
 
-Each group will get **one interceptor interface** (step 4) and usually **one dispatcher** (step 5).
+An **interception group** is a set of interception points that belong to the same activity (here, sending one request). Grouping keeps each interface small. Each group will get **one interceptor interface** (step 4) and usually **one dispatcher** (step 5).
 
 ### Step 3: specify the context objects (s.19–23)
+
+Step 2 decided *where* interceptors run. Step 3 decides *what they can see and do* when they get there. Recall that a **context object** is the window an interceptor gets onto the framework at an interception point: getters to read the current state, and (at writer points only) setters or service methods to change it. Three questions: what goes in each context (3.1), how many context types to have (3.2), and how to hand them over (3.3).
 
 **3.1 Determine the context object semantics** (s.19).
 
@@ -2060,7 +2462,11 @@ public interface MarshaledRequest {
 
 Which you choose is usually determined by the number of context interfaces (s.23): with many specific context types, per-event passing is natural (each event has its own context type); with one general context, per-registration works.
 
+Takeaway for step 3: open as little as each point needs. Every setter you add is something a buggy interceptor can break.
+
 ### Step 4: specify the interceptors (s.24)
+
+Now that the contexts exist, you can write the **interceptor interface**: the methods every out-of-band service must implement so the framework can call it. Each method is a **hook** for one interception point and takes that point's context object as its parameter. Application developers will implement this interface; the framework developer only defines it.
 
 - An interceptor defines a **generic interface** that the concrete framework uses, via dispatchers, to invoke concrete interceptors when interception points are triggered.
 - **One interceptor is defined for each interception group.**
@@ -2099,6 +2505,8 @@ Observer mapping, side by side:
 | state pulled with `getState()` | state pulled and changed through the context object |
 
 ### Step 5: specify the dispatchers (s.25–27)
+
+Interceptors need somewhere to sign up, and something must call them all when the moment comes. That is the **dispatcher**: one per interception group, holding the list of registered interceptors. Step 5 designs its two faces: the side applications use to **register and remove** interceptors (5.1), and the side the framework uses to **trigger** them (5.2).
 
 **5.1 Specify the interceptor registration interface** (s.25).
 
@@ -2142,9 +2550,11 @@ Benefits (s.27):
 
 ### Step 6: implement the callback mechanisms in the concrete framework (s.28–29)
 
+Steps 3 to 5 were interfaces. Step 6 wires them into the real framework: at each interception point, the framework's code must call its dispatcher, passing a context, and the dispatcher must loop over its interceptors. This is where thread safety matters, because interceptors can be registered on one thread while the framework is dispatching on another.
+
 - Use the **Observer** pattern: dispatchers register with the concrete framework; when an interception event occurs, the framework calls back the designated method in the dispatcher (s.28).
 - The context can be **passed as a parameter**, or the framework can use a **preallocated singleton** context (s.28).
-- The dispatcher can use **Strategy** to let applications choose different callback strategies: **FIFO, LIFO, priority, Chain of Responsibility** (s.28). With Chain of Responsibility each interceptor decides whether to pass the event on to the next.
+- The dispatcher can use **Strategy** to let applications choose different callback strategies: **FIFO, LIFO, priority, Chain of Responsibility** (s.28). FIFO (first in, first out) calls interceptors in the order they registered; LIFO (last in, first out) calls the newest first; priority uses the token from step 5. With Chain of Responsibility each interceptor decides whether to pass the event on to the next.
 
 The slide's dispatch method (s.29), fixed. On the slide the local variable `interceptors` shadows the field and clones itself; it should clone the field `interceptors_`:
 
@@ -2172,6 +2582,8 @@ Why copy the list inside `synchronized` and iterate outside it:
 
 ### Step 7: implement the concrete interceptors (s.30)
 
+The last step is done by the **application developer**, not the framework developer: write a class that implements the interceptor interface (the actual out-of-band service, such as logging) and register it with the dispatcher. From then on the framework calls it at every matching event without knowing it exists.
+
 The application developer writes the concrete interceptor and registers it. The slide uses an anonymous inner class and reaches the dispatcher as a **Singleton** with `theInstance()`. Fixed (`main` must be `public static void main(String[] args)`, `getObj()` should be `getObjName()`, `UnMarshaledRequest` should be `UnmarshaledRequest`):
 
 ```java
@@ -2193,6 +2605,8 @@ public class Client {
 ```
 
 ### The full worked ORB example in Java
+
+The slides show each step as a fragment. This section puts all seven together into one small program, so you can see every participant in place and practise writing a complete answer. Read the comments: each block is labelled with the step it comes from.
 
 All seven steps assembled into one program you could write in an exam. It is a toy client-side ORB with one interception group (OutRequest), a priority token, a writer interceptor (load balancer), a reader interceptor (logging) and a reader pair for latency timing. Network transport is faked by a print.
 
@@ -2348,6 +2762,8 @@ The second call goes to `server-b`. The ORB's code never changed to get load bal
 
 ### Class diagram of the worked example
 
+The same program as a class diagram. Compare it with the generic diagram in lecture I: every generic participant has one concrete class here (the mapping is listed under the diagram).
+
 ```mermaid
 classDiagram
   class ClientRequestInterceptor {
@@ -2401,6 +2817,8 @@ Mapping to the generic participants: `ClientOrb` = Concrete Framework; `ClientRe
 
 ### Sequence diagram of the worked example
 
+The same first call as a sequence diagram, showing the two phases from lecture I: set-up (create and register interceptors), then one event (ORB → dispatcher → each interceptor → context). Only two interceptors are drawn to keep it readable.
+
 ```mermaid
 sequenceDiagram
   participant App as Application
@@ -2432,6 +2850,8 @@ sequenceDiagram
 ```
 
 ### The full request path with all four groups
+
+The worked example covered only the client's outgoing request. A real remote call passes through all four interception groups: client OutRequest, server InRequest, server OutReply, client InReply. The diagram follows one call end to end.
 
 Client and server each run their own interceptors. This is where **layer symmetry** shows: what the client does at PreMarshalOutRequest, the server undoes at PostMarshalInRequest.
 
@@ -2465,6 +2885,8 @@ sequenceDiagram
 
 ### Interceptor and other patterns (s.32–34)
 
+The last slides place Interceptor among other patterns and ideas: the dispatcher's role as a level of indirection (Abstract Client), interception as a form of meta-programming, and named variants.
+
 **The dispatcher as dynamic proxy / Abstract Client** (s.32):
 
 - The dispatcher appears to play the role of a **dynamic proxy**: it adds another level of indirection that decouples callers from callees linked through callbacks.
@@ -2489,6 +2911,8 @@ The same Abstract Client idea appears in lecture L: `DocumentProcessor` uses the
 - Interceptor supports service extensions to frameworks and is used with **Acceptor-Connector, Component Configurator, Active Object, Monitor Object, Wrapper Facade** and other patterns (Schmidt et al., POSA2).
 
 ### How to answer an Interceptor exam question
+
+Interceptor is the most likely long question on this module. This is a checklist that pulls lectures I and J together into the parts a marker looks for.
 
 A full-marks answer to "describe and apply Interceptor to X" usually has:
 
@@ -2516,11 +2940,17 @@ A full-marks answer to "describe and apply Interceptor to X" usually has:
 ## K · Adapter
 [Slides](https://learn.ul.ie/d2l/le/content/91675/viewContent/1445572/View) · 51 slides
 
-**Likely in the exam:** class versus object adapter with diagrams, code and consequences, the five roles, and pluggable and two-way adapters; Adapter is on the module summary pattern list (M s.27).
+Adapter is a structural GoF pattern that makes an existing class usable where a different interface is expected, without changing that class. You need it whenever two pieces of code were written separately and do not fit: a library you cannot edit, an old class with the right logic but the wrong method names. A real case from the slides (s.15): when Apple moved Macs from PowerPC to Intel chips in 2006, code written for the PowerPC's AltiVec vector instructions had to run on Intel's SSE instructions, and Apple's Accelerate framework adapted one to the other. Below: the problem and the five roles, the two ways to build an adapter (class and object), their trade-offs, then two advanced forms: pluggable adapters and two-way adapters.
 
 ### The problem and the five roles (s.4, s.8)
 
-A class has the **functionality required but not the interface expected** (s.4). Editing it risks breaking its other clients, and for a third-party library you have no source. Adapter wraps it so it looks like the expected interface (a travel plug adapter: same electricity, different shape). Example: clients use `Shape.getArea()`; `Square` and `Triangle` implement it; an existing `Circle` has `getRadius()` but does not implement `Shape`.
+**The problem in plain words.** A class has the **functionality required but not the interface expected** (s.4). It can do the job, but its method names or types are not the ones your code calls. Editing it risks breaking its other clients, and for a third-party library you have no source.
+
+**Analogy: a travel plug adapter.** Your Irish laptop plug does not fit an Italian socket. The electricity is the same; only the shape differs. You do not rewire the laptop or the wall; you put a small adapter between them. Adapter does the same for classes: it wraps the existing class so it looks like the expected interface.
+
+Example: clients use `Shape.getArea()`; `Square` and `Triangle` implement it; an existing `Circle` has `getRadius()` but does not implement `Shape`. We want clients to use a circle as a `Shape` without touching `Circle`.
+
+The pattern has five named roles. Learn the names: exam answers are expected to use them.
 
 | Role | Meaning | Example |
 | --- | --- | --- |
@@ -2530,7 +2960,11 @@ A class has the **functionality required but not the interface expected** (s.4).
 | Request | the signature the client calls | `getArea()` |
 | SpecificRequest | the adaptee method actually invoked | `getRadius()` |
 
+Takeaway: the adapter turns a **Request** the client knows into a **SpecificRequest** the adaptee knows.
+
 ### Class adapter and object adapter (s.5–12)
+
+There are two ways to make `Circle` look like a `Shape`. You can **inherit** from `Circle` (class adapter) or **hold** a `Circle` and forward to it (object adapter). This is the same class-scope versus object-scope split from the GoF table in lecture H; Adapter is the only pattern that appears in both rows.
 
 - **Class adapter** (inheritance, class scope): `CircleShape extends Circle implements Shape`; `getArea()` calls its own inherited `getRadius()`.
 - **Object adapter** (delegation, object scope): `CircleShape2 implements Shape` and holds a `Circle`; `getArea()` forwards to `circle.getRadius()`.
@@ -2588,9 +3022,13 @@ public class Driver {                                           // client
 }
 ```
 
+Takeaway: both give the client a `Shape`. The class adapter **is** a `Circle`; the object adapter **has** a `Circle`.
+
 The slide's own `CircleShape2` stores a copy of `radius` and computes from that; the commented-out line that calls `_circle.getRadius()` is the real object adapter.
 
 ### Consequences and issues (s.13–14)
+
+Which of the two adapters should you pick? Each one's strengths follow from how it is built: inheritance ties you to one class but lets you override it; holding an object lets you adapt any subclass but makes overriding harder.
 
 | Class adapter | Object adapter |
 | --- | --- |
@@ -2598,22 +3036,28 @@ The slide's own `CircleShape2` stores a copy of `radius` and computes from that;
 | **can override** adaptee behaviour (it is a subclass) | **harder to override** adaptee behaviour: subclass the adaptee and refer to that |
 | introduces **only one object**, no extra indirection | functionality added in the adapter applies to **all adaptees at once** |
 
+Takeaway: object adapters are more flexible and are the usual default; class adapters are simpler when you need to override and only ever adapt one class.
+
 Issues (s.14): how much adaptation (a rename up to a completely different operation set); where a new operation such as `getPerimeter()` goes (the adapter can compute 2 × pi × r without touching `Circle`); pluggable adapters; two-way adapters.
 
 ### Pluggable adapters (s.17–40)
 
-A class is more reusable when other classes make **minimal assumptions** about it. A pluggable adapter has interface adaptation built in. GoF example: a `TreeDisplay` widget should display any hierarchy (a directory browser's `getSubdirectory()`, an inheritance browser's `getSubclass()`, a Composite's `getComponent()`) without forcing them all to extend `Tree`.
+A normal adapter is written for one adaptee. A **pluggable adapter** is written so that *many different* adaptees can be plugged into the same class later, even ones you have not seen yet. The trick is to ask as little as possible of the adaptee.
+
+A class is more reusable when other classes make **minimal assumptions** about it. A pluggable adapter has interface adaptation **built in**: it lets you incorporate a class into existing systems that expected different interfaces (s.17). GoF example: a `TreeDisplay` widget should display any hierarchy (a directory browser's `getSubdirectory()`, an inheritance browser's `getSubclass()`, a Composite's `getComponent()`) without forcing them all to extend `Tree`.
 
 1. **Define a narrow interface**: the smallest set of operations needed. For `TreeDisplay`: `GetChildren(Node)` and `CreateGraphicNode(Node)`.
 2. Then either **abstract operations**: `TreeDisplay` declares the two as abstract and `DirectoryTreeDisplay` implements them over `FileSystemEntity` (`TreeDisplay` is client and target, `DirectoryTreeDisplay` the adapter); or **delegate objects**: `TreeDisplay` holds a `TreeAccessorDelegate` and forwards `GetChildren(this, n)` and `CreateGraphicNode(this, n)` to it. Swapping the delegate swaps the adaptation at run time (Strategy-like). `BuildTree(n)` gets the children, adds a graphic node per child and recurses.
 
-**C# delegates** (s.26–32), used in Bishop's version: a delegate is a reference type defining a **method signature**; any method with that signature can be bound and invoked through it (an interface defines the layout of a class, a delegate the layout of a method). Four steps: declare (`public delegate void Sort(ref int a, ref int b);`), implement (`Ascending`), instantiate (`Sort up = new Sort(Ascending);`), invoke (`up(ref x, ref y)` or `MySort.DoSort(up, ref x, ref y)`). Java's nearest equivalent is a functional interface with a lambda.
+**C# delegates** (s.26–32) are the language feature behind Bishop's version (from Judith Bishop's *C# 3.0 Design Patterns*, which the slides follow), so first what they are. A delegate is a reference type defining a **method signature**; any method with that signature can be bound and invoked through it (an interface defines the layout of a class, a delegate the layout of a method). Four steps: declare (`public delegate void Sort(ref int a, ref int b);`), implement (`Ascending`), instantiate (`Sort up = new Sort(Ascending);`), invoke (`up(ref x, ref y)` or `MySort.DoSort(up, ref x, ref y)`). Java's nearest equivalent is a functional interface with a lambda.
 
 **Bishop's pluggable adapter** (s.34–40): the client always calls `adapter.RequestDelegate(int)`, a `Func<int, string>`. The adapter has one **parameterised constructor per type it adapts**: `Adapter(IAdaptee)` binds the delegate to a lambda that calls `Precision(i, 3)`; `Adapter(ITarget t)` binds it to `t.Estimate`; `Adapter(Func<int, string> r)` accepts any matching method. The method name the client calls and the target signature can differ; small interfaces are what make it pluggable.
 
 ### Two-way adapters (s.42–48)
 
-An adapted object no longer conforms to the **Adaptee** interface, so it cannot be used where an adaptee is expected. A **two-way adapter** conforms to both. GoF example: `ConstraintStateVariable` inherits from QOCA's `ConstraintVariable` and Unidraw's `StateVariable`, so each toolkit can use it. In C# or Java, implement both interfaces and forward:
+An ordinary adapter works in one direction: target-side clients can use the adaptee. A **two-way adapter** works in both: the same object can be used by clients expecting the target interface and by clients expecting the adaptee interface.
+
+Why you need it: an adapted object no longer conforms to the **Adaptee** interface, so it cannot be used where an adaptee is expected. A **two-way adapter** conforms to both. GoF example: `ConstraintStateVariable` inherits from QOCA's `ConstraintVariable` and Unidraw's `StateVariable`, so each toolkit can use it. In C# or Java, implement both interfaces and forward:
 
 ```java
 class TwoWayAdapter implements ITarget, IAdaptee {
@@ -2643,11 +3087,23 @@ class TwoWayAdapter implements ITarget, IAdaptee {
 ## L · SOLID and Martin metrics
 [Slides](https://learn.ul.ie/d2l/le/content/91675/viewContent/1448964/View) · 57 slides
 
-**Likely in the exam:** SOLID and DIP with a diagram and benefits (23/24 Q1c), OCP with the shapes switch, LSP with Square/Rectangle, and the Martin metrics I, A and D calculated on a package graph with ADP, SDP and SAP (M s.27 "main sequence").
+This lecture is about **dependencies**: one piece of code needing another (it calls, extends or names it). Every dependency is a path along which a change can break something. Robert C. Martin ("Uncle Bob") collected five class-level principles, SOLID, for keeping those paths safe, then three package-level principles and a set of numbers that measure how well a package follows them. Order below: why dependencies matter and SOLID in one table; OCP, LSP, DIP and ISP one by one; then the package principles (ADP, CCP), stability and the instability metric I, and finally abstractness A and the distance D from the "main sequence", with a worked calculation.
 
 ### Dependency management and SOLID
 
-As interdependencies increase, reusability and maintainability decrease; OO is largely a toolkit for **dependency management** (s.4). Martin's design smells (s.5): **rigidity** (one change cascades), **fragility** (breaks in unrelated places), **immobility** (cannot be reused apart from its dependencies), **viscosity** (the hack is easier than the right change), **needless complexity**, **opacity** (plus needless repetition).
+Why bother with principles? Because as code gains more dependencies, each change spreads further. Martin names the symptoms of a badly managed design ("design smells") and offers SOLID as the cure.
+
+As interdependencies increase, reusability and maintainability decrease; OO is largely a toolkit for **dependency management** (s.4).
+
+Martin's design smells (s.5):
+
+- **rigidity**: one change cascades into many others;
+- **fragility**: a change breaks things in unrelated places;
+- **immobility**: a part cannot be reused apart from its dependencies;
+- **viscosity**: the hack is easier than the right change;
+- **needless complexity**;
+- **opacity** (hard to understand);
+- plus **needless repetition**.
 
 | Letter | Principle | One line |
 | --- | --- | --- |
@@ -2657,11 +3113,15 @@ As interdependencies increase, reusability and maintainability decrease; OO is l
 | I | Interface Segregation | many client-specific interfaces beat one general-purpose one |
 | D | Dependency Inversion | details depend on abstractions; abstractions do not depend on details |
 
-SRP example: `Employee` with `calculatePay()` (accounting), `reportHours()` (HR) and `save()` (DBAs) has three reasons to change; split it.
+Takeaway: each letter removes one cause of the smells above.
+
+SRP (s.7–8): requested changes to a class should come from a single person or one tightly coupled group serving one business function. Example: `Employee` with `calculatePay()` (accounting), `reportHours()` (HR) and `save()` (DBAs) has three reasons to change; split it.
 
 ### OCP: Open/Closed Principle
 
-(s.9–16, Meyer) Modules are open for extension, closed for modification; **abstraction is the key**: an abstract server closes its clients against changes of implementation. An abstraction layer in front of a third-party component means replacing it changes one place.
+OCP says you should be able to add new behaviour by **adding** code, without **editing** code that already works. Editing working code risks breaking it and forces retesting; adding a new class does not.
+
+(s.9–16, Meyer) Modules are open for extension, closed for modification; **abstraction is the key**: an abstract server (an interface or abstract class the client calls) closes its clients against changes of implementation. An abstraction layer in front of a third-party component means replacing it changes one place.
 
 Not closed (s.12–14):
 
@@ -2677,15 +3137,17 @@ void DrawAllShapes(ShapePtr list[], int n) {
 }
 ```
 
-Problems: a new shape means a new case here and in every other switch on the type (area, move, save); real switches are rarely this tidy; changing the enum rebuilds everything. Same smell as Fowler's movie rental switch on price code.
+**Why this is not closed.** Problems: a new shape means a new case here and in every other switch on the type (area, move, save); real switches are rarely this tidy; changing the enum rebuilds everything. Same smell as Fowler's movie rental switch on price code.
 
 Closed (s.15): abstract `Shape` with virtual `Draw()`; `DrawAllShapes` just calls `list[i]->Draw()`. A Triangle is a new class only.
 
-**Strategic closure** (s.16): no program is 100% closed. The polymorphic version is closed against new shapes, not against "draw circles first". Choose which **categories** of change to close against (schema, sensor hardware, data store). The unavoidable opening is object creation: confine it behind **factories as a dependency firewall**.
+**Strategic closure** (s.16): no program is 100% closed, so you choose what to close against. The polymorphic version is closed against new shapes, not against "draw circles first". Choose which **categories** of change to close against (schema, sensor hardware, data store). The unavoidable opening is object creation: confine it behind **factories as a dependency firewall**.
 
 ### LSP in brief
 
-Derived classes must be substitutable for their base classes (s.17). The contract rule "demand no more, promise no less" and behavioural subtyping are in lecture C. Martin's test (s.19):
+LSP is the rule that makes inheritance safe: anywhere the code expects a base class, any subclass must work without surprises. If a subclass breaks the base class's promises, clients start checking types, and OCP is lost.
+
+Derived classes must be substitutable for their base classes (s.17). "Substitutable" means a client written for the base class still works, unchanged, when given a subclass. The contract rule "demand no more, promise no less" and behavioural subtyping are in lecture C. Martin's test (s.19):
 
 ```java
 void unitTest(Rectangle r) {
@@ -2695,11 +3157,15 @@ void unitTest(Rectangle r) {
 }
 ```
 
-`Rectangle.setWidth` promises height unchanged; Square weakens that postcondition. Patching clients with `typeid` checks violates OCP: **violating LSP is tantamount to violating OCP** (s.22).
+Why it fails: `Rectangle.setWidth` promises height unchanged (a **postcondition**: what a method guarantees after it runs); Square, which keeps width and height equal, weakens that postcondition. Patching clients with `typeid` checks violates OCP: **violating LSP is tantamount to violating OCP** (s.22).
 
 ### DIP: Dependency Inversion Principle
 
-(s.24–30) If OCP is the **goal** of architecture, DIP is the **mechanism**. The copy story: `copy()` reads the keyboard and writes the printer; then a global `tapeReader` flag is added, then a `tapePunch` flag, each a new conditional. The high-level policy (copy characters) depends on low-level devices: rigid and fragile. The fix (C's `getchar`/`putchar` over the `FILE` abstraction is the same idea):
+DIP says important high-level code (the "policy", what the program is for) should not depend on low-level details (which device, which database). Both should depend on an interface in between. It is called *inversion* because the usual arrow, policy → detail, is turned so that the detail points up to the interface.
+
+(s.24–30) If OCP is the **goal** of architecture, DIP is the **mechanism**.
+
+**The copy story.** `copy()` reads the keyboard and writes the printer; then a global `tapeReader` flag is added, then a `tapePunch` flag, each a new conditional. The high-level policy (copy characters) depends on low-level devices: rigid and fragile. The fix (C's `getchar`/`putchar` over the `FILE` abstraction is the same idea):
 
 ```java
 interface Reader { int read(); }
@@ -2739,25 +3205,31 @@ classDiagram
   Writer <|.. PunchWriter
 ```
 
-Both `Copy` and the devices depend upward on the abstractions: the "inversion". Implications (s.30): do not derive from, associate with, aggregate or depend on concrete classes. Legitimate exceptions: **object creation** (localise in factories) and **non-volatile** classes (`String`, `Vector`).
+Takeaway: both `Copy` and the devices depend upward on the abstractions: the "inversion". A new device is a new class; `copy()` never changes. Implications (s.30): do not derive from, associate with, aggregate or depend on concrete classes. Legitimate exceptions: **object creation** (localise in factories) and **non-volatile** classes (`String`, `Vector`).
 
 **Benefits** (23/24 Q1c): the policy is reusable with any device and closed to new ones; details are added or replaced without touching it; testing with stubs; no flag-driven conditionals; dependencies point toward stable abstractions, satisfying SDP and SAP.
 
 ### ISP: Interface Segregation Principle
 
-(s.31–33) A `Server` with `C1Function()`, `C2Function()`, `C3Function()` used by three clients pollutes each client with methods it does not use: a change for client 3 forces client 1 to recompile and redeploy. Segregate: `Server` implements `Client1Interface`, `Client2Interface`, `Client3Interface`, and each client depends only on its own.
+ISP says a client should not depend on methods it does not use. A big shared interface couples every client to every other client's methods.
+
+(s.31–33) **Example.** A `Server` with `C1Function()`, `C2Function()`, `C3Function()` used by three clients pollutes each client with methods it does not use: a change for client 3 forces client 1 to recompile and redeploy. Segregate: `Server` implements `Client1Interface`, `Client2Interface`, `Client3Interface`, and each client depends only on its own.
 
 ### Package principles: ADP and the volatility split
 
-- **ADP** (s.35–36): module dependencies form a **DAG**. A cycle A → B → C → A means none can be reused alone (immobility). Detect with JDepend; break a cycle with DIP (put an interface in the depending package and implement it on the other side).
+The SOLID ideas also apply one level up, to **modules** (packages or components: groups of classes released together). The question becomes: which modules may depend on which?
+
+- **ADP**, Acyclic Dependencies Principle (s.35–36): module dependencies form a **DAG** (directed acyclic graph: arrows with no loops, so following them never brings you back where you started). A cycle A → B → C → A means none can be reused alone (immobility). Detect with JDepend; break a cycle with DIP (put an interface in the depending package and implement it on the other side).
 - **Saver example** (s.37–39): `DocumentProcessor` with `if (config.saveInFile) FileSystemSaver... else DatabaseSaver...` depends on both. Better: a `Saver` module holding `ISaver`; `DocumentProcessor` uses it, both savers implement it (**Abstract Client**). Volatile savers and the processor change for different reasons and are now separated by a stable module.
-- **CCP** (s.40): code with different volatility goes in different modules; never depend on a module more volatile than you. (Also: Release Reuse Equivalency, Common Reuse.)
+- **CCP**, Common Closure Principle (s.40): code with different **volatility** (how often it is likely to change) goes in different modules; never depend on a module more volatile than you. (Also: Release Reuse Equivalency, Common Reuse.)
 
 ### Stability, SDP and instability I
 
-A module's **stability** is how hard it is to change (s.41). X, which many modules depend on, is stable; Y, which nobody depends on and which depends on many, is instable (s.42–43). Put volatile code in Y-like modules. **X must never depend on Y**: just naming a Y class gives Y an incoming dependency and traps its volatile code in a now-stable module (s.44–45).
+Some modules are hard to change because many others depend on them; Martin calls these **stable**. This section defines stability, gives the rule about which direction dependencies should point (SDP), and a number, **I**, that measures it.
 
-**SDP** (s.46): depend only in the direction of stability.
+A module's **stability** is how hard it is to change (s.41). It is not about bugs: a module is hard to change when many others depend on it, because each change can ripple into all of them. X, which many modules depend on, is stable; Y, which nobody depends on and which depends on many, is instable (s.42–43). Put volatile code in Y-like modules. **X must never depend on Y**: just naming a Y class gives Y an incoming dependency and traps its volatile code in a now-stable module (s.44–45).
+
+**SDP**, Stable Dependencies Principle (s.46): depend only in the direction of stability. To check it you need a number, so Martin counts dependencies:
 
 ```text
 Ca  afferent coupling: modules that depend on THIS module (fan-in)
@@ -2765,20 +3237,24 @@ Ce  efferent coupling: modules THIS module depends on    (fan-out)
 I = Ce / (Ca + Ce)      0 = maximally stable, 1 = maximally instable
 ```
 
+Example: a module used by 3 others that uses 1 itself has Ca 3, Ce 1, so I = 1/4 = 0.25: fairly stable.
+
 **Fix for "stable X needs a class in volatile Y"** (s.48–50): stable is not inflexible, because an abstract module can be extended without change (OCP). Create module I with an interface AC; X uses AC, Y implements AC. Both depend on the more stable, abstract I (DIP).
 
 ### SAP, abstractness, the main sequence and D
 
-**SAP** (s.51): the more stable a module, the more abstract it should be.
+Stable modules are hard to change, which is a problem if they are full of concrete code. SAP says they should be abstract, so they can be extended without being changed. Two more numbers measure this: **A** (how abstract a module is) and **D** (how far it is from the ideal balance of A and I).
+
+**SAP**, Stable Abstractions Principle (s.51): the more stable a module, the more abstract it should be. Why: a stable module is hard to change, so it must be extendable without changing (OCP), and only abstract code can be extended that way.
 
 ```text
 A = Na / Nc             Na abstract classes/interfaces, Nc all classes; 0 concrete, 1 abstract
 D = | A + I - 1 |       distance from the main sequence A + I = 1; 0 on it, 1 furthest
 ```
 
-Plot (I, A): ideal modules lie on the line from (0, 1) (stable, abstract) to (1, 0) (instable, concrete). Near (0, 0) is the zone of pain (stable and concrete); near (1, 1) the zone of uselessness (abstract, nobody depends on it).
+Plot (I, A): the **main sequence** is the line A + I = 1. Ideal modules lie on the line from (0, 1) (stable, abstract) to (1, 0) (instable, concrete). Near (0, 0) is the zone of pain (stable and concrete); near (1, 1) the zone of uselessness (abstract, nobody depends on it).
 
-Worked calculation on a package graph: `ui → service`, `ui → model`, `service → model`, `persistence → service` (persistence implements an interface in service), `service` has 2 abstract of 4 classes, `model` 0 of 5.
+**Worked calculation** on a package graph: `ui → service`, `ui → model`, `service → model`, `persistence → service` (persistence implements an interface in service), `service` has 2 abstract of 4 classes, `model` 0 of 5.
 
 | Module | Ca | Ce | I | A | D |
 | --- | --- | --- | --- | --- | --- |
@@ -2787,7 +3263,7 @@ Worked calculation on a package graph: `ui → service`, `ui → model`, `servic
 | model | 2 | 0 | 0 | 0/5 = 0 | abs(0 + 0 − 1) = 1 (zone of pain) |
 | persistence | 0 | 1 | 1 | 0 | 0 |
 
-Reading: `model` is stable and concrete, so changes to it ripple; extract interfaces or accept it if it is non-volatile (like `String`). Every arrow points to lower or equal I (SDP holds). Saver example check: `Saver` Ca 3, Ce 0, I 0, A 1, D 0; the others I 1, A 0, D 0.
+Reading the table: `model` is stable and concrete, so changes to it ripple; extract interfaces or accept it if it is non-volatile (like `String`). Every arrow points to lower or equal I (SDP holds). Saver example check: `Saver` Ca 3, Ce 0, I 0, A 1, D 0; the others I 1, A 0, D 0.
 
 Interpretation (s.54): good designs cluster near the main sequence, but these are **crude indicators, never laws**; informed interpretation is essential.
 
@@ -2810,13 +3286,17 @@ Interpretation (s.54): good designs cluster near the main sequence, but these ar
 ## M · Coupling, components, deployment
 [Slides](https://learn.ul.ie/d2l/le/content/91675/viewContent/1460165/View) · 31 slides
 
-**Likely in the exam:** coupling and cohesion kinds, package `<<import>>` versus `<<access>>`, component and deployment diagrams (M s.26 item 6; package diagram in 22/23 Q1a), and the module summary checklist (M s.26–27).
+The final lecture zooms out from classes to whole systems. It starts with the two oldest measures of good modular design, coupling and cohesion, and their OO versions. Then it shows three UML diagrams for the big picture: package diagrams (how classes are grouped and named), component diagrams (how replaceable parts connect through interfaces) and deployment diagrams (which software runs on which machine). It ends with the lecturer's checklist of everything the module covered.
 
 ### Coupling and cohesion
 
-Yourdon and Constantine (1979): **coupling** is the degree of interconnection between modules (aim low); **cohesion** is "a measure of the degree to which an element contributes to a single purpose" (aim high).
+Two questions about any module: how much does it lean on other modules (**coupling**), and how well do its own contents belong together (**cohesion**)? Low coupling means a change stays local; high cohesion means a module is easy to understand and name.
 
-Poor cohesion, weakest first:
+Definitions from Yourdon and Constantine (1979): **coupling** is the degree of interconnection between modules (aim low); **cohesion** is "a measure of the degree to which an element contributes to a single purpose" (aim high).
+
+**Analogy:** a well-organised kitchen drawer holds only cutlery (high cohesion) and you can use it without opening other drawers (low coupling). A junk drawer is the opposite.
+
+Kinds of poor cohesion, weakest first:
 
 | Kind | Grouped because | Example |
 | --- | --- | --- |
@@ -2825,9 +3305,9 @@ Poor cohesion, weakest first:
 | Temporal | happen at the same time | `initialise()` opens files, resets counters, shows a splash |
 | Sequential | output of one feeds the next | read, validate, format a record in one module |
 
-Functional cohesion (everything serves one task) is the goal.
+Takeaway: **functional cohesion** (everything serves one task) is the goal; each kind above groups things for a weaker reason.
 
-Coad and Yourdon (1991), OO criteria:
+Coad and Yourdon (1991) restated these ideas for objects, giving five OO criteria:
 
 - **Interaction coupling**: number of messages an object sends and parameters per message; minimise it. Order sending 4 messages of 3 parameters each to Customer is 12 parameter-passes; passing one `Address` object instead of street, town and postcode cuts each to 1.
 - **Inheritance coupling**: how far a subclass needs what it inherits; high is good. `LandVehicle extends Vehicle` inheriting `maximumAltitude`, `takeOffSpeed`, `takeOff()` is low; move those to an `AirVehicle` subclass.
@@ -2839,7 +3319,9 @@ Applying LSP (lecture C) normally gives maximal inheritance coupling.
 
 ### Package diagrams: namespaces, import and access
 
-A package is a collection of model elements and gives **namespace control**: names are unique inside it, fully qualified with `::`. Uses: hide detail, divide work between teams, specify a component. An ordinary package is not a classifier, so it cannot take part in an interaction.
+A package diagram groups classes into packages, the way folders group files. The main exam point is naming: which classes can an element refer to, and how does a dependency between packages (`<<import>>` or `<<access>>`) change that.
+
+A package is a collection of model elements and gives **namespace control** (a *namespace* is a space in which every name is unique, like a folder where two files cannot share a name): names are unique inside it, fully qualified with `::`. Uses: hide detail, divide work between teams, specify a component. An ordinary package is not a classifier, so it cannot take part in an interaction.
 
 ```text
 +-- P ----------------------------+          +-- Q --------------------+
@@ -2853,12 +3335,14 @@ A package is a collection of model elements and gives **namespace control**: nam
 +---------------------------------+
 ```
 
-A is `P::A`, C is `P::R::C`. An element can name elements in its own and surrounding packages: `foo : B` and `foo : D` are legal, `foo : C` is not (nested package R), and E needs a dependency from P to Q:
+Read the figure: P holds A, B and a nested package R containing C; Q holds S and E; D sits outside both. A is `P::A`, C is `P::R::C`. An element can name elements in its own and surrounding packages: `foo : B` and `foo : D` are legal, `foo : C` is not (nested package R), and E needs a dependency from P to Q:
 
 | Stereotype | Effect | foo's type |
 | --- | --- | --- |
 | `<<import>>` | Q's elements usable unqualified | `E` |
 | `<<access>>` | the package name must be given | `Q::E` |
+
+Takeaway: both let P use Q's elements; `<<import>>` adds Q's names to P's namespace, `<<access>>` does not.
 
 **Removing dependencies with interfaces**: a `database gateway` interface package realised by `Oracle gateway`, `SQL Server gateway` and `Test Stub gateway` lets `leasing presentation` swap databases or use a stub (DIP at package level).
 
@@ -2872,15 +3356,19 @@ flowchart TD
 
 ### Component and deployment diagrams
 
+Package diagrams group code for developers. Component and deployment diagrams show the running system: component diagrams show replaceable parts and the interfaces they offer and need; deployment diagrams show the physical machines and what runs on each. A **component** is a replaceable, self-contained part of a system that you use only through its interfaces.
+
 | | Component diagram | Deployment diagram |
 | --- | --- | --- |
 | Shows | component **types** and their dependencies | **nodes** and the component **instances** (artefacts) on them |
 | View | development (code) view, for designers and maintainers | physical and process views |
 | Lines | provided interface (lollipop), required interface (socket), ports | physical connections (`<<LAN>>`, bandwidth), dashed run-time dependencies |
 
+Takeaway: component diagram = what parts exist and how they plug together; deployment diagram = where they run.
+
 Components should realise interfaces and depend on other components' **interfaces, not internals**. Example: many `Till`s use the `sales message` interface of one `Message Queue`, delivered through a port to the `Sales Server`, whose `Transaction Processor` requires an interface of the `Accounting Driver`, which uses the `Receivables` interface of the external `Accounting System`.
 
-A node is a **device** or an **execution environment**; nodes have types; instances are written `name : Type` and underlined. Noughts and crosses example:
+A **node** is a **device** (hardware, e.g. a PC) or an **execution environment** (software that hosts other software, e.g. a JVM); nodes have types; instances are written `name : Type` and underlined. Noughts and crosses example:
 
 ```text
 +--- oldcrescent : Workstation ------+            +------ csis : PC ----------+
@@ -2894,6 +3382,8 @@ A node is a **device** or an **execution environment**; nodes have types; instan
 A local and a remote player interface both depend at run time on one game engine on the workstation; the solid `<<LAN>>` line is the physical link.
 
 ### Module summary checklist
+
+Use this as a revision map: every line points to the lecture letter where the topic is covered.
 
 The lecturer's list of what was covered (s.26–27):
 

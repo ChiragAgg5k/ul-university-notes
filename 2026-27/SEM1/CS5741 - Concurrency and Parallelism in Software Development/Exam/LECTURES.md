@@ -1,9 +1,11 @@
 ## L1 · Overview and Terminology
 [Slides](pdf/cc/lecture-1-w01-terminology.pdf) · [Overview](pdf/cc/lecture-1-w01-overview.pdf) · 22 + 14 slides
 
-**Likely in the exam:** concurrency vs parallelism with an example of each, including the two-core "both" case, and the three challenges with their sub-issues (revision practice Q1–Q2; Reflection recap p.6).
+A single processor core can only follow one stream of instructions at a time. Modern machines have several cores, and programs have many jobs to juggle (serve users, read files, crunch numbers). This module is about writing software that handles many tasks at once and, where the hardware allows, runs them at the same time to finish faster. This lecture fixes the two words the whole module rests on, **concurrency** and **parallelism**, then names the three challenges every parallel design has to solve.
 
 ### Concurrency vs parallelism
+
+These two words are often used as if they meant the same thing. They don't, and exam questions test the difference. A **task** here is just a piece of work a program has to do, such as handling one web request or summing one part of an array.
 
 | | Concurrency | Parallelism |
 | --- | --- | --- |
@@ -14,6 +16,8 @@
 | Focus | efficient use of resources while tasks progress | speeding up computation |
 | Examples | web server threads, UI thread | ML training, graphics rendering |
 
+In short: concurrency means tasks *overlap in time*; parallelism means they *run at the same instant*. The picture below shows the three ways to run tasks on one or two CPUs.
+
 ```text
 SEQUENTIAL          PARALLEL               CONCURRENT
 CPU1                CPU1     CPU2          CPU1
@@ -23,13 +27,13 @@ CPU1                CPU1     CPU2          CPU1
 one after another   at the same instant    switching between tasks
 ```
 
-Two cores each running interleaved pieces of Task 1 and Task 2 (p.16) is **both**: interleaving on each core is concurrency, the two cores at once is parallelism. Concurrency works on one core; parallelism needs several.
+A system can be both at once. Picture two cores, each switching between pieces of Task 1 and Task 2 (p.16). That is **both**: interleaving on each core is concurrency, the two cores at once is parallelism. Concurrency works on one core; parallelism needs several.
 
 A short way to remember it: concurrency is about *dealing with* many things at once (structure); parallelism is about *doing* many things at once (execution).
 
 ### Challenges
 
-Three challenges appear in every parallel design (p.19). Each has two named sub-issues. L3 (Foster) and L4 (faults) come back to all of them.
+Running a job on several cores is not free. You have to cut it into pieces, the pieces have to pass data to each other, and they must not trip over each other when they touch the same data. Those three jobs are the three challenges of every parallel design (p.19). Each has two named sub-issues. L3 (Foster's method) and L4 (faults) come back to all of them.
 
 | Challenge | What it is | Sub-issues |
 | --- | --- | --- |
@@ -56,11 +60,11 @@ How they interact: smaller subtasks (fine granularity) give better load balance 
 ## L2 · Identifying parallelisable problems
 [Slides](pdf/cc/lecture-2-w02-identifying-parallelisable-problems.pdf) · 48 slides
 
-**Likely in the exam:** classifying problems as greatly/partially/not parallelisable with the reason, the three characteristics and the granularity trade-off, decomposition analysis, data vs task parallelism (all on the Reflection recap slide). Amdahl and scaling from this deck are covered once, in L6.
+Before designing a parallel program you have to know whether the problem can be split at all, and how. Some problems fall apart into independent pieces; others are a chain where every step needs the one before. This lecture gives you the tools to tell them apart. In order: the three groups (greatly, partially, not parallelisable), the three characteristics that decide which group a problem is in, a three-step decomposition analysis, and the two basic ways to split work (by data or by task).
 
 ### Greatly, partially or not parallelisable
 
-A parallelisable problem divides into smaller **independent** tasks that can be **executed simultaneously** (p.4).
+A parallelisable problem divides into smaller **independent** tasks that can be **executed simultaneously** (p.4). "Independent" means no task needs another task's result before it can start. How much of a problem is independent decides which of three groups it falls in.
 
 | Group | Slide example | Why |
 | --- | --- | --- |
@@ -68,7 +72,7 @@ A parallelisable problem divides into smaller **independent** tasks that can be 
 | **Partially** parallelisable (p.6) | merge sort | The two halves sort independently (the split phase is parallel). The merge steps must wait for both halves, and the final merge of the whole array is one serial pass over n elements. |
 | **Not** parallelisable (p.7) | Fibonacci sequence of n | Each value is the sum of the previous two. You cannot compute F(n) before F(n−1) and F(n−2). Every step has a true (read-after-write) dependency on the step before. |
 
-"WHY?" is the exam question. The sequence 0, 1, 1, 2, 3, 5, 8, 13, … is a chain: F(n) needs F(n−1), which needs F(n−2), and so on. The chain of dependencies is as long as the problem, so no two *sequence* elements can be computed at the same time. (The naive recursion above does make two calls that could run in parallel, but they redo the same work; the sequence itself is inherently serial.)
+The slides ask "WHY?" for each group, and that is what an exam answer must explain. For Fibonacci: the sequence 0, 1, 1, 2, 3, 5, 8, 13, … is a chain: F(n) needs F(n−1), which needs F(n−2), and so on. The chain of dependencies is as long as the problem, so no two *sequence* elements can be computed at the same time. (The naive recursion above does make two calls that could run in parallel, but they redo the same work; the sequence itself is inherently serial.)
 
 ```text
 Array sum (greatly)            Fibonacci (not)
@@ -81,11 +85,15 @@ Array sum (greatly)            Fibonacci (not)
 
 ### Three characteristics
 
+How do you decide which group a problem is in? Look at three properties. Can it be broken into sub-problems (decomposability)? Do those pieces need each other's results (independence)? And how big is each piece (granularity)?
+
 | Characteristic (p.9–24) | Meaning | Example |
 | --- | --- | --- |
 | **Decomposability** | breaks into sub-problems solvable in parallel with no or minimal dependencies; challenges: dependency management, load balancing | blocked matrix multiplication: C11 = A11·B11 + A12·B21 etc., four result blocks = four independent tasks (each writes only its own block) |
 | **Independence** | tasks do not rely on each other's results. **Data** independence: different pieces of data. **Task** independence: no communication or sync needed. Benefits: less synchronisation, no blocking, error isolation. Challenge: results still need merging | summing different array sections; keyword search, word count and sentiment analysis on one document at once |
 | **Granularity** | the amount of work per task: fine (many small) or coarse (few large) | below |
+
+Granularity needs more space, because it is a trade-off rather than a yes/no property. Every task costs something to create, schedule and talk to. Small tasks give lots of parallelism but pay that cost many times; big tasks pay it rarely but may leave cores with nothing to do.
 
 | | Fine-grained (p.20) | Coarse-grained (p.22) |
 | --- | --- | --- |
@@ -116,7 +124,9 @@ Middle: e.g. 64 tasks of 15,625.  Enough tasks to rebalance (64 >> 4),
 
 ### Decomposition analysis
 
-**Definition** (p.27): breaking a problem into smaller, manageable sub-problems that can be executed concurrently or in parallel. Three key steps, done in order:
+Knowing a problem *can* be split is not enough: you need a routine for actually splitting it. Decomposition analysis is that routine.
+
+**Definition** (p.27): breaking a problem into smaller, manageable sub-problems that can be executed concurrently or in parallel. Three key steps, done in order. Each step answers one question, and each needs the answer from the step before: you can't find dependencies until you know the tasks, and you can't plan data movement until you know who needs what.
 
 ```mermaid
 flowchart LR
@@ -124,9 +134,9 @@ flowchart LR
   B --> C["3 Communication analysis: what data moves, how often, how?"]
 ```
 
-Component analysis finds self-contained tasks. Dependency analysis fixes the order (fetch A, then filter1 B and filter2 C in parallel, since both need only A). Communication analysis covers volume, frequency and method (message passing or shared memory).
+Component analysis finds self-contained tasks. Dependency analysis fixes the order (fetch A, then filter1 B and filter2 C in parallel, since both need only A). Communication analysis covers volume, frequency and method: **message passing** (tasks send each other copies of data) or **shared memory** (tasks read and write the same variables).
 
-**Worked example: summing a large array of 10M elements** (p.31).
+**Worked example: summing a large array of 10M elements** (p.31). The same three questions, applied in turn:
 
 | Step | Analysis |
 | --- | --- |
@@ -136,7 +146,7 @@ Component analysis finds self-contained tasks. Dependency analysis fixes the ord
 
 ### Data parallelism vs task parallelism
 
-Two ways to divide a problem (p.33):
+Once you have decided to split a problem, there are two basic directions to cut it (p.33). You can cut the *data* and give every worker the same job on its own slice, or cut the *job* into different operations and give one operation to each worker. Picture a kitchen: four cooks each chopping a quarter of the onions (data), or one chopping, one frying, one plating (task).
 
 - **Data parallelism** divides the **data**: the same operation (e.g. add) runs on different chunks.
 - **Task parallelism** divides the **tasks** (functions/operations): different operations (e.g. add, search, multiply) run at the same time, possibly on the same data.
@@ -150,7 +160,9 @@ same op, different data               multiply -> worker 3
                                       different ops, same data
 ```
 
-| Advantages (p.35) | Disadvantages |
+Data parallelism is the one that gives big speedups on big data, but only when the problem fits its shape:
+
+| Data parallelism: advantages (p.35) | Disadvantages |
 | --- | --- |
 | Efficient for large datasets with repeated identical computation | Limited to problems that fit the model |
 | Simple to implement when the problem fits | Synchronisation overhead when combining results, especially in shared memory |
@@ -158,7 +170,7 @@ same op, different data               multiply -> worker 3
 
 Task parallelism (p.36) suits diverse operations, often in a workflow or pipeline (load image → filter → detect edges); it may need inter-task communication.
 
-**Example: clustering** (p.37–38). N documents become D-dimensional vectors (data parallel, N tasks) while K initial centres are chosen (task parallel with it); then repeat: find each document's closest centre (data parallel), adjust the centres (a synchronisation point).
+Real programs usually mix both. **Example: clustering** (p.37–38), which groups similar documents together. N documents become D-dimensional vectors (data parallel, N tasks) while K initial centres are chosen (task parallel with it); then repeat: find each document's closest centre (data parallel), adjust the centres (a synchronisation point).
 
 ### Check yourself
 
@@ -177,11 +189,13 @@ Task parallelism (p.36) suits diverse operations, often in a workflow or pipelin
 ## L3 · Parallel algorithms and Foster
 [Slides](pdf/cc/lecture-3-w03-parallel-algorithm.pdf) · 43 slides
 
-**Likely in the exam:** deriving the serial fraction from code and answering Foster's checklists item by item at every PCAM step (both lost marks in Assignment 1), plus the ForkJoin sum, RAW/WAR/WAW dependencies, static vs dynamic load balancing and the five patterns (Reflection recap).
+L2 asked *whether* a problem can be split. This lecture is about *designing* the parallel algorithm that does the splitting, and estimating how much faster it can get. It starts with one concrete program, a Java ForkJoin array sum, and uses it to show how to read the **serial fraction** (the share of work that cannot run in parallel) straight from code. Then it covers what can stop tasks running in parallel (dependencies, uneven load, synchronisation). The second half is **Foster's methodology**, a four-step recipe for designing any parallel algorithm, with two fully worked examples, and ends with five common algorithm patterns.
 
 ### ForkJoin parallel sum
 
-Fork splits a task recursively until it is small enough; join combines the results (p.8–9). `ForkJoinPool` runs the workers (work stealing), `RecursiveTask<V>` is a unit of work, and `compute()` decides the split via THRESHOLD.
+The running example of the lecture: add up a huge array using Java's ForkJoin framework. The idea is divide and conquer. **Fork** splits a task in two, again and again, until each piece is small enough to do with a plain loop; **join** waits for the pieces and adds their results back together (p.8–9).
+
+Three Java names to know. `ForkJoinPool` is the pool of worker threads that run the tasks; an idle worker can take ("steal") waiting tasks from a busy one, which is called **work stealing**. `RecursiveTask<V>` is one unit of work that returns a value of type V. Its `compute()` method decides whether to split further or just loop, by comparing the range size with a constant, THRESHOLD.
 
 ```java
 // arraySize = 100_000_000; long sum = new ForkJoinPool().invoke(new SumTask(array, 0, array.length));
@@ -213,7 +227,17 @@ How many tasks does this create? Each split halves the range, so after k levels 
 
 ### Serial fraction from code
 
-**The slide's method** (p.10). The slide asks "Serial fraction?" and answers:
+**What it is.** Every program has some work that must happen one step at a time, on one thread, however many cores you have: reading one input file, a loop where each step needs the previous step's answer, adding up the final partial results. The **serial fraction** s is that work's share of the total running time on one core. The rest, p = 1 − s, is the **parallel fraction**.
+
+**Why you care.** Serial work does not shrink when you add cores. If 10% of the work is serial, then even with infinitely many cores the program still needs that 10% of its original time, so it can never be more than 10× faster. **Amdahl's law** (fully explained in L6) turns s into a predicted **speedup**, which is simply "how many times faster than on one core":
+
+```text
+speedup with N cores:  S(N) = 1 / (s + p/N)        best possible (N -> infinity):  1 / s
+```
+
+The serial part s stays as it is; the parallel part p is shared out over N cores. So finding s is the first step of any speedup question.
+
+**The slide's method** (p.10). For the ForkJoin sum, the slide asks "Serial fraction?" and answers:
 
 ```text
 serial fraction = THRESHOLD / arraySize
@@ -221,9 +245,9 @@ serial fraction = THRESHOLD / arraySize
                 = 0.001  -> 0.1%   (99.9% parallel, "Ideally!!")
 ```
 
-The highlighted part of the code is the leaf block (`if (end - start <= THRESHOLD) { … serial loop … }`). The reasoning: THRESHOLD is the smallest piece of work the algorithm will not split. That leaf runs as one serial loop on one thread, so in the idealised model a THRESHOLD-sized chunk of the array is the work that cannot be parallelised further, and everything else can be spread across workers. The "Ideally!!" warns that this ignores the overheads (task creation, `fork`/`join`, the 1023 additions in the combine tree, thread start-up).
+The slide highlights the leaf block of the code (`if (end - start <= THRESHOLD) { … serial loop … }`). The reasoning: THRESHOLD is the smallest piece of work the algorithm will not split. That leaf runs as one serial loop on one thread, so in the idealised model a THRESHOLD-sized chunk of the array is the work that cannot be parallelised further, and everything else can be spread across workers. The "Ideally!!" warns that this ignores the overheads (task creation, `fork`/`join`, the 1023 additions in the combine tree, thread start-up).
 
-Then plug into Amdahl:
+Then plug into Amdahl. Each line reads: "serial part, plus the parallel part split N ways; one divided by that total":
 
 ```text
 p = 1 - 0.001 = 0.999
@@ -232,7 +256,7 @@ S(16) = 1 / (0.001 + 0.999/16) = 1 / 0.063438 = 15.76
 max   = 1 / 0.001 = 1000
 ```
 
-Effect of changing THRESHOLD (the slide says "try changing this value"):
+The slide invites you to "try changing this value". Here is what happens to the estimate and to the number of tasks:
 
 | THRESHOLD | serial fraction (slide method) | leaves | S(8) | Comment |
 | --- | --- | --- | --- | --- |
@@ -242,7 +266,7 @@ Effect of changing THRESHOLD (the slide says "try changing this value"):
 
 (leaves: 100,000,000/2^7 = 781,250 ≤ 1,000,000 → 128; /2^17 = 763 ≤ 1,000 → 131,072.) So lowering THRESHOLD improves the *estimate* but can make the *measured* time worse: the granularity trade-off from L2.
 
-**The general method: count the work in each block.** Most exam code is not a ForkJoin sum, so you need a method that works on any program. The marker wants p **derived from the code**, not from measured timings.
+**The general method: count the work in each block.** Most exam code is not a ForkJoin sum, so you need a method that works on any program. The marker wants p **derived from the code**, not from measured timings. The idea is simple: chop the program into blocks, decide for each block whether extra cores would help it, add up how much work sits in the blocks they can't help. Step by step:
 
 1. **Split the program into blocks**: setup, input, each loop, combine, output.
 2. **Mark each block serial or parallel.** A block is parallel if its iterations are independent (each iteration writes its own element and reads nothing another iteration writes). A block is serial if it runs on one thread (setup, I/O from one file, printing, the final combine of partial results) or has a **loop-carried dependency** (iteration i reads what iteration i−1 wrote: a RAW dependency, see Task dependencies).
@@ -251,7 +275,7 @@ Effect of changing THRESHOLD (the slide says "try changing this value"):
 5. **Apply Amdahl** and state the maximum `1/s`.
 6. Say what you ignored (overheads), and that measured timings are only for checking (Karp-Flatt in L6).
 
-Recognising serial and parallel loops:
+Step 2 is where marks are won or lost, so here is how to recognise each kind of loop. The test: could two iterations run at the same time without one needing the other's result? A **reduction** is a loop that folds many values into one (a sum, a count, a maximum); each thread can fold its own range and the few partial results are combined at the end.
 
 ```java
 for (int i = 0; i < n; i++) b[i] = 2 * x[i];          // parallel: iterations independent
@@ -261,7 +285,7 @@ for (int i = 0; i < n; i++) total += x[i];            // reduction: parallel as 
                                                       // plus a serial combine of P values
 ```
 
-**Worked example 1: a log-analysis program.**
+**Worked example 1: a log-analysis program.** Four loops over N records, each with a given cost per record. Apply the six steps.
 
 ```java
 // Block A: read N records from one file, one thread        cost 2 units per record
@@ -282,6 +306,8 @@ for (int i = 0; i < N; i++) if (score[i] > LIMIT) high++;
 | D | parallel | reduction: each thread counts its range, then add P counts | 2N |
 | **Total** | | | **20N** |
 
+Add the serial costs, divide by the total, then apply Amdahl:
+
 ```text
 serial s   = (2N + 1N) / 20N = 3/20 = 0.15      (N cancels)
 parallel p = 1 - 0.15 = 0.85
@@ -292,7 +318,7 @@ max  = 1 / 0.15 = 6.67
 
 What to say next: the biggest gain is now from the serial blocks. Reading the file in parallel chunks (if the storage allows) would make A parallel, giving s = 1/20 = 0.05 and a maximum of 20. The combine in D (P additions) is ignored because P ≪ N.
 
-**Worked example 2: trapezoidal integration** (the kind of code set in Assignment 1). The trapezoidal rule approximates the integral of f from a to b with n strips of width h:
+**Worked example 2: trapezoidal integration** (the kind of code set in Assignment 1). The trapezoidal rule approximates the area under a curve f between a and b by slicing it into n thin strips of width h and adding up their areas. Almost all the work is evaluating f once per strip:
 
 ```java
 double h = (b - a) / n;                     // 1 op, serial
@@ -319,7 +345,7 @@ p ≈ 0.999998 -> S(8) ≈ 8.0, max ≈ 500,000
 
 Here N does not cancel: s shrinks as n grows. State the n you used. The honest conclusion: Amdahl's serial fraction is negligible, so any gap between 8× and the measured speedup comes from overhead (thread creation, the join, memory bandwidth), not from serial code. Say that in words; do not back-calculate p from the timings.
 
-**Common mistakes** (from the marker's feedback):
+**Common mistakes** (from the marker's feedback). Most come from mixing up "work the code forces to be serial" with "time lost in practice":
 
 - Computing p from measured speedup and calling it the serial fraction. That number mixes serial code with overhead. Derive p from the code; use timings only to compare.
 - Forgetting a serial block (input reading, the combine step, output).
@@ -328,9 +354,9 @@ Here N does not cancel: s shrinks as n grows. State the n you used. The honest c
 
 ### Task dependencies
 
-A dependency means one task's execution depends on another's completion (p.16).
+The serial fraction comes from dependencies, so it pays to name them precisely. A dependency means one task's execution depends on another's completion (p.16): B must wait for A. Two tasks with a dependency between them cannot run at the same time.
 
-**Data dependency**: a task needs data produced by another. Three kinds, named by the order of the two accesses:
+**Data dependency**: a task needs data produced by another. There are three kinds. Each is named after the order of the two accesses to the same variable, A first and B second ("read after write" = B reads after A writes):
 
 | Kind | Rule | Also called | Example (A then B) |
 | --- | --- | --- | --- |
@@ -344,7 +370,7 @@ Only RAW is a real flow of data. WAR and WAW come from reusing the same storage;
 
 ### Load balancing
 
-Distribute work evenly across all processors so none is under-used or overloaded (p.18).
+Even with no dependencies, a parallel job only finishes when its *slowest* processor finishes. If one processor gets more work, the others sit idle waiting. Load balancing means distributing work evenly across all processors so none is under-used or overloaded (p.18). You can decide the split up front (static) or while running (dynamic).
 
 | | Static load balancing | Dynamic load balancing |
 | --- | --- | --- |
@@ -353,7 +379,7 @@ Distribute work evenly across all processors so none is under-used or overloaded
 | Cons | ineffective if work is unpredictable or task times vary a lot | run-time overhead from redistribution and scheduling |
 | Example | split a large dataset into equal chunks, one per processor | parallel search: a processor that finishes early takes tasks from one still busy |
 
-Example. 4 processors, 8 tasks in the order 9, 1, 1, 1, 1, 1, 1, 1 (time units).
+The table says static fails when task times vary. Here is that failure in numbers. Example: 4 processors, 8 tasks in the order 9, 1, 1, 1, 1, 1, 1, 1 (time units).
 
 ```text
 Static (blocks of 2, in order): P1 = 9+1 = 10, P2 = 1+1, P3 = 1+1, P4 = 1+1  -> finish at 10
@@ -366,11 +392,19 @@ No schedule can beat 9 (the longest task), so dynamic is optimal here.
 
 ### Synchronisation
 
-Coordinates tasks so shared resources are accessed safely and dependencies run in order (p.20–21). **Locks/mutexes**: one task at a time in a critical section (overuse creates bottlenecks). **Barriers**: every task waits until all arrive. **Atomic operations**: indivisible read-modify-write (`AtomicInteger.incrementAndGet()`). Too much synchronisation causes deadlock, livelock or waiting that cancels the gain (L4).
+When tasks share data or must happen in a set order, something has to coordinate them. That coordination is synchronisation: making sure shared resources are accessed safely and dependencies run in order (p.20–21). A **critical section** is a piece of code that touches shared data and so must only be run by one task at a time. Three tools:
+
+- **Locks/mutexes**: one task at a time in a critical section (overuse creates bottlenecks, because everyone else queues).
+- **Barriers**: every task waits at a point until all have arrived, e.g. before combining results.
+- **Atomic operations**: an indivisible read-modify-write, one that no other thread can interrupt half-way (`AtomicInteger.incrementAndGet()`).
+
+The catch: synchronisation is waiting, and waiting is serial time. Too much of it causes deadlock, livelock or waiting that cancels the gain (L4).
 
 ### Foster's design methodology
 
-**Foster's Design Methodology (FDM)** is a four-stage design process whose input is the problem statement (p.23–24). The stages are often called PCAM:
+So far the lecture has listed things that go wrong: dependencies, uneven load, too much synchronisation. Foster's method is a recipe that deals with them in a sensible order, so you don't have to invent a design from scratch each time.
+
+**Foster's Design Methodology (FDM)** is a four-stage design process whose input is the problem statement (p.23–24). The stages are often called PCAM, from their initials. The strategy is: first split the problem as finely as possible, then work out what the pieces must tell each other, then glue pieces back together until the overhead is acceptable, then place the glued pieces on real processors.
 
 1. **Partitioning**: divide the computation and the data into chunks (primitive tasks).
 2. **Communication**: decide how tasks will communicate with each other.
@@ -385,15 +419,17 @@ flowchart LR
   A --> M["4 Mapping: tasks onto processors"]
 ```
 
-The first two stages are machine-independent: they expose all the parallelism. The last two think about the real machine: how many processors, what communication costs.
+The first two stages are machine-independent: they expose all the parallelism. The last two think about the real machine: how many processors, what communication costs. Why split it like that? If you start by thinking "I have 8 cores, so 8 chunks", you never see the other ways the problem could be cut. Finding all the parallelism first, and only then trimming it to fit the machine, keeps the design open.
 
-**In an exam, answer every checklist item of every stage, one by one, with a yes/no and a reason tied to the problem.** That is what the marker looks for.
+Each stage ends with a short **checklist** from Foster: questions that catch the typical mistakes of that stage. **In an exam, answer every checklist item of every stage, one by one, with a yes/no and a reason tied to the problem.** That is what the marker looks for.
 
 ### Foster step 1: Partitioning
 
-Goal: discover as many parallel tasks as possible (p.25). Two methods:
+**What this step is for.** Partitioning finds the parallelism. You cut the problem into the smallest sensible pieces of work, called **primitive tasks**, without worrying yet about overhead or how many cores you have. Goal: discover as many parallel tasks as possible (p.25). More tasks now means more freedom later, because the next steps can always merge tasks but can never invent parallelism that partitioning missed.
 
-**Domain (data) decomposition** (p.26): split the data into parallel chunks, then attach the computation to each chunk. The figure shows a 3D grid of points decomposed three ways:
+There are two ways to cut, matching data vs task parallelism from L2:
+
+**Domain (data) decomposition** (p.26): split the data into parallel chunks, then attach the computation to each chunk. The slide's figure shows a 3D grid of points (think of a cube of temperature readings) decomposed three ways:
 
 ```text
 1D decomposition: split along one axis  -> slabs   (each task = a plane of the cube)
@@ -405,18 +441,18 @@ Goal: discover as many parallel tasks as possible (p.25). Two methods:
 
 **Functional (task) decomposition** (p.27): split into different functions, either as a **pipeline** (stages P1 → P4, each working on a different item) or **non-pipeline** (the climate model: atmosphere, hydrology, ocean and land models as separate tasks exchanging data).
 
-**Foster's checklist for partitioning** (p.28):
+**Foster's checklist for partitioning** (p.28). Each item checks that the partition leaves enough room for the later steps; the reason is in brackets:
 
 1. The partition defines at least an **order of magnitude more tasks than processors** in the target computer. (10× or more. Otherwise later steps have no room to balance load.)
 2. Primitive tasks are **roughly the same size**. (Otherwise load balancing is hard.)
 3. The number of tasks is an **increasing function of the problem size**. Ideally a bigger problem gives *more* tasks, not *bigger* tasks. (Otherwise larger problems cannot use more processors.)
-4. You have identified **several alternative partitions**. (Domain and functional; different dimensions.)
+4. You have identified **several alternative partitions**. (Domain and functional; different dimensions. The first idea is rarely the best, and you can only compare if you have more than one.)
 
 ### Foster step 2: Communication
 
-Define the data flow between tasks (p.29): which tasks need data from which, and how much.
+**What this step is for.** The primitive tasks from step 1 are rarely fully independent: a grid point needs its neighbours' values, a sum needs every task's contribution. This step makes that visible. You define the data flow between tasks (p.29): which tasks need data from which, and how much. Communication is pure overhead (time spent moving data, not computing), so you need to see it before you can reduce it in step 3.
 
-Two classifications (p.30):
+Communication patterns are described along two independent axes (p.30). Local vs global: how many tasks one task talks to. Structured vs unstructured: whether the pattern is regular.
 
 | | Meaning | Example |
 | --- | --- | --- |
@@ -425,11 +461,13 @@ Two classifications (p.30):
 | **Structured** | a regular pattern between tasks | a 2D grid where each task talks to north, south, east, west (stencil) |
 | **Unstructured** | an irregular pattern | a finite-element mesh of a human head; each node has a different set and number of neighbours |
 
-**Foster's checklist for communication** (p.31):
+**Foster's checklist for communication** (p.31). All three ask the same thing: will communication stay cheap and balanced as the problem grows?
 
 1. All tasks perform **about the same number of communication operations**. Unbalanced communication suggests a design that will not scale.
 2. Each task communicates only with a **small number of neighbours**. Talking to many tasks adds too much overhead.
 3. The communication operations can **proceed concurrently**. If not, the algorithm is likely inefficient and will not scale to larger problems. (A global sum done as a tree lets pairs combine at the same time; a single collector receiving from everyone one by one does not.)
+
+Item 3 is easiest to see with a global sum. One collector receiving values one by one turns communication into a serial queue; a tree lets many pairs combine at once:
 
 ```text
 Global sum of 8 values
@@ -441,7 +479,7 @@ Tree:            (1+2)(3+4)(5+6)(7+8)     step 1: 4 adds at once
 
 ### Foster step 3: Agglomeration
 
-Parallelising to the maximum introduces a lot of overhead, including communication (p.32). So revisit partitioning and communication to reduce it: **combine small tasks into larger ones**. Agglomeration is an **optimisation problem**: the goals often conflict and trade-offs are needed.
+**What this step is for.** Steps 1 and 2 deliberately went too far: millions of tiny tasks, each paying start-up and messaging costs. Parallelising to the maximum introduces a lot of overhead, including communication (p.32). Agglomeration (literally "gluing into a lump") pulls it back: revisit partitioning and communication and **combine small tasks into larger ones**, so the overhead is paid fewer times. This is where the granularity trade-off from L2 gets decided. Agglomeration is an **optimisation problem**: the goals often conflict and trade-offs are needed.
 
 What it does (p.33):
 
@@ -457,31 +495,31 @@ o-->o   =>   [ oo ]            o-->o           [o]     [o]
 two tasks, one internal        two small messages  one larger message
 ```
 
-**Foster's agglomeration checklist** (p.34):
+**Foster's agglomeration checklist** (p.34). Item 1 checks the merge actually helped; items 2 and 3 check it didn't break what step 1 secured; item 4 checks it is worth the programming effort:
 
 1. Agglomeration **reduces communication costs by increasing locality**.
-2. Agglomerated tasks have **similar computation and communication costs**.
-3. The **number of tasks still scales** with problem size.
-4. The **trade-off** between the chosen agglomeration and the **cost of modifying existing sequential code** is reasonable.
+2. Agglomerated tasks have **similar computation and communication costs**. (Otherwise load is uneven again.)
+3. The **number of tasks still scales** with problem size. (Merging into exactly "one task per core" fails this: a bigger problem gives bigger tasks, not more.)
+4. The **trade-off** between the chosen agglomeration and the **cost of modifying existing sequential code** is reasonable. (A design that reuses the existing serial loop inside each task is cheaper to build.)
 
 ### Foster step 4: Mapping
 
-Assign tasks to processors (p.35). Goal: **minimise total execution time** and **maximise processor utilisation**.
+**What this step is for.** Now the design meets the real machine: assign tasks to processors (p.35). A good mapping keeps every processor busy and keeps chatty tasks close together. Goal: **minimise total execution time** and **maximise processor utilisation** (the share of time processors spend doing useful work).
 
-Approach (p.36):
+Approach (p.36), two rules of thumb:
 
 - Tasks that **run in parallel** go on **different** processors (more parallelism).
 - Tasks that **communicate frequently** go on the **same** processor (more locality).
 
-These two pull against each other. Finding the optimal mapping is computationally intractable (**NP-hard**), so heuristics are used.
+These two pull against each other: spreading tasks out gains parallelism but adds communication; packing them together saves communication but loses parallelism. Finding the optimal mapping is computationally intractable (**NP-hard**: no known method finds the best answer in reasonable time for large inputs), so heuristics (good-enough rules of thumb) are used.
 
-Methods:
+Which heuristic depends on how regular the communication is:
 
 - Regular communication: even, cyclic or interleaved assignment.
 - Irregular communication known in advance: **static** load balancing.
 - Irregular communication not known in advance: **dynamic** load balancing.
 
-**Deciding a mapping strategy** (p.37), the decision tree from Foster:
+**Deciding a mapping strategy** (p.37). Foster's decision tree asks three questions in turn: is the number of tasks known up front, is the communication regular, and does each task take the same time?
 
 ```mermaid
 flowchart TD
@@ -495,7 +533,9 @@ flowchart TD
   Q4 -->|"no communication"| L5["Use a run-time task-scheduling algorithm"]
 ```
 
-**Foster's mapping design checklist** (p.38):
+Takeaway: the more predictable the work, the more you can decide in advance (static); the less predictable, the more you leave to run time (dynamic).
+
+**Foster's mapping design checklist** (p.38). Items 1 and 2 make sure you compared the options; items 3 and 4 make sure the load-balancing scheme itself doesn't become the new overhead:
 
 1. Designs with **one task per processor** and with **multiple tasks per processor** have both been considered.
 2. Both **static and dynamic** allocation of tasks to processors have been considered.
@@ -504,7 +544,7 @@ flowchart TD
 
 ### Foster worked example: the ForkJoin array sum
 
-Problem: sum an array of 100,000,000 ints on an 8-core machine. Every checklist item is answered.
+This section runs all four steps on the ForkJoin sum from the start of the lecture, showing what a full-marks answer looks like. Problem: sum an array of 100,000,000 ints on an 8-core machine. Every checklist item is answered.
 
 **1. Partitioning.** Domain decomposition. The primitive task is "add one element into a partial sum": 100,000,000 tasks.
 
@@ -545,7 +585,7 @@ Serial fraction to report with it: THRESHOLD/arraySize = 0.001 (slide method), s
 
 ### Foster worked example: word count (class activity)
 
-Count each word's occurrences in a large text dataset (p.42), 8 cores, about 10 GB.
+The class activity applies the same four steps to a different problem, condensed into one table. Count each word's occurrences in a large text dataset (p.42), 8 cores, about 10 GB.
 
 | Step | Design | Checklist answers |
 | --- | --- | --- |
@@ -558,7 +598,7 @@ Pattern: MapReduce. A shared map instead of private ones would need `ConcurrentH
 
 ### Common parallel algorithm patterns
 
-Five patterns (p.40):
+Many parallel algorithms turn out to be one of a handful of shapes. Recognising the shape gives you a ready-made design to start from. Five patterns (p.40):
 
 | Pattern | Idea | Slide example |
 | --- | --- | --- |
@@ -568,7 +608,7 @@ Five patterns (p.40):
 | **Pipeline parallelism** | computation split into stages; each stage runs on a different processor; items flow through | a compiler: lexical analysis → parsing → … |
 | **MapReduce** | two phases: Map (process data in parallel) and Reduce (aggregate the results) | common in distributed systems for large datasets; word count |
 
-Pipeline timing example. 3 stages of 1 time unit each, 4 items:
+Pipeline is the least obvious, so here it is in numbers. It works like a car assembly line: once the line is full, a finished item comes out every time unit. 3 stages of 1 time unit each, 4 items:
 
 ```text
 time:     1    2    3    4    5    6
@@ -602,11 +642,18 @@ writeFile(out);                                               // 5 units per ele
 ## L4 · Common faults
 [Slides](pdf/cc/lecture-4-w04-common-faults.pdf) · 38 slides
 
-**Likely in the exam:** read code, name the fault and fix it: race conditions (including check-then-act), deadlock (four conditions and how to break each), livelock, starvation; a semaphore trace; semaphore vs mutex vs monitor (the Reflection recap lists all four faults).
+When threads share data or resources, new kinds of bug appear that a single-threaded program can never have. They depend on timing, so they may show up once in a thousand runs and vanish when you add a print statement to look for them. This lecture names the four classic faults: race conditions, deadlock, livelock and starvation. For each it shows what goes wrong, a small Java example, and how to prevent it. Along the way it introduces the three tools that prevent races (semaphore, mutex, monitor), which are also the tools that can cause the other three faults if misused.
 
 ### The four faults
 
-Definitions (p.4):
+First, a picture of each, using people sharing a kitchen:
+
+- **Race condition**: two people update the same shopping list from memory at the same time; one person's additions get overwritten.
+- **Deadlock**: one holds the knife and waits for the board; the other holds the board and waits for the knife. Neither lets go, so both stand still forever.
+- **Livelock**: both keep politely saying "you first" and stepping back. Lots of movement, nothing cooked.
+- **Starvation**: one person keeps grabbing the stove every time it's free; the other is never rude enough to get a turn.
+
+The formal definitions (p.4):
 
 | Fault | Definition | Threads are… |
 | --- | --- | --- |
@@ -615,9 +662,13 @@ Definitions (p.4):
 | **Livelock** | tasks keep changing state in response to each other without making progress | busy, but going nowhere |
 | **Starvation** | a thread is continuously denied the resources it needs, often because other threads monopolise them | one thread waits while others run |
 
+The last column is the quickest way to tell them apart: wrong answers (race), frozen (deadlock), busy but stuck (livelock), one thread left out (starvation).
+
 ### Race conditions
 
-Thread A and B share `mem = 0` (p.7). Each does `reg := mem; reg := reg + k; mem := reg` with k = 1 for A and 8 for B. Correct result: 9.
+**The picture.** A line like `x = x + 1` looks like one step, but the processor does it in three: read x into a register, add 1, write it back. If two threads do this at the same time, both can read the old value before either writes, and one update is lost. The result then depends on which thread happened to run when: that is a **race**, because the threads "race" to the shared variable and the winner decides the answer.
+
+The slides walk through this with two threads, A and B, that share `mem = 0` (p.7). Each does `reg := mem; reg := reg + k; mem := reg` with k = 1 for A and 8 for B. Correct result: 0 + 1 + 8 = 9. Three possible timings:
 
 ```text
 Lock-step (p.8):      A and B both read 0; A writes 1, B writes 8      -> 1 or 8
@@ -627,7 +678,7 @@ No overlap (p.10):    A reads, adds, writes 1; then B reads 1, writes 9 -> 9, by
 
 The lesson: the same code gives 1, 8 or 9 depending on timing. Tests may pass by luck. A race is a bug even if you never saw it fail.
 
-**Code example: bank withdrawal** (p.11). Two threads withdraw from one account with balance 1000: Thread A `withdraw(600)`, Thread B `withdraw(500)`. Only one should succeed (600 + 500 > 1000).
+**Code example: bank withdrawal** (p.11). A more realistic race is **check-then-act**: the code checks a condition, then acts on it, but the condition can change between the two steps. Picture two people at two ATMs both seeing "balance 1000" and both withdrawing. Two threads withdraw from one account with balance 1000: Thread A `withdraw(600)`, Thread B `withdraw(500)`. Only one should succeed (600 + 500 > 1000).
 
 ```java
 public void withdraw(int amount) {
@@ -651,7 +702,7 @@ Other interleaving: B checks while balance is 1000, A then writes 400,
 B computes 400 - 500 = -100. Overdrawn account.
 ```
 
-**Avoiding race conditions** (p.12): allow only one process to execute the **critical section** (the code that touches the shared state) at a time:
+**Avoiding race conditions** (p.12). Races happen because two threads are inside the shared-data code at the same time. So don't let them: allow only one process to execute the **critical section** (the code that touches the shared state) at a time. Every thread follows the same three steps, like taking the single key to a shared room:
 
 ```mermaid
 flowchart LR
@@ -662,7 +713,7 @@ For `withdraw`, the critical section is the whole check-then-update, not just th
 
 ### Synchronisation mechanisms
 
-Three mechanisms (p.13):
+"Acquire access rights" needs something to acquire. The lecture gives three such mechanisms (p.13). They differ in how many threads they let in and how much they do for you. The next three sections take them one at a time.
 
 | Mechanism | Guards | Note |
 | --- | --- | --- |
@@ -672,7 +723,7 @@ Three mechanisms (p.13):
 
 ### Semaphore
 
-A semaphore (p.14) keeps a **counter of available permits** for a resource, which limits how many threads can use it at the same time.
+Think of a car park with a sign showing free spaces. Each car entering takes a space; each leaving frees one; when the sign says 0, the next car waits at the barrier. A semaphore (p.14) is that sign: it keeps a **counter of available permits** for a resource, which limits how many threads can use it at the same time. Use it when you have N identical resources, not just one.
 
 - **Binary semaphore**: two states (0 and 1), either full access or none. Works like a mutex.
 - **Counting semaphore**: allows a limited number of threads at once. The counter **decrements when a thread enters** (`acquire`) and **increments when it leaves** (`release`). When it is 0, `acquire` blocks.
@@ -699,7 +750,7 @@ Java (p.16): `new Semaphore(5)` lets at most five threads in; call `acquire()`, 
 
 ### Mutex
 
-A mutex (p.18) allows only one thread to own the lock at a time. It is a low-level structure: the developer must lock and release.
+A mutex (short for *mutual exclusion*) is like the single key to a bathroom: whoever has it is inside, everyone else waits, and only the person holding the key can hand it back. A mutex (p.18) allows only one thread to own the lock at a time. It is a low-level structure: the developer must lock and release.
 
 - **Ownership**: the thread that locks it owns it, and only that thread can unlock it. (A semaphore has no owner: any thread can release.)
 - **Blocking**: a thread trying to acquire a locked mutex waits until it is released.
@@ -715,9 +766,9 @@ Pattern: `lock()` just before `try`, `unlock()` in `finally`, so an exception ne
 
 ### Monitor
 
-A monitor (p.20) is a high-level construct that combines a mutex with condition variables (wait and signal). Lock and release happen internally. In Java, the keyword is `synchronized`; every object has a monitor, and `wait()` / `notify()` / `notifyAll()` use its queue.
+A mutex makes you remember to lock and unlock. A monitor does that for you. A monitor (p.20) is a high-level construct that combines a mutex with condition variables (wait and signal). A **condition variable** is a waiting room: a thread inside can say "I'll wait until something changes" (`wait`), releasing the lock, and another thread can wake it when it does (`signal`/`notify`). Lock and release happen internally. In Java, the keyword is `synchronized`; every object has a monitor, and `wait()` / `notify()` / `notifyAll()` use its queue.
 
-**Example** (p.21): two ways to make `withdraw` safe.
+**Example** (p.21): the slides fix the bank `withdraw` race in two ways. Only one of them actually works.
 
 ```java
 // 1. Synchronized method: check and update together hold the monitor
@@ -739,9 +790,9 @@ Version 2 is a smaller critical section but **still has a race**: the check `amo
 
 ### Deadlocks
 
-Two or more threads cannot proceed because each waits for the other to release a resource it needs. They are stuck (p.23).
+**The picture.** Two cars meet on a one-lane bridge from opposite ends. Each needs the other to reverse, neither will, so both wait forever. Locks fix races, but they create this new danger: a thread holding one lock and waiting for another. Formally: two or more threads cannot proceed because each waits for the other to release a resource it needs. They are stuck (p.23).
 
-**Four conditions** (Coffman conditions); all four must hold for deadlock:
+**Four conditions** (Coffman conditions); all four must hold for deadlock. That "all four" is the useful part: it means breaking any single one is enough to prevent deadlock.
 
 | Condition | Meaning | Slide example |
 | --- | --- | --- |
@@ -749,6 +800,8 @@ Two or more threads cannot proceed because each waits for the other to release a
 | **Hold and wait** | a process holding one resource waits for another | holding a file, waiting for a database another process holds |
 | **No preemption** | resources cannot be taken away by force | a process holding a file lock cannot be forced to release it |
 | **Circular wait** | a cycle of processes, each waiting for a resource held by the next | A holds R1 and wants R2; B holds R2 and wants R1 |
+
+The slides' Java example is the bridge in code: two methods take the same two locks in opposite orders.
 
 ```java
 public void method1() {
@@ -777,7 +830,7 @@ flowchart LR
 
 Mapping to the four conditions: mutual exclusion (a monitor has one owner); hold and wait (each holds one and waits); no preemption (Java cannot take a monitor away); circular wait (T1 → R2 → T2 → R1 → T1).
 
-**Prevention** (p.25): break at least one of the four conditions.
+**Prevention** (p.25): break at least one of the four conditions. Since all four are needed, removing one makes deadlock impossible. The easiest in practice is usually circular wait: if everyone takes locks in the same order, no cycle can form.
 
 | Break | How | For the example |
 | --- | --- | --- |
@@ -798,16 +851,16 @@ void work(String name) {
 }
 ```
 
-**Detection and recovery** (p.26). Some systems let deadlocks happen, detect them (for example by finding a cycle in the wait-for graph), then recover:
+**Detection and recovery** (p.26). Prevention has a cost (a fixed lock order is not always possible), so some systems let deadlocks happen, detect them, then recover. Detection usually means drawing a **wait-for graph** (an arrow from each thread to the thread it waits for) and looking for a cycle, like the diagram above. Recovery options:
 
 - **Abort processes**: terminate one or more processes in the deadlock to break the cycle.
 - **Resource preemption**: temporarily take resources from some processes and give them to the deadlocked one.
 
 ### Livelocks
 
-Two or more threads keep changing state in response to each other, but no progress is made (p.28). Harder to detect than deadlock, because the threads **appear to be doing something** (CPU is busy, logs are printing).
+**The picture.** Two people meet in a corridor. Both step aside the same way, then both step back, forever. Neither is blocked; both are moving; neither gets past. Unlike deadlock, nobody is waiting on a lock: the threads are too busy reacting to each other to do their real work.
 
-Real-world picture: two people in a corridor both step aside the same way, then both step back, forever.
+Formally: two or more threads keep changing state in response to each other, but no progress is made (p.28). Harder to detect than deadlock, because the threads **appear to be doing something** (CPU is busy, logs are printing).
 
 **Example** (p.29): two polite workers who each let the other go first.
 
@@ -828,7 +881,7 @@ public void doWork(Worker other) {
 
 Output, forever: `Bob: You go first, Alice` and `Alice: You go first, Bob`. Each worker only works when the other is inactive, and each stays active until it has worked, so neither ever works.
 
-**Avoiding livelocks** (p.30):
+**Avoiding livelocks** (p.30). The root cause is that both threads react identically and at the same moment, so every fix breaks the symmetry:
 
 - **Timeout mechanisms**: a time limit or a maximum number of tries, then do something different.
 - **Randomised backoff**: wait a random delay before retrying, not a fixed one, so the two threads fall out of step.
@@ -836,9 +889,11 @@ Output, forever: `Bob: You go first, Alice` and `Alice: You go first, Bob`. Each
 
 ### Starvation
 
-A thread is constantly denied access to resources it needs (p.32). The resources are available, but are always given to other threads. It happens when some threads monopolise resources: **greedy threads**.
+**The picture.** A queue at a bar where the barman always serves whoever shouts loudest. The quiet customer is never refused outright, and the bar keeps serving, but he never gets a drink. The system as a whole is making progress; one thread is not.
 
-**Example** (p.33): an unfair lock.
+Formally: a thread is constantly denied access to resources it needs (p.32). The resources are available, but are always given to other threads. It happens when some threads monopolise resources: **greedy threads**.
+
+**Example** (p.33): an unfair lock. A lock is **fair** if it hands itself to whichever thread has waited longest (first in, first out); an **unfair** lock lets any thread grab it, including the one that just released it.
 
 ```java
 private static Lock lock = new ReentrantLock(false);   // unfair (default); true = fair, FIFO
@@ -854,7 +909,7 @@ public void run() {                                    // run by "Greedy Thread"
 
 With `ReentrantLock(false)` a thread that releases the lock can grab it again on its next iteration, ahead of the waiting thread, so one thread can run several or all of its iterations while the other waits. With `ReentrantLock(true)` the longest-waiting thread gets it, and the two alternate.
 
-**Preventing starvation** (p.34):
+**Preventing starvation** (p.34). Each fix makes sure a waiting thread's turn eventually comes:
 
 - **Fair locking**: e.g. `ReentrantLock(true)`, the fairness parameter.
 - **Aging in scheduling**: gradually raise the priority of a task the longer it waits, so eventually it wins.
@@ -862,12 +917,16 @@ With `ReentrantLock(false)` a thread that releases the lock can grab it again on
 
 ### Deadlock vs livelock vs starvation
 
+All three are "a thread doesn't make progress", so exam questions like to ask you to tell them apart. The difference is what the stuck threads are doing and whether anyone else gets work done.
+
 | | Deadlock | Livelock | Starvation |
 | --- | --- | --- | --- |
 | Threads doing | nothing (blocked) | busy, reacting to each other | others work; victim waits |
 | Progress | none for the involved threads | none | system progresses, one thread does not |
 | Detection | fairly easy (cycle, threads blocked) | hard (looks busy) | hard (looks like slowness) |
 | Fix | break one of the four conditions; lock order | timeout, random backoff, priority | fair locks, aging, short critical sections |
+
+Takeaway: deadlock is frozen, livelock is busy going nowhere, starvation is everyone else getting served.
 
 ### Check yourself
 
@@ -886,11 +945,11 @@ With `ReentrantLock(false)` a thread that releases the lock can grab it again on
 ## L5 · Scheduling techniques and Reflection
 [Slides](pdf/cc/lecture-5-w05-scheduling-techniques.pdf) · [Reflection](pdf/cc/lecture-5-w05-reflection.pdf) · 26 + 11 slides
 
-**Likely in the exam:** static vs dynamic vs real-time scheduling with their algorithms (round-robin and block assignments, EDF vs LLF, RMS), and the Reflection case study: dependent tasks, algorithm, synchronisation challenges, evaluation (Reflection p.8–10).
+Once a program is split into tasks, something has to decide which task runs on which processor, and when. That is **scheduling**. A good schedule keeps processors busy and gets urgent work done on time; a bad one leaves cores idle or misses deadlines. This lecture covers what a scheduler tries to optimise, then three families of scheduling (static, decided up front; dynamic, decided while running; real-time, driven by deadlines) and compares them. The second part, Reflection, steps back to ask whether a problem is worth parallelising at all, and works a full case study.
 
 ### Scheduling goals
 
-The scheduler assigns tasks to resources over time (p.3).
+A **scheduler** is the part of the system (the OS, or a runtime like Java's thread pool) that assigns tasks to resources over time (p.3). It can aim for different things, and you can't maximise all of them at once:
 
 | Goal | Meaning |
 | --- | --- |
@@ -901,7 +960,7 @@ The scheduler assigns tasks to resources over time (p.3).
 
 These goals conflict. For example, maximising throughput favours running long jobs to completion, while minimising response time favours switching often to short interactive jobs.
 
-Worked example. Tasks ready at time 0 with lengths A = 6, B = 2, C = 1, run on one processor.
+Worked example: the order alone changes wait time and latency. Tasks ready at time 0 with lengths A = 6, B = 2, C = 1, run on one processor.
 
 ```text
 Order A, B, C:  A 0-6, B 6-8, C 8-9
@@ -913,11 +972,13 @@ Order C, B, A:  C 0-1, B 1-3, A 3-9
 Throughput is the same (3 tasks in 9 units); wait and latency differ.
 ```
 
+Takeaway: running short tasks first cuts average waiting, but the long task waits longer. That is the fairness trade-off in miniature.
+
 ### Static scheduling
 
-Tasks are assigned before the program starts and stay fixed (p.6): no run-time overhead, simple mapping. Use it for regular, predictable work (100 matrix rows on 4 processors, 25 each) or when overhead must be minimal (p.7).
+Static scheduling is like a rota written before the week starts: everyone knows their shifts, and nobody spends time re-planning. Tasks are assigned before the program starts and stay fixed (p.6): no run-time overhead, simple mapping. The risk is the same as for any rota: if the work turns out uneven, some people are swamped while others idle. Use it for regular, predictable work (100 matrix rows on 4 processors, 25 each) or when overhead must be minimal (p.7). Three ways to write the rota:
 
-**Round-robin scheduling** (p.8–9): assign tasks to processors in a cycle; each task goes to the next processor in sequence until all are distributed.
+**Round-robin scheduling** (p.8–9): deal tasks out like cards. Assign tasks to processors in a cycle; each task goes to the next processor in sequence until all are distributed.
 
 - Works for tasks of roughly equal size. Easy to implement.
 - Does not account for varying task complexity or processor speed.
@@ -930,7 +991,7 @@ P3 -> T3, T6
 Rule: task Ti goes to processor ((i - 1) mod P) + 1
 ```
 
-**Block scheduling** (p.10–11): split tasks into blocks, one per processor. Simple, but leaves processors idle when tasks do not divide evenly.
+**Block scheduling** (p.10–11): cut the list into consecutive runs instead of dealing one at a time. Split tasks into blocks, one per processor. Simple, but leaves processors idle when tasks do not divide evenly.
 
 Round-robin vs block on 7 tasks, 3 processors:
 
@@ -941,16 +1002,16 @@ Block (ceil(7/3) = 3 per block): P1: T1 T2 T3   P2: T4 T5 T6   P3: T7
 
 Block keeps neighbouring tasks (neighbouring data) together, which is good for cache; round-robin spreads work more evenly when cost rises or falls along the list.
 
-**Affinity scheduling** (p.12): assign tasks based on **processor/cache affinity**: a task always runs on the same processor if possible.
+**Affinity scheduling** (p.12): assign tasks based on **processor/cache affinity**: a task always runs on the same processor if possible. A **cache** is a small, fast memory next to each core that keeps recently used data; reading from it is far quicker than reading main memory. Moving a task to another core throws that warm cache away.
 
 - Optimises cache performance: the data the task used last time is still in that core's cache.
 - For problems where cache performance is critical, such as loop nests in numerical simulations or scientific computing.
 
 ### Dynamic scheduling
 
-Tasks are assigned at run time according to availability and current load (p.15). Use it for irregular or unknown task times (a parallel maze search) and changing resources (cloud) (p.16).
+When you can't predict how long tasks take, a fixed rota fails. Dynamic scheduling decides as it goes: tasks are assigned at run time according to availability and current load (p.15). It costs some overhead for those decisions but adapts to surprises. Use it for irregular or unknown task times (a parallel maze search) and changing resources (cloud) (p.16). Three algorithms, the first for balancing load and the other two for meeting deadlines:
 
-**Work stealing** (p.17): an idle worker "steals" tasks from the queues of busy workers. Used where some tasks take longer, such as the branches of a recursive computation like merge sort. Java's `ForkJoinPool` (L3) works this way.
+**Work stealing** (p.17): each worker keeps its own queue of tasks (a **deque**, a queue you can take from at either end). An idle worker "steals" tasks from the queues of busy workers. Used where some tasks take longer, such as the branches of a recursive computation like merge sort. Java's `ForkJoinPool` (L3) works this way.
 
 ```text
 Worker 1 deque: [t1 t2 t3 t4 t5]    busy
@@ -958,7 +1019,7 @@ Worker 2 deque: [ ]                  idle -> steals t1 from the other end
 Worker 2 deque: [t1]
 ```
 
-**Least Laxity First (LLF)** (p.17): priority depends on the difference between the task's deadline and its remaining execution time (its **laxity**, or slack). The task with the least laxity runs first. Used where strict deadlines matter: industrial control, telecommunications, autonomous systems.
+**Least Laxity First (LLF)** (p.17). Laxity is how long a task could still afford to sit idle and finish on time, like the slack between "when I must leave" and "now" for catching a train. Priority depends on the difference between the task's deadline and its remaining execution time (its **laxity**, or slack). The task with the least laxity runs first. Used where strict deadlines matter: industrial control, telecommunications, autonomous systems.
 
 ```text
 laxity = (deadline - current time) - remaining execution time
@@ -969,7 +1030,7 @@ LLF runs X first (less slack), even though Y's deadline is sooner.
 Laxity 0 means the task must run now or it will miss its deadline.
 ```
 
-**Earliest Deadline First (EDF)** (p.18): each task has a deadline; the scheduler always runs the one whose deadline is soonest. As tasks complete or arrive, priorities are re-evaluated. Example: an embedded controller for a robotic arm, where motor control and sensor readings each have deadlines.
+**Earliest Deadline First (EDF)** (p.18): simpler than LLF, it ignores how much work is left and looks only at deadlines. Each task has a deadline; the scheduler always runs the one whose deadline is soonest. As tasks complete or arrive, priorities are re-evaluated. Example: an embedded controller for a robotic arm, where motor control and sensor readings each have deadlines.
 
 ```text
 Same X and Y at time 0: EDF runs Y (deadline 6) first: Y 0-2, X 2-9.
@@ -978,7 +1039,7 @@ Both meet their deadlines (Y by 6, X by 10).
 
 ### Real-time scheduling
 
-Tasks must finish within timing constraints (p.21), as in embedded systems, avionics and trading.
+In some systems a late answer is a wrong answer: a brake that engages a second late has failed. Real-time scheduling is for these: tasks must finish within timing constraints (p.21), as in embedded systems, avionics and trading. The key question is how bad a missed deadline is.
 
 - **Hard real-time**: deadlines must be met; missing one can mean system failure. Example: a car's braking system must engage within a fixed time window.
 - **Soft real-time**: deadlines should be met as often as possible; occasional misses are tolerable. Example: video streaming, where a few dropped frames are acceptable.
@@ -988,7 +1049,7 @@ Tasks must finish within timing constraints (p.21), as in embedded systems, avio
 Algorithms (p.23):
 
 - **EDF**, seen above as a dynamic algorithm.
-- **Rate-Monotonic Scheduling (RMS)**: priority-based; tasks with **shorter periods** (higher frequency) get **higher priority**. Priorities are fixed from the periods.
+- **Rate-Monotonic Scheduling (RMS)**: for **periodic** tasks, ones that repeat at a fixed interval (the **period**), like reading a sensor every 10 ms. Priority-based; tasks with **shorter periods** (higher frequency) get **higher priority**. Priorities are fixed from the periods.
 
 ```text
 RMS example
@@ -1001,6 +1062,8 @@ Whenever S is ready it preempts M and L.
 
 ### Static vs dynamic vs real-time
 
+The three families side by side. They answer different questions: static asks "can I plan it all in advance?", dynamic "how do I react to load?", real-time "how do I guarantee deadlines?".
+
 | (p.13, 19, 24, 25) | Static | Dynamic | Real-time |
 | --- | --- | --- | --- |
 | Assignment | before run time | at run time | by deadlines and priority |
@@ -1010,13 +1073,15 @@ Whenever S is ready it preempts M and L.
 | Use cases | predictable (scientific) | unpredictable (web servers) | time-sensitive (robotics, cars) |
 | Algorithms | round-robin, block, affinity | work stealing, LLF, EDF | EDF, RMS |
 
+Takeaway: the less predictable the work, the more decisions move to run time, and the more overhead you pay for them.
+
 ### Reflection: is every problem worth parallelising?
 
-**Is every problem worth parallelising?** (p.8). Just because a problem *can* be parallelised does not mean it *should* be. It is not worth it when the work is small (overhead of threads exceeds the work), when the serial fraction is large (Amdahl caps the gain), when communication or synchronisation would dominate, or when the extra complexity and fault risk outweigh a small speedup. Problem space (identifying parallelism, L2) informs solution space (design, L3), and the design's costs feed back to the problem (Reflection p.9).
+The Reflection session pulls L1–L5 together and asks the question every design should start with (p.8). Just because a problem *can* be parallelised does not mean it *should* be. It is not worth it when the work is small (overhead of threads exceeds the work), when the serial fraction is large (Amdahl caps the gain), when communication or synchronisation would dominate, or when the extra complexity and fault risk outweigh a small speedup. The two halves of the course so far form a loop: the **problem space** (understanding the problem and finding its parallelism, L2) informs the **solution space** (designing the algorithm, L3), and the design's costs feed back into how you see the problem (Reflection p.9).
 
 ### Case study: large-scale log processing
 
-The case (Reflection p.10). A cloud application produces **100 million log records a day** from many services. Each record holds: Timestamp | ServiceID | Log Type | MSG | Response Time. The system must:
+The case study is a full design question of the kind the exam asks: it uses decomposition (L2), Foster (L3), faults (L4) and evaluation (L6) on one realistic problem. The case (Reflection p.10): a cloud application produces **100 million log records a day** from many services. Each record holds: Timestamp | ServiceID | Log Type | MSG | Response Time. The system must:
 
 - count errors and warnings per service;
 - compute average response time per service;
@@ -1055,9 +1120,11 @@ A model answer:
 ## L6 · Complexity and performance
 [Slides](pdf/cc/lecture-6-w07-performance-measurement.pdf) · 36 slides
 
-**Likely in the exam:** numeric questions on speedup, efficiency, work, Amdahl (Quiz 1 asked 45% parallelisable on 32 processors), Gustafson–Barsis and Karp–Flatt with its constant-vs-rising diagnosis, strong vs weak scaling and O(n/p + log p). Amdahl also appeared in L2 (p.40–47); both decks are merged here.
+You've parallelised a program. Was it worth it? This lecture gives the numbers that answer that. It starts with **complexity** (how cost grows with input size, written in Big-O), then the measures of a parallel run: **work** (total effort over all processors), **speedup** (how many times faster) and **efficiency** (how well the processors were used). Then three laws: **Amdahl** predicts the best speedup for a fixed-size problem, **Gustafson–Barsis** for a problem that grows with the machine, and **Karp–Flatt** works backwards from measured speedups to tell you *why* you didn't get more. A summary table of every formula closes the lecture.
 
 ### Complexity and Big-O
+
+Before measuring a real run, you can predict how an algorithm's cost grows as the input grows. That prediction is its **complexity**. For parallel programs there are four kinds worth asking about, not just time:
 
 | Kind | What it measures | Typical question |
 | --- | --- | --- |
@@ -1066,17 +1133,19 @@ A model answer:
 | Work complexity | total computational effort (operations summed over all processors) | Does the parallel version do more total work than the serial one? |
 | Communication complexity | data exchanged between processors | How many messages or bytes move between cores or nodes? |
 
-Big-O is the upper bound, usually the worst case: keep the fastest-growing term and drop constants, so x³ + 4x² + 200x is O(x³) (p.5).
+**Big-O** is the notation for these growth rates. It gives an upper bound, usually the worst case: keep the fastest-growing term and drop constants, so x³ + 4x² + 200x is O(x³) (p.5). Why drop the rest? For large x the biggest term swamps the others: at x = 1000, x³ is a billion while 200x is only 200,000. Big-O describes the shape of the growth, not the exact count.
 
 Classes, best to worst (p.6–13): O(1) array index; O(log n) binary search; O(n) one loop; O(n log n) quicksort average (worst case O(n²)); O(n²) nested loops, bubble sort; O(2ⁿ) recursive Fibonacci; O(n!) every ordering of a set.
 
-Space (p.16): shared memory keeps one copy (a 1 GB table for 8 workers = 1 GB); distributed memory duplicates it and needs buffers (8 × 1 GB = 8 GB).
+Space complexity depends on the memory model (p.16): shared memory keeps one copy (a 1 GB table for 8 workers = 1 GB); distributed memory duplicates it and needs buffers (8 × 1 GB = 8 GB).
 
 ### Parallel sum: O(n/p + log p)
 
+Summing an array is the lecture's example of Big-O for a parallel algorithm. Here n is the number of elements and p the number of processors. The formula has two terms because the job has two phases: everyone sums their own chunk (shrinks as p grows), then the chunk totals are combined (grows as p grows). Neither term can be skipped, which is why adding processors stops helping at some point.
+
 - Serial: O(n). One processor touches every element once.
 - Parallel with p processors: O(n/p), for p large enough relative to n. Each processor sums its own chunk of n/p elements at the same time.
-- But the chunk results still have to be added together. Done as a tree, that takes log p levels. So the full complexity is **O(n/p + log p)**.
+- But the chunk results still have to be added together. Done as a tree, that takes log p levels: each level pairs up the totals and halves how many are left, and you can halve p only log₂ p times before one remains. So the full complexity is **O(n/p + log p)**.
 - As p increases, the speedup starts dropping, and at some point the overhead is too much.
 
 ```text
@@ -1089,7 +1158,7 @@ n elements, p = 4 processors
 Total: O(n/p + log p)
 ```
 
-Worked example:
+Worked example. Watch the two terms trade places as p grows:
 
 ```text
 n = 1,000,000, p = 4:     n/p + log2 p = 250,000 + 2      = 250,002 steps
@@ -1101,14 +1170,18 @@ n = 1,000,  p = 1,024:    n/p + log2 p = ~1 + 10           = ~11 steps
 
 ### Work complexity and efficiency
 
-**Work** is the total computational effort: the total number of basic operations (add, subtract, multiply, divide, memory read or write) executed across all processors (p.17).
+Time tells you how long you waited. **Work** tells you how much effort you paid for. It is the total computational effort: the total number of basic operations (add, subtract, multiply, divide, memory read or write) executed across all processors (p.17). Think of it as a wage bill: 4 builders for 3 days is 12 builder-days, whether or not they were all busy.
 
 ```text
 Work  W = p x T_parallel      p = number of processors, T_parallel = time each one takes
 Efficiency E = S / p          S = speedup
 ```
 
-If W_parallel equals W_seq, the parallel algorithm is **work-efficient**: it does no extra operations, it only spreads them out. If W_parallel is larger, the extra is overhead (communication, duplicated computation, idle time).
+**Why the work formula is p × T_parallel.** Every processor is occupied for the whole parallel run, busy or idle, so the bill is processors times run time. That is also why idle time shows up as extra work.
+
+**Efficiency** E is the share of that bill that was useful. Speedup S is how many times faster the parallel run was (defined fully in the next section). With p processors the best possible is S = p, so S / p says what fraction of the ideal you achieved: 1 means every processor was busy with useful work the whole time.
+
+The comparison that matters is with the serial version. If W_parallel equals W_seq, the parallel algorithm is **work-efficient**: it does no extra operations, it only spreads them out. If W_parallel is larger, the extra is overhead (communication, duplicated computation, idle time).
 
 **Example 1 (p.18).** Add n = 1,000,000 numbers on N = 4 processors.
 
@@ -1122,7 +1195,7 @@ S = T_seq / T_parallel = 1,000,000 / 250,000 = 4
 E = S / p = 4 / 4 = 1
 ```
 
-Both examples are ideal: they ignore the log p combine step and all overhead. A more realistic version of Example 1, with a measured T_parallel of 300,000:
+This example is ideal: it ignores the log p combine step and all overhead. A more realistic version of Example 1, with a measured T_parallel of 300,000, shows how overhead appears as extra work:
 
 ```text
 S = 1,000,000 / 300,000 = 3.33
@@ -1132,15 +1205,17 @@ W = 4 x 300,000 = 1,200,000  -> 200,000 units of overhead or idle time
 
 ### Speedup
 
-Speedup measures how much faster the parallel algorithm is than a sequential one (p.22).
+Speedup is the headline number of any parallel program: how many times faster the parallel algorithm is than a sequential one (p.22). If the serial version takes 60 s and the parallel one 15 s, the speedup is 4.
 
 ```text
 Speedup = sequential execution time / parallel execution time
 ```
 
+It is a ratio of old time to new time, so bigger is better, 1 means no gain, and below 1 means the parallel version is slower.
+
 Which sequential algorithm? **The fastest one we know.** Comparing against a slow sequential version would flatter the parallel one. Example: if parallel merge sort on 4 cores takes 2 s, and the best sequential sort takes 6 s but a naive bubble sort takes 60 s, the honest speedup is 6 / 2 = 3, not 60 / 2 = 30.
 
-Execution time has three components (p.22):
+Why is speedup usually less than the number of processors? Because parallel execution time has three components (p.22), and only one of them shrinks when you add processors:
 
 ```text
 T_parallel = inherently sequential part
@@ -1151,7 +1226,7 @@ T_parallel = inherently sequential part
                - overhead from creating multiple processes (or threads)
 ```
 
-Worked example: a job has 10 s sequential, 90 s parallelisable, and creating and coordinating p workers costs 0.5 s per worker.
+The sequential part stays fixed, the parallelisable part divides by p, and the overhead *grows* with p. So there is a sweet spot. Worked example: a job has 10 s sequential, 90 s parallelisable, and creating and coordinating p workers costs 0.5 s per worker.
 
 ```text
 p = 1:  T = 10 + 90       = 100 s        S = 1
@@ -1160,11 +1235,11 @@ p = 16: T = 10 + 5.6 + 8  = 23.6 s       S = 4.23
 p = 64: T = 10 + 1.4 + 32 = 43.4 s       S = 2.30   (overhead now hurts: slower than 16)
 ```
 
-This is the "at some point the overhead is going to be too much" from p.14.
+This is what the slides mean by "at some point the overhead is going to be too much" (p.14).
 
 ### Efficiency and super-linear speedup
 
-Efficiency measures processor utilisation (p.23):
+A speedup of 6 sounds good, but not if you used 100 processors to get it. Efficiency puts speedup in context: it measures processor utilisation (p.23), the fraction of the processors' time that went into useful work.
 
 ```text
 efficiency = sequential time / (parallel time x number of processors)
@@ -1173,13 +1248,26 @@ efficiency = sequential time / (parallel time x number of processors)
 0 <= efficiency <= 1   (normal range)
 ```
 
+Why that shape: N processors could at best make the program N times faster, so dividing the achieved speedup by N gives "fraction of ideal". The two forms are the same thing, since speedup = sequential time / parallel time.
+
 Example: S = 6 on 8 processors: E = 6 / 8 = 0.75. Each processor is doing useful work 75% of the time.
 
-In rare cases efficiency is **greater than 1**. This is called **super-linear speedup**. It can happen because of caching effects or improved memory behaviour: split across 8 processors, each chunk of data may now fit in that core's cache, so each core runs faster than the single processor did on the whole data set. Example: S = 9 on 8 processors gives E = 9 / 8 = 1.125.
+Normally E cannot exceed 1, because N processors shouldn't be more than N times faster. In rare cases efficiency is **greater than 1**. This is called **super-linear speedup**. It can happen because of caching effects or improved memory behaviour: split across 8 processors, each chunk of data may now fit in that core's cache, so each core runs faster than the single processor did on the whole data set. Example: S = 9 on 8 processors gives E = 9 / 8 = 1.125.
 
 ### Amdahl's law
 
-Amdahl's law gives the **theoretical maximum improvement** in performance of a system when only part of it is improved (p.25).
+**The question it answers.** You can only speed up the part of a program that can run in parallel. How much faster can the *whole* program get, then? Amdahl's law gives the **theoretical maximum improvement** in performance of a system when only part of it is improved (p.25).
+
+**The picture.** A trip is 1 hour of walking to the station and 4 hours on the train. A train twice as fast saves 2 hours: 3 hours instead of 5. An infinitely fast train still leaves the 1-hour walk, so the trip can never be more than 5× faster. The walk is the serial part.
+
+**What each quantity means.**
+
+- **p** is the fraction of the original running time that can be parallelised, a number between 0 and 1. In the trip, p = 4/5 = 0.8.
+- **1 − p** is the serial fraction (the walk). Extra processors do nothing for it.
+- **f** is how many times faster the parallel part gets. With N processors and perfect sharing, f = N.
+- **S** is the overall speedup of the whole program.
+
+**Why the formula has this shape.** Call the original running time 1. After the change, the serial part still takes 1 − p. The parallel part took p and now takes p / f. The new total is (1 − p) + p/f, and speedup is old time divided by new time:
 
 ```text
 Overall speedup  S(f) = 1 / ( (1 - p) + p / f )
@@ -1190,7 +1278,7 @@ f = speedup factor of that portion (can also be the number of processors, N)
 Max speedup = lim (f -> infinity) S(f) = 1 / (1 - p)
 ```
 
-Why: normalise the sequential time to 1. The serial part (1 − p) stays the same. The parallel part p is divided by f. Speedup is old time / new time = 1 / ((1 − p) + p/f). As f grows, p/f goes to 0 and only the serial part is left.
+The maximum: as f grows without limit, p/f shrinks to 0, and only the serial part is left in the denominator. So the ceiling is 1 / (1 − p), whatever hardware you buy. Trip check: p = 0.8, f = 2 gives 1 / (0.2 + 0.4) = 1.67 (5 h → 3 h); the ceiling is 1 / 0.2 = 5.
 
 Worked example from the task brief: 45% parallel on 32 processors.
 
@@ -1200,7 +1288,7 @@ Max = 1 / 0.55 = 1.82
 32 processors give only 1.77x; even infinitely many cap out at 1.82x.
 ```
 
-Worked example, p = 0.8:
+Worked example, p = 0.8, with efficiency alongside. Watch the denominator: the 0.2 never shrinks, so it soon dominates:
 
 ```text
 N     (1-p) + p/N        S       E = S/N
@@ -1214,7 +1302,7 @@ max   1 / 0.2            5
 
 Doubling processors from 8 to 16 adds only 0.67x speedup while efficiency halves. These are **diminishing returns**: the serial 20% dominates.
 
-Graph (L2 p.43): curves for p = 50%, 75%, 90%, 95% flatten at 2, 4, 10 and 20, which are 1/(1 − p).
+The classic Amdahl graph (shown in L2, p.43) plots speedup against processor count for p = 50%, 75%, 90% and 95%. Each curve rises then flattens, at 2, 4, 10 and 20 respectively, which are exactly 1/(1 − p).
 
 How to answer an Amdahl question:
 
@@ -1223,13 +1311,15 @@ How to answer an Amdahl question:
 3. Compute the denominator first, then invert. Two decimal places.
 4. Give the maximum `1 / (1 − p)` and comment on diminishing returns.
 
-Amdahl applies to **strong scalability**: reduce execution time as resources increase while the problem size stays fixed (p.26).
+Amdahl applies to **strong scalability**: reduce execution time as resources increase while the problem size stays fixed (p.26). "Scalability" just means how performance changes as you add processors; "strong" means the same job, more workers.
 
 Its **limitation** (p.26): it assumes the problem size stays fixed, so the parallelisable fraction does not change as processors are added. In practice the problem size often changes, especially in large-scale systems: people use more processors to solve bigger problems, not the same problem faster.
 
 ### Strong vs weak scaling
 
-| Aspect (p.47) | Strong scaling | Weak scaling |
+Amdahl's limitation suggests a second way to use more processors. **Strong scaling** keeps the job fixed and asks "how much faster?". **Weak scaling** grows the job with the machine and asks "can I do N times more in the same time?". A restaurant can add cooks to serve the same 50 diners faster (strong), or add cooks to serve 500 diners in the same evening (weak).
+
+| Aspect (L2 slides, p.47) | Strong scaling | Weak scaling |
 | --- | --- | --- |
 | Problem size | fixed | grows with the number of processors |
 | Objective | reduce execution time | keep execution time constant |
@@ -1243,7 +1333,16 @@ Example. A 10 GB log file takes 100 s on 1 core. Strong scaling: process the sam
 
 ### Gustafson–Barsis's law
 
-Gustafson–Barsis addresses Amdahl's limitation. As processors increase, the problem size typically grows too (**weak scalability**). It assumes the parallel part grows in proportion to the number of processors (p.29).
+**The question it answers.** Amdahl asks "how much faster can I do *this* job?". Gustafson–Barsis asks "with N processors, how much *more* work can I do in the same time?". It addresses Amdahl's limitation: as processors increase, the problem size typically grows too (**weak scalability**). It assumes the parallel part grows in proportion to the number of processors (p.29), while the serial part (start-up, reading settings, writing the final result) stays the same size.
+
+**What each quantity means.** The quantities are measured on the **parallel** run, not the serial one. That is the key difference from Amdahl.
+
+- **p** is the fraction of the parallel run's time spent in parallel work.
+- **1 − p** is the fraction spent in serial work.
+- **N** is the number of processors.
+- **S** is the speedup: how long one processor would need for the same (big) job, divided by how long N processors took.
+
+**Why the formula has this shape.** Call the time on N processors 1: (1 − p) serial plus p parallel. Now ask how long one processor would take for the same job. The serial part still takes 1 − p. The parallel part kept N processors busy for p, so one processor would need N times as long: p × N. The serial time is (1 − p) + p × N, and dividing by the parallel time of 1 gives the speedup:
 
 ```text
 S = (1 - p) + (p x N)
@@ -1253,7 +1352,7 @@ p = fraction of the program that is parallelisable
 N = number of processors
 ```
 
-Why: measure the time on the parallel machine and normalise it to 1: (1 − p) serial plus p parallel. On one processor, the parallel part would have taken N times as long, so the sequential time is (1 − p) + p × N. Speedup = that / 1.
+Because the serial part doesn't grow while the parallel work does, the serial share of a bigger job keeps shrinking. That is why there is no ceiling here.
 
 Example from the slide (p.30): p = 0.8, N = 4.
 
@@ -1273,7 +1372,7 @@ p = 0.9:  N = 8  -> 0.1 + 7.2  = 7.3     (Amdahl 4.71)
           N = 64 -> 0.1 + 57.6 = 57.7    (Amdahl 8.77)
 ```
 
-Gustafson's speedup grows linearly with N with no ceiling, unlike Amdahl's.
+Gustafson's speedup grows linearly with N with no ceiling, unlike Amdahl's. The two laws don't contradict each other; they answer different questions, and the side-by-side comparison makes that clear:
 
 | | Amdahl | Gustafson–Barsis |
 | --- | --- | --- |
@@ -1285,7 +1384,17 @@ Gustafson's speedup grows linearly with N with no ceiling, unlike Amdahl's.
 
 ### The Karp–Flatt metric
 
-Karp–Flatt works backwards from a **measured** speedup. It identifies how much of the performance bottleneck comes from non-parallelisable code and from overhead introduced by parallelisation. It gives a measure of the overhead or inefficiency in the parallel system (p.32).
+**The question it answers.** Amdahl and Gustafson *predict* speedup from a known p. In practice you often have the opposite: you ran the program, measured a disappointing speedup, and want to know why. Karp–Flatt works backwards from a **measured** speedup. It identifies how much of the performance bottleneck comes from non-parallelisable code and from overhead introduced by parallelisation. It gives a measure of the overhead or inefficiency in the parallel system (p.32).
+
+**The picture.** A doctor reads your symptoms (the measured speedups) and infers the cause. Karp–Flatt asks: "if this program obeyed Amdahl perfectly, what serial fraction would produce the speedup I measured?" That number, e, lumps together the real serial code *and* every kind of overhead, because a measurement cannot tell them apart.
+
+**What each quantity means.**
+
+- **S** is the speedup you measured on N processors.
+- **N** is the number of processors.
+- **e** is the **experimentally determined serial fraction**: the serial fraction that would explain S. Small e means the program is behaving almost ideally.
+
+**Why the formula has this shape.** Amdahl, written with serial fraction e, says 1/S = e + (1 − e)/N (the new time, as a share of the old). Solve that for e and you get the formula below. The top line, 1/S − 1/N, is how far the measured time is from the perfect time 1/N; the bottom line, 1 − 1/N, scales it so that e = 0 for perfect speedup (S = N) and e = 1 for no speedup at all (S = 1).
 
 ```text
 e = (1/S - 1/N) / (1 - 1/N)
@@ -1298,7 +1407,9 @@ e close to 0: very parallelisable, minimal overhead
 e large:      significant sequential portions or overhead
 ```
 
-Why it works: if a program obeyed Amdahl exactly with serial fraction e, then 1/S = e + (1 − e)/N. Solve for e and you get the formula above. So Karp–Flatt returns the serial fraction that would explain the speedup you saw. Check: Amdahl with p = 0.9, N = 8 gives S = 4.706; Karp–Flatt on (4.706, 8) returns exactly 0.1.
+Sanity check that it really is Amdahl run backwards: Amdahl with p = 0.9, N = 8 gives S = 4.706; Karp–Flatt on (4.706, 8) returns exactly 0.1 = 1 − p.
+
+**The real power: compute e for several N and watch the trend.** A genuinely serial part of the code is a fixed share of the work, so it gives the same e at every N. Overhead (communication, synchronisation, creating threads) grows as you add processors, so it makes e climb. Examples 2 and 3 below show both cases.
 
 **Example 1 (p.33).** Observed speedup 5 on 8 processors.
 
@@ -1330,6 +1441,8 @@ e **increases steadily** with p. So **parallel overhead** also contributes to th
 
 Working one column: p = 2: (1/1.87 − 0.5) / 0.5 = (0.5348 − 0.5) / 0.5 = 0.0695 ≈ 0.07.
 
+The whole diagnosis as a flowchart:
+
 ```mermaid
 flowchart TD
   M["Measure S for several N"] --> K["Compute Karp-Flatt e for each N"]
@@ -1340,6 +1453,8 @@ flowchart TD
 ```
 
 ### Summary of formulas
+
+Every formula from this lecture on one table, for last-minute revision. T_seq and T_par are the serial and parallel run times; N is the number of processors.
 
 | Formula | Meaning | Worked example |
 | --- | --- | --- |
@@ -1371,11 +1486,11 @@ Watch the letter p: in Amdahl and Gustafson it is the parallel **fraction**; in 
 ## L7 · Multi-core architectures
 [Slides](pdf/cc/lecture-7-w08-multi-core-architectures.pdf) · 36 slides
 
-**Likely in the exam:** SMP vs AMP vs heterogeneous, shared vs distributed vs hybrid memory and how each shapes algorithm design, thread vs task vs data parallelism with their Java tools (comparison tables p.7, p.35).
+The earlier lectures treated "processors" as interchangeable boxes. Real hardware is not like that: cores can be identical or different, and memory can be shared by all of them or split between them. These choices decide which algorithms fit and which faults you have to guard against. This lecture covers, in order, the main ways to arrange cores on a chip, the three ways to arrange memory, and the three programming styles (thread, task, data parallelism) with their Java tools.
 
 ### Core architectures
 
-Multi-core puts several independent cores, with private and shared cache and an interconnect, on one chip. More cores at a moderate clock do more work per watt than one faster core (p.5–7).
+A **core** is one independent processing unit that can run its own stream of instructions. Multi-core puts several of them, with private and shared cache and an **interconnect** (the wiring that lets them talk), on one chip. Why not just one faster core? Because more cores at a moderate clock do more work per watt than one faster core (p.5–7): pushing one core's speed up costs disproportionately more power and heat. The designs differ in whether the cores are alike and who is in charge:
 
 | (p.9–12) | SMP | AMP | Heterogeneous | ARM big.LITTLE |
 | --- | --- | --- | --- | --- |
@@ -1385,7 +1500,11 @@ Multi-core puts several independent cores, with private and shared cache and an 
 | Programming | easy (standard threads) | harder (match task to core) | hardest (CUDA, OpenCL) | OS scheduler handles it |
 | Example | Intel/AMD desktop CPU | embedded controller | CPU + GPU workstation | phone: LITTLE for music, big for games |
 
+SMP stands for symmetric multiprocessing (all cores equal), AMP for asymmetric (cores have different roles). Takeaway: the more the cores differ, the better the power and performance can be tuned, and the harder the programming.
+
 ### Memory architectures
+
+Cores need data, and where that data lives changes how they share it. Either all cores see one memory (like a shared office whiteboard), or each has its own and they send each other messages (like colleagues in different buildings emailing), or a mix.
 
 | | Shared | Distributed | Hybrid |
 | --- | --- | --- | --- |
@@ -1395,9 +1514,17 @@ Multi-core puts several independent cores, with private and shared cache and an 
 | Challenge | cache coherence, contention, bandwidth limits scaling | explicit comms, partitioning, fault tolerance, complexity | two programming models, data movement |
 | Example | multi-core CPU | cluster | cluster of multi-core nodes; CPU + GPU |
 
-Impact on algorithms (p.15, 17, 19): shared memory needs locks, semaphores or atomics around shared data, and bandwidth and contention limit scaling. Distributed memory needs explicit MPI messages, data partitioned to maximise local work (Foster's agglomeration), and handling of node failures. Hybrid uses task parallelism between CPU and GPU and data parallelism inside the GPU, so explicit copies can bottleneck. Cache coherence: if core 0 writes x = 5 into its cache, core 1 must not keep reading its old cached x = 3.
+Two terms from the table. **MPI** (Message Passing Interface) is the standard library for sending messages between nodes. **Cache coherence** is keeping every core's cached copy of a value up to date: if core 0 writes x = 5 into its cache, core 1 must not keep reading its old cached x = 3. **Contention** is cores queuing for the same memory.
+
+Impact on algorithms (p.15, 17, 19):
+
+- **Shared memory** needs locks, semaphores or atomics around shared data (the L4 tools), and bandwidth and contention limit scaling.
+- **Distributed memory** needs explicit MPI messages, data partitioned to maximise local work (Foster's agglomeration), and handling of node failures.
+- **Hybrid** uses task parallelism between CPU and GPU and data parallelism inside the GPU, so explicit copies can bottleneck.
 
 ### Thread, task and data parallelism
+
+On top of the hardware sit three programming styles. They differ in what you divide: threads that share memory, separate tasks, or the data itself. L2 introduced data vs task parallelism; thread parallelism is the lower-level style underneath both. A **thread** is an independent path of execution inside one program, sharing that program's memory.
 
 | Paradigm (p.35) | Focus | Example use cases | Key challenges | Tooling |
 | --- | --- | --- | --- | --- |
@@ -1406,6 +1533,8 @@ Impact on algorithms (p.15, 17, 19): shared memory needs locks, semaphores or at
 | Data | dividing data across processors | large-scale data processing, simulations, machine learning | data partitioning, communication overhead | Java Streams |
 
 Grain size: thread = fine-grained; task = coarse-grained; data = homogeneous and massive.
+
+The Java tools in code. An `ExecutorService` is a ready-made pool of threads you hand tasks to; `submit` returns a `Future`, a placeholder for a result that will arrive later. A parallel stream splits a collection across cores for you.
 
 ```java
 ExecutorService executor = Executors.newFixedThreadPool(3);     // task parallelism (p.28)
@@ -1435,11 +1564,11 @@ Thread parallelism (p.24): `new MyThread().start()` creates a thread that runs `
 ## L8 · Data parallel 1: SIMD and MIMD
 [Slides](pdf/cc/lecture-8-w09-data-parallel-techniques-part-1.pdf) · 38 slides
 
-**Likely in the exam:** Flynn's taxonomy, SIMD vs MIMD architecture, lane counts and loopBound arithmetic, SIMD advantages and challenges, MIMD types and challenges (p.10, p.14, p.19, p.21–23, p.37).
+Data parallelism (L2) means doing the same operation on lots of data. This lecture looks at how hardware does that directly. The first approach, **SIMD**, makes one instruction process several numbers at once inside a single core. The second, **MIMD**, uses many cores each running its own instructions. In order: what SIMD is, Flynn's taxonomy (the standard way to classify these machines), how to count SIMD "lanes", SIMD in Java, its strengths and limits, then MIMD and a comparison of the two.
 
 ### SIMD: single instruction, multiple data
 
-SIMD (p.7) is a type of data parallelism where **one instruction operates on several data elements at the same time**. It is designed for highly repetitive work on large data sets. Example: adding two arrays, where the same addition is done on all corresponding elements at once.
+A normal instruction adds one pair of numbers. A SIMD instruction adds, say, four pairs in the same time, using a wide register that holds four numbers side by side. Like a stamp that prints four labels per press instead of one. SIMD (p.7) is a type of data parallelism where **one instruction operates on several data elements at the same time**. It is designed for highly repetitive work on large data sets. Example: adding two arrays, where the same addition is done on all corresponding elements at once.
 
 ```text
 Vector A: [a0][a1][a2][a3]
@@ -1450,11 +1579,11 @@ Vector B: [b0][b1][b2][b3]
 Vector C: [c0][c1][c2][c3]
 ```
 
-One control unit broadcasts the instruction to many processing elements (PEs), each with its own data; an alignment network routes memory modules to PEs (p.11–12). Hardware: ARM NEON (128-bit, 16 registers) and Intel AVX (AVX-512 has 512-bit registers). Example: adding two arrays of 8 numbers. SISD needs 8 add instructions. A SIMD unit with 4 lanes needs 2.
+Inside the machine, one control unit (the part that decodes instructions) broadcasts the instruction to many processing elements (PEs), each with its own data; an alignment network routes memory modules to PEs (p.11–12). Hardware: ARM NEON (128-bit, 16 registers) and Intel AVX (AVX-512 has 512-bit registers). Example: adding two arrays of 8 numbers. SISD (an ordinary one-at-a-time processor, defined in the next section) needs 8 add instructions. A SIMD unit with 4 lanes needs 2.
 
 ### Flynn's taxonomy
 
-Flynn's taxonomy (p.10) classifies computers by two streams:
+SIMD is one of four classes in a standard classification. Flynn's taxonomy (p.10) classifies computers by asking two yes/no questions: does the machine handle one instruction stream or many, and one data stream or many? The two streams:
 
 - **Instruction stream**: the flow of instructions from memory (the path to instruction memory).
 - **Data stream**: the flow of data from memory (the path to data memory).
@@ -1470,6 +1599,8 @@ MISD is rare in practice; the slide notes it "may be" pipelined computers (sever
 
 ### Lanes and the worked multiply
 
+A **lane** is one slot in a SIMD register: one number's worth of space. How many lanes you get decides the best-case speedup, and it is just how many numbers of a given size fit in the register:
+
 ```text
 lanes = register width / element width
 
@@ -1481,7 +1612,7 @@ lanes = register width / element width
 
 Speedup on the loop body is up to the lane count: 1,000 float additions with 8 lanes take 1000 / 8 = 125 vector instructions instead of 1,000.
 
-From p.16. Multiply A = [5, 9, 2, 8, 3, 7, 2, 1] by B = [3, 3, 3, 3, 4, 4, 4, 4] element-wise, with 8-bit numbers packed into 32-bit registers (32 bits = 4 × 8 bits).
+The slides work one multiply through by hand (p.16). Multiply A = [5, 9, 2, 8, 3, 7, 2, 1] by B = [3, 3, 3, 3, 4, 4, 4, 4] element-wise, with 8-bit numbers packed into 32-bit registers (32 bits = 4 × 8 bits, so 4 lanes).
 
 ```text
 R1 (vector A, first 4):  [ 5 | 9 | 2 | 8 ]
@@ -1497,7 +1628,7 @@ Scalar would need: 4 loads, 4 multiplies, 4 saves
 
 ### Programming SIMD in Java: the Vector API
 
-The incubator Vector API (JDK 16, p.17–19) has `FloatVector`, `IntVector` and `VectorSpecies<T>`, which sets the width.
+Java normally hides the hardware, but since JDK 16 an experimental ("incubator") Vector API lets you write SIMD code directly (p.17–19). It has `FloatVector`, `IntVector` and `VectorSpecies<T>`, which sets the width. The pattern is always the same: a main loop that handles a full register's worth of elements per step, then a plain **tail** loop for the few left over.
 
 ```java
 static final VectorSpecies<Float> SPECIES = FloatVector.SPECIES_256;   // 8 floats
@@ -1512,7 +1643,7 @@ static void simdAdd(float[] a, float[] b, float[] result) {
 }
 ```
 
-**`loopBound`** (p.19) is the largest multiple of the lane count that is ≤ the array length:
+**`loopBound`** (p.19) tells the main loop where to stop. It is the largest multiple of the lane count that is ≤ the array length, so the main loop never reads past the end of the array:
 
 ```text
 loopBound(len) = len - floorMod(len, vlen)
@@ -1529,6 +1660,8 @@ len = 1000, 512-bit species of floats (vlen 16): 1000 - (1000 mod 16) = 1000 - 8
 ```
 
 ### SIMD advantages and challenges
+
+SIMD gives big gains, but only when every element gets exactly the same treatment. The advantages all come from doing one instruction's overhead for many numbers; the challenges all come from data that doesn't line up neatly.
 
 Advantages (p.21):
 
@@ -1548,7 +1681,7 @@ Example of a branch problem: `c[i] = (a[i] > 0) ? a[i] * 2 : a[i] - 1`. A SIMD v
 
 ### MIMD: multiple instruction, multiple data
 
-MIMD (p.25) is an architecture where **different processing units execute different instructions on different data at the same time**. Unlike SIMD, where every unit runs the same instruction, MIMD allows **independent operations**. It is the **most general** form of parallelism and is found in multicore processors, distributed systems and clusters. Each processor has its own control unit, so it supports both task-level and data-level parallelism (p.27). Java threads are MIMD: each thread has its own program counter (p.34).
+SIMD is a rowing crew: everyone makes the same stroke together. MIMD is a team of builders: each does a different job on a different part of the house. MIMD (p.25) is an architecture where **different processing units execute different instructions on different data at the same time**. Unlike SIMD, where every unit runs the same instruction, MIMD allows **independent operations**. It is the **most general** form of parallelism and is found in multicore processors, distributed systems and clusters. Each processor has its own control unit, so it supports both task-level and data-level parallelism (p.27). Java threads are MIMD: each thread has its own program counter (p.34). (The **program counter** is the register holding "which instruction am I on"; having one each is what lets threads follow different code.) The diagram shows the structural difference: one control unit for all in SIMD, one per processing element in MIMD.
 
 ```mermaid
 flowchart LR
@@ -1567,6 +1700,8 @@ flowchart LR
 Types (p.29–30): **shared memory MIMD** (cores share memory and sync with locks or semaphores; Intel i7, AMD Ryzen) and **distributed memory MIMD** (private memory per node, network messages; HPC clusters). Advantages: flexibility, scalability, task and data parallelism. Challenges: synchronisation overhead (memory and I/O contention in shared memory), programming complexity, load balancing (especially across distributed nodes) (p.35–36).
 
 ### MIMD vs SIMD: key differences
+
+The two in one table. Nearly every row follows from one fact: SIMD has a single control unit, MIMD has one per processor.
 
 | | SIMD | MIMD |
 | --- | --- | --- |
@@ -1596,11 +1731,11 @@ A modern machine uses both: each core of a multicore CPU (MIMD) has its own SIMD
 ## L9 · Data parallel 2: vectors and GPUs
 [Slides](pdf/cc/lecture-9-w10-data-parallel-techniques-part-2.pdf) · 43 slides
 
-**Likely in the exam:** vector vs scalar throughput and idle-lane arithmetic, challenges of vector processing, CPU vs GPU, SIMT and thread divergence, CUDA index and launch-size calculations, CUDA vs OpenCL.
+L8 showed SIMD inside one CPU core. This lecture scales the same idea up. It first frames SIMD as **vector processing** and lists its benefits and pitfalls, then moves to the **GPU**, a chip with thousands of simple cores built for data-parallel work. GPUs use a variant called **SIMT**, programmed with NVIDIA's **CUDA**. In order: vector vs scalar, challenges, CPU vs GPU, SIMT, how a CUDA thread finds its data (the index formula), thread divergence, and a complete CUDA kernel.
 
 ### Vector vs scalar processing
 
-**Vector processing** performs operations on whole vectors (arrays of data) rather than on single scalar values (p.7). The processor runs the same operation on many data points at once. It is very efficient for large data sets and repetitive operations.
+A **scalar** is a single value; a **vector** here is an array of values. Scalar processing handles one value per instruction; vector processing handles a whole array slice per instruction. **Vector processing** performs operations on whole vectors (arrays of data) rather than on single scalar values (p.7). The processor runs the same operation on many data points at once. It is very efficient for large data sets and repetitive operations.
 
 ```text
 SCALAR (1 operation)          VECTOR (N operations)
@@ -1622,7 +1757,7 @@ Why vector processing wins (p.9–13):
 
 ### Challenges of vector processing
 
-From p.19–20:
+Vector processing only pays off when data is regular: same operation, no element depending on another, laid out neatly in memory. The challenges (p.19–20) are the ways real code fails those conditions:
 
 | Area | Challenge | Explanation |
 | --- | --- | --- |
@@ -1636,7 +1771,7 @@ From p.19–20:
 | Hardware | increased complexity | vector hardware is more complex, increasing power use and cost |
 | | idle lanes | if the number of elements is not a multiple of the lane count, some lanes sit idle |
 
-Idle lanes, worked:
+Idle lanes, worked. The waste is only noticeable when the array is small compared with the lane count:
 
 ```text
 1,000 elements, 8 lanes:   1000 / 8 = 125 exactly        -> no idle lanes
@@ -1653,7 +1788,7 @@ tail:   [x][x][x][ ][ ][ ][ ][ ]   <- idle lanes
 
 ### CPU vs GPU
 
-GPGPU uses a GPU's many ALUs for general data-parallel work; the CPU keeps control flow and serial parts (p.22–25). The Volta GV100 has 84 Streaming Multiprocessors (SMs), each with CUDA cores and Tensor Cores (p.27–30).
+GPUs were built to colour millions of pixels, each independently, which is pure data parallelism. **GPGPU** (general-purpose computing on GPUs) reuses that hardware for other data-parallel work. It uses a GPU's many ALUs (arithmetic logic units, the parts that do the actual maths) for general data-parallel work; the CPU keeps control flow and serial parts (p.22–25). For scale: the Volta GV100 has 84 Streaming Multiprocessors (SMs), each with CUDA cores and Tensor Cores (p.27–30).
 
 | CPU (p.24) | GPU |
 | --- | --- |
@@ -1663,6 +1798,8 @@ GPGPU uses a GPU's many ALUs for general data-parallel work; the CPU keeps contr
 | Optimised for **latency**: good for tasks needing rapid context switching, such as web servers | Optimised for **throughput**: good for work spread across many data elements, such as matrix operations |
 
 Latency = how quickly one task finishes. Throughput = how many tasks finish per second. A CPU is a sports car; a GPU is a bus.
+
+So the two work as a team. The CPU (the **host**) runs the program and hands the heavy data-parallel part to the GPU (the **device**):
 
 ```mermaid
 sequenceDiagram
@@ -1678,7 +1815,7 @@ sequenceDiagram
 
 ### SIMT: single instruction, multiple threads
 
-SIMT was introduced by **NVIDIA in their Tesla GPUs** (p.26).
+SIMD makes the programmer think in vectors. GPUs let you write ordinary code for *one* element and run it as thousands of threads, while the hardware still groups those threads to execute one instruction together. That model is SIMT, introduced by **NVIDIA in their Tesla GPUs** (p.26).
 
 - **Like SIMD**: one instruction is applied across many threads (data elements).
 - **Unlike SIMD**: SIMD performs one operation on a fixed number of elements (vector lanes). SIMT gives **each thread its own instruction flow**, so threads can branch differently. This leads to **thread divergence**.
@@ -1693,6 +1830,8 @@ SIMT was introduced by **NVIDIA in their Tesla GPUs** (p.26).
 
 ### CUDA thread model and index calculation
 
+**CUDA** is NVIDIA's platform for programming its GPUs, an extension of C/C++. When you launch thousands of identical threads, each must work out *which* element it is responsible for. CUDA organises threads in a hierarchy, and each level maps onto a piece of hardware:
+
 ```text
 software               hardware
 CUDA thread       ->   CUDA core
@@ -1704,7 +1843,7 @@ CUDA kernel grid  ->   CUDA-capable GPU
 - Launching a kernel creates a **grid** of **blocks**; each block is a group of **threads**. Blocks and threads can be 1D, 2D or 3D.
 - Each thread knows its position through built-in variables: `threadIdx` (position in its block), `blockIdx` (block's position in the grid), `blockDim` (threads per block in each dimension) and `gridDim` (blocks in the grid).
 
-To find which matrix element a thread handles (p.33–34): i is the **column**, j is the **row**.
+To find which matrix element a thread handles (p.33–34): i is the **column**, j is the **row**. The idea is like a seat number in a stadium: skip all the blocks before yours (block size × block number), then add your seat within the block. Do that once across and once down. Then turn (column, row) into a single position in memory, where the matrix is stored row after row (**row-major**), so each full row before yours adds N.
 
 ```text
 i = (blockDim.x * blockIdx.x) + threadIdx.x      column
@@ -1732,7 +1871,7 @@ Same 9x9, thread (2,1) of block (2,0):
 
 ### Thread divergence
 
-GPU threads are scheduled in groups (warps) that execute the same instruction together. When threads in a group take different branches, the group **diverges**: the two paths run one after the other, with the threads not on the current path idle (p.35).
+This is the price of SIMT. Picture a tour group that must stay together: if half want the museum and half the park, the guide takes everyone to the museum first (park people wait), then to the park (museum people wait). GPU threads are scheduled in groups (**warps**) that execute the same instruction together. When threads in a group take different branches, the group **diverges**: the two paths run one after the other, with the threads not on the current path idle (p.35).
 
 ```c
 if (threadIdx.x < 4) {
@@ -1756,6 +1895,8 @@ time ->  [all] | diverge | A | X | B | Y | Z | ... Z  (paths interleaved, no for
 Either way, a divergent warp does not use all its cores at once. If half the threads take each branch, the branch region takes roughly the time of both paths added together, so it runs at about half throughput. This is why GPUs are poor at branch-heavy code and why CPUs keep control-flow work.
 
 ### CUDA kernel, launch and OpenCL
+
+Everything so far, in one small program: add two arrays on the GPU, one thread per element. A **kernel** is the function each GPU thread runs; the CPU launches it with a chosen number of blocks and threads.
 
 ```c
 __global__ void vectorAdd(const float *A, const float *B, float *C, int N) {
@@ -1793,6 +1934,8 @@ N = 1,000,000, threadsPerBlock = 256:
   threads = 3,907 x 256 = 1,000,192  -> 192 idle
 ```
 
+CUDA only runs on NVIDIA hardware. OpenCL is the open alternative:
+
 | | CUDA | OpenCL |
 | --- | --- | --- |
 | Vendor | NVIDIA only | any (NVIDIA, AMD, Intel, ...) |
@@ -1818,11 +1961,11 @@ GPGPU challenges (p.40–41): programming complexity (memory management, diverge
 ## L10 · Shared-memory techniques
 [Slides](pdf/cc/lecture-10-w11-shared-memory-techniques.pdf) · 39 slides
 
-**Likely in the exam:** the shared-variable race and its lock fix, threads vs processes, the four DSM distribution strategies and five data-location approaches, OpenMP directives and fixing a racy sum with reduction, atomic or critical (revision practice Q20).
+The last lecture returns to the commonest setup: many threads sharing one memory. Sharing is fast because nothing has to be copied, but it brings back the race conditions from L4. This lecture covers, in order, what threads share and what they keep private, the shared-variable race and how locks fix it, **Distributed Shared Memory** (making separate machines look like one shared memory), and **OpenMP**, a C/C++ tool that adds threads to a program with one-line directives.
 
 ### Threads vs processes
 
-Shared memory is one memory space many threads or processes read and write (p.5): no data transfer and changes seen at once, but data can be corrupted without access control (p.6).
+**Shared memory** is one memory space many threads or processes read and write (p.5). Its strength: no data transfer, and changes are seen at once. Its weakness: data can be corrupted without access control (p.6). A **process** is a running program with its own private memory; a **thread** is a path of execution inside a process. So the question "who shares what?" comes down to threads vs processes.
 
 The multi-threaded model (p.10). Every thread has its own **registers** and **stack**; they share the process's **code**, **data** and **files**.
 
@@ -1836,6 +1979,8 @@ The multi-threaded model (p.10). Every thread has its own **registers** and **st
 
 ### The shared-variable race
 
+Because threads share data, one thread can see another's work half-done. The lecture's example: two threads and one shared variable `i`. Thread A reads it, pauses, then changes it; Thread B just reads it.
+
 ```java
 private static int i = 10;                       // shared (p.11)
 Thread threadA = new Thread(() -> {
@@ -1848,13 +1993,13 @@ threadA.start();
 threadB.start();
 ```
 
-A sleeps between reading and writing; B reads in that gap and prints the stale 10 (p.11 sequence diagram). The output depends on timing, which is the definition of a **race condition**.
+A sleeps between reading and writing; B reads in that gap and prints the stale 10, as the slide's sequence diagram shows (p.11). The output depends on timing, which is the definition of a **race condition**.
 
 ### Locks
 
-A **lock** is a synchronisation mechanism that restricts access to a shared resource, letting only **one thread at a time** into a **critical section** (p.12).
+The fix for the race above is the one from L4: make the read–sleep–write a critical section that only one thread can be inside. A **lock** is a synchronisation mechanism that restricts access to a shared resource, letting only **one thread at a time** into a **critical section** (p.12).
 
-Types:
+There are three types, differing in who may hold the lock and what waiting threads do:
 
 - **Mutex** (mutual exclusion): only one thread can access the resource at a time.
 - **Read-write lock**: many threads may read at the same time, but only one thread may write (and no one reads while it writes).
@@ -1891,7 +2036,7 @@ Thread threadA = new Thread(() -> {
 
 "Reentrant" means the thread holding the lock may call `lock()` again without deadlocking itself; it must call `unlock()` the same number of times.
 
-The p.14 slide asks: how would the sequence diagram change with locks? Answer: if A gets the lock first, B blocks at `lock.lock()` until A has written 20 and unlocked, so B prints 20.
+The slides then ask how the sequence diagram changes with locks (p.14). Answer: if A gets the lock first, B blocks at `lock.lock()` until A has written 20 and unlocked, so B prints 20.
 
 ```mermaid
 sequenceDiagram
@@ -1921,9 +2066,9 @@ Challenges of shared memory (p.15):
 
 ### Distributed Shared Memory (DSM)
 
-DSM lets separate nodes share memory as one logical address space (p.17). **Transparency**: the distribution is hidden. **Communication model**: plain reads and writes, which the DSM layer turns into network traffic. Two design aspects (p.18): how to **distribute** memory across nodes and how to **locate** data.
+Shared memory is easy to program but limited to one machine; distributed memory scales but forces you to send messages (L7). DSM tries to get both. A **node** is one machine in a cluster. DSM lets separate nodes share memory as one logical address space (p.17): the program reads and writes as if all memory were local, and a software layer fetches data across the network when needed. **Transparency**: the distribution is hidden. **Communication model**: plain reads and writes, which the DSM layer turns into network traffic. Two design aspects (p.18): how to **distribute** memory across nodes and how to **locate** data.
 
-Distribution strategies (p.19–23):
+Distribution strategies (p.19–23). They range from keeping one copy of each piece of data in one place, to moving it, to copying it everywhere. More copies make reads faster but writes harder, because every copy must be kept in step:
 
 | Strategy | Copies | Reads | Writes | Main risk |
 | --- | --- | --- | --- | --- |
@@ -1944,7 +2089,7 @@ Complexity and potential parallelism both rise from fixed location to migration,
 
 ### DSM data location
 
-How does a node find the data it needs? Five common approaches (p.25):
+The second design question from the previous section. When data can live on any node, or move between nodes, a node that needs it must first find out where it is, like looking up a book's shelf in a library catalogue. Five common approaches (p.25), from one central catalogue to many distributed ones:
 
 1. **Central server**: one designated node knows where all data is.
 2. **Distributed servers**: more than one designated node locates data (the lookup work is split, for example by address range).
@@ -1952,11 +2097,11 @@ How does a node find the data it needs? Five common approaches (p.25):
 4. **Home-based distribution**: each piece of data has a specific origin (home) to which all access requests are routed.
 5. **Directory-based distribution**: nodes are grouped into directories, and requests are passed to those directories, which track which nodes hold which data.
 
-Complexity vs size (p.26): the chart plots added complexity against efficient system size. **Central server** is simplest but suits only small systems; **distributed servers** and **home based** are in the middle; **dynamic distributed servers** are higher; **directory based** is the most complex but scales to the largest systems.
+The trade-off is complexity against size (p.26). The slide's chart plots added complexity against efficient system size. **Central server** is simplest but suits only small systems; **distributed servers** and **home based** are in the middle; **dynamic distributed servers** are higher; **directory based** is the most complex but scales to the largest systems.
 
 ### OpenMP: parallel region
 
-**OpenMP** is an API for parallelism in **C, C++ and Fortran on shared-memory systems** (p.28). It uses **compiler directives (pragmas)**, **library routines** and **environment variables**. It is easy and straightforward, and lets developers focus on the logic of parallel tasks rather than on managing threads.
+Writing threads by hand (create, start, join, lock) is a lot of code. OpenMP lets you mark a block or loop with one line and have the compiler create the threads. **OpenMP** is an API for parallelism in **C, C++ and Fortran on shared-memory systems** (p.28). A **pragma** (`#pragma omp ...`) is a hint line to the compiler. It uses **compiler directives (pragmas)**, **library routines** and **environment variables**. It is easy and straightforward, and lets developers focus on the logic of parallel tasks rather than on managing threads.
 
 Compile with the OpenMP flag, for example `gcc -fopenmp prog.c`. Without the flag, the pragmas are ignored and the program runs sequentially, which is a nice property: the same source works both ways. The environment variable `OMP_NUM_THREADS` sets the default thread count.
 
@@ -1974,7 +2119,9 @@ int main() {
 }
 ```
 
-The code in the block runs once per thread. The slide's output, on a machine with 16 threads, prints `Hello from thread N` for N = 0..15 in a scrambled order (2, 8, 10, 3, 5, 15, 13, 1, 0, 9, 4, 12, 7, 6, 11, 14). `thread_id` is declared inside the block, so each thread has its own private copy.
+`#pragma omp parallel` is the basic directive: it starts a team of threads and every one of them runs the block. So the code in the block runs once per thread. The slide's output, on a machine with 16 threads, prints `Hello from thread N` for N = 0..15 in a scrambled order (2, 8, 10, 3, 5, 15, 13, 1, 0, 9, 4, 12, 7, 6, 11, 14). `thread_id` is declared inside the block, so each thread has its own private copy.
+
+This is the **fork-join** model, the same shape as Java's ForkJoin in L3: one master thread forks a team, they all work, and they join back into one:
 
 ```text
 master thread ---- fork ---> thread 0 \
@@ -1985,6 +2132,8 @@ master thread ---- fork ---> thread 0 \
 ```
 
 ### OpenMP: work-sharing directives
+
+A plain parallel region makes every thread do the *same* thing. Usually you want them to *share* the work instead, each doing a different part. Work-sharing directives say how to divide it:
 
 - **For loops** `#pragma omp parallel for`: divides the loop iterations across threads; each thread handles a subset.
 - **Sections** `#pragma omp sections`: different blocks of code run in parallel by separate threads. Useful for **task parallelism**, when independent pieces of code should run at the same time.
@@ -2002,6 +2151,8 @@ for (int i = 0; i < n; i++) {
 - With the usual default (static) schedule, 1,000 iterations / 4 threads = 250 each: thread 0 does i = 0..249, thread 1 does 250..499, and so on.
 
 ### OpenMP: synchronisation directives
+
+Threads in OpenMP share variables by default, so the races from L4 come straight back. These directives are OpenMP's versions of the L4 tools: a lock, an atomic update and a barrier.
 
 - **Critical sections** `#pragma omp critical`: protects a block so only one thread runs it at a time. Prevents race conditions.
 - **Atomic operations** `#pragma omp atomic`: a lightweight way to make a **single** operation atomic, for example incrementing a counter or updating a simple value.
@@ -2027,7 +2178,7 @@ Why they are needed: `total += 1` is really read, add, write. Two threads can bo
 
 ### OpenMP: the reduction clause
 
-The **reduction** clause performs a reduction operation on a shared variable across threads (p.36). It is useful for summing an array, finding a maximum, or any accumulation where each thread contributes to one result. It **automatically combines** each thread's result at the end of the parallel region.
+`critical` and `atomic` make every thread queue for the same variable. A reduction avoids the queue entirely: each thread keeps its own running total and they are added up once at the end. It is the same "partial sums, then combine" idea as the ForkJoin sum in L3. The **reduction** clause performs a reduction operation on a shared variable across threads (p.36). It is useful for summing an array, finding a maximum, or any accumulation where each thread contributes to one result. It **automatically combines** each thread's result at the end of the parallel region.
 
 ```c
 int sum = 0;                                     // array[i] = i + 1, n = 1000 (p.37)
@@ -2056,6 +2207,8 @@ combine:  31,375 + 93,875 + 156,375 + 218,875 = 500,500 = 1000 x 1001 / 2
 
 Output: `Sum of array elements: 500500`.
 
+All three fixes give the right answer; they differ in how much threads wait for each other:
+
 | Fix for `sum += a[i]` | How | Cost | Rank |
 | --- | --- | --- | --- |
 | `reduction(+:sum)` | private copy per thread, combined once at the end | almost none | best |
@@ -2063,6 +2216,8 @@ Output: `Sum of array elements: 500500`.
 | `#pragma omp critical` | full lock around each update | serialises every iteration; slowest | worst |
 
 ### OpenMP directive summary
+
+Every directive and routine from this lecture in one table, for revision.
 
 | Directive | Meaning |
 | --- | --- |

@@ -2,11 +2,15 @@
 
 [Slides](pdf/dp/overview-lecture-slides-notes.pdf) · 26 slides
 
-**Likely in the exam:** definition of paradigm, the three kinds (process, technique, language model) with examples, and formal methods as all three at once (objectives p.5: "describe categories of methods", "compare and contrast paradigms"; exam is about 25 short questions, p.11).
+This first lecture sets up the vocabulary for the whole module. Its key word is **paradigm**: a recognised way of doing something. Software can be built in very different ways (different processes, different working practices, different kinds of programming language), and the module studies those ways side by side so you can compare them and pick one to suit a project. Below: what "paradigm" means and the three kinds the module uses, then how formal methods show that one approach can belong to all three kinds at once.
 
 ### Paradigms: definition and three kinds
 
-**Paradigm** (Wikipedia, p.17): "a distinct set of concepts or thought patterns, including theories, research methods, postulates, and standards for what constitute legitimate contributions to a field". The word is Greek for "pattern". The module uses it in that narrower sense: a pattern for developing software (p.18).
+The module borrows the word "paradigm" from science and then narrows it. Start with the general meaning, then see how the module uses it.
+
+**Paradigm**, in science and philosophy: "a distinct set of concepts or thought patterns, including theories, research methods, postulates, and standards for what constitute legitimate contributions to a field" (Wikipedia, p.17). The word is Greek for "pattern". The module uses it in that narrower, Greek sense: a pattern for developing software (p.18).
+
+Those patterns come in three kinds. Each kind answers a different question about building software:
 
 | Kind | Meaning | Examples on slide | Covered in |
 | --- | --- | --- | --- |
@@ -24,9 +28,13 @@ flowchart TD
   C --> C1["Functional, logic, procedural, object-oriented"]
 ```
 
-**Why "paradigm" and not "pattern" (p.19).** Noll: "paradigm should probably be pattern". But in software "pattern" already means design patterns, which were derived from patterns in building architecture, so using it would cause confusion.
+Takeaway: process = the order of the work, technique = a practice used inside that order, language model = the way you think when you write the code.
+
+**Why "paradigm" and not "pattern".** The lecturer admits that "paradigm should probably be pattern". But in software, "pattern" already has a fixed meaning: **design patterns**, reusable solutions to common design problems, which were themselves borrowed from patterns in building architecture. Using "pattern" here would cause confusion (p.19).
 
 ### Formal methods fit all three kinds
+
+The three kinds are not separate boxes. The lecture shows this with **formal methods**: using mathematics to state exactly what software must do and to prove that it does it (covered in L4). Formal methods turn up in every kind:
 
 | Kind | Formal methods example (p.20) |
 | --- | --- |
@@ -54,33 +62,65 @@ So one approach can be a process, a technique and a language at once: the three 
 
 [Slides](pdf/dp/process-lecture-slides-notes.pdf) · 22 slides
 
-**Likely in the exam:** describe and compare waterfall, V-model (pairs), spiral (quadrants, "meta"), Scrum, R-Scrum, DevOps and open source, then choose one for a given product (objective 5 p.5 "tailor methods to the system"; "Which process?" p.10–22, MRI answer R-Scrum).
+A **software process** (or process model) is the plan for the order in which software work happens: when you gather requirements, design, code, test and release, and what happens when something changes. It matters because the wrong order is expensive: a misunderstanding found after coding costs far more to fix than one found on day one. Different products need different processes; a heart-scanner and a phone app do not carry the same risks. Below: the lifecycle every product goes through, then six process models from most rigid to most flexible (waterfall, V-model, spiral, Scrum, DevOps, open source), a regulated version of Scrum (R-Scrum), and how to choose between them.
 
 ### Lifecycle and waterfall
 
-The lifecycle ring (p.3): initiation → feasibility study → requirement analysis → system design → build → implement → maintain → kill, with **project and change management** in the centre because it runs through every stage (configuration management, L3, tracks those changes).
+Before looking at any process model, the lecture shows the **software lifecycle**: every stage a product passes through from the first idea to being switched off. A process model is a way of organising the middle stages of this lifecycle.
 
-The **waterfall** (p.4) is a staircase of eight phases; each finishes and produces a document that feeds the next.
+The ring runs: initiation → feasibility study (is it worth doing and possible?) → requirement analysis → system design → build → implement (put it into use) → maintain → kill (retire the system). **Project and change management** sits in the centre because it runs through every stage; configuration management (L3) is how those changes are tracked (p.3).
 
 ```text
-Analysis
- └─► System Design
-      └─► Detailed Design
-           └─► Implementation
-                └─► Unit Test
-                     └─► Functional Test
-                          └─► System Test
-                               └─► Acceptance Test
-   (dashed arrows go back up one step from each phase to the one before it)
+   Kill                         Initiation
+    ^                               |
+    |                               v
+ Maintain                     Feasibility study
+    ^        +--------------+       |
+    |        |  Project and |       v
+    |        |    change    |  Requirement analysis
+    |        |  management  |       |
+    |        +--------------+       v
+ Implement    (runs through    System design
+    ^          every stage)         |
+    |                               v
+    +------------ Build <-----------+
+
+ No arrow from Kill back to Initiation: the ring is open.
+```
+
+The **waterfall** is the oldest and simplest process model. It treats development like water going down a staircase: you finish one phase completely, write down its result in a document, and hand that document to the next phase. There are eight phases (p.4).
+
+```text
+[Analysis]─┐
+  ▲        ▼
+  └╌╌╌╌╌╌[System Design]─┐
+           ▲             ▼
+           └╌╌╌╌╌╌╌╌╌╌╌[Detailed Design]─┐
+                         ▲               ▼
+                         └╌╌╌╌╌╌╌╌╌╌╌╌╌[Implementation]─┐
+                                         ▲              ▼
+                                         └╌╌╌╌╌╌╌╌╌╌╌╌[Unit Test]─┐
+                                                        ▲         ▼
+                                                        └╌╌╌╌╌╌╌[Functional Test]─┐
+                                                                  ▲               ▼
+                                                                  └╌╌╌╌╌╌╌╌╌╌╌╌►[System Test]─┐
+                                                                                  ▲           ▼
+                                                                                  └╌╌╌╌╌╌╌╌►[Acceptance Test]
+
+ ─┐ ▼  solid: phase done, its output flows down to the next phase
+ ▲ ╌  dashed: feedback up one step to the phase before (rework)
+ ►    the last two dashed links point both ways on the slide
 ```
 
 - Solid arrows go down when a phase is done; dashed arrows go back one step, so later phases can force rework of the previous phase's output. Feedback exists, but only to the adjacent phase.
 - Strength: clear phases and documents, easy to manage and audit.
 - Weakness: working software appears late, and a requirements error found late is expensive because many phases must be redone.
 
+Takeaway: the waterfall is easy to manage but slow to react; a mistake in Analysis may only be noticed at Acceptance Test, seven phases later.
+
 ### V-model
 
-Same phases folded into a V (p.5). Each design phase on the left is paired with the test phase opposite it, which checks that phase's output.
+The V-model keeps the waterfall's phases but answers a question the waterfall leaves open: which test checks which piece of design? It folds the staircase into a V, with the design phases going down the left side and the test phases coming up the right (p.5).
 
 ```text
 Analysis ───────────────────────────────────── Acceptance Test
@@ -89,6 +129,8 @@ Analysis ───────────────────────�
                  └─► Implementation ── Unit Test ─┘
 ```
 
+Read it across: each design phase on the left is paired with the test phase opposite it, and that test checks that phase's output.
+
 | Left side (define) | Right side (verify) | What the test checks |
 | --- | --- | --- |
 | Analysis | Acceptance test | The system meets the user's requirements |
@@ -96,11 +138,13 @@ Analysis ───────────────────────�
 | Detailed design | Functional test | Each function/component behaves as specified |
 | Implementation | Unit test | Each unit of code works |
 
-Each test level is planned when its design document is written, so every test traces to a specification. That traceability is why the V-model is common in safety-critical and regulated work.
+Why it is built this way: each test level is planned when its design document is written, so every test **traces** back to a specification (you can point from a test to the exact requirement it checks). That traceability is why the V-model is common in safety-critical and regulated work, where an auditor asks "how do you know this requirement was tested?".
 
 ### Spiral meta-model
 
-A **meta-model** (p.6): a risk-driven model for choosing and combining process models. Each loop passes through four quadrants; the radius grows with cost and commitment.
+Waterfall and V-model fix the order of the work in advance. The spiral does not: it is a **meta-model**, a model for choosing and combining other process models. Its guiding idea is **risk**: anything that could make the project fail (unclear requirements, untried technology, tight budget). Each loop of the spiral tackles the biggest risk left (p.6).
+
+Each loop passes through four quadrants; the radius grows as more money and commitment are spent.
 
 ```mermaid
 flowchart LR
@@ -110,13 +154,17 @@ flowchart LR
   Q4 -->|"REVIEW, then next loop"| Q1
 ```
 
-- Quadrant 2 holds a risk analysis on every loop and prototypes 2, 3 and final, supported by simulations, models and benchmarks.
-- Quadrant 3, from the centre outward: operation concepts, requirements validation, product design, design V&V, detailed design, code, unit, integration and acceptance test.
+- Quadrant 2 holds a risk analysis on every loop and prototypes 2, 3 and final, supported by simulations, models and benchmarks. A **prototype** is a quick, partial version built to answer a question ("will users understand this screen?") before the real thing.
+- Quadrant 3, from the centre outward: operation concepts, requirements validation, product design, design V&V, detailed design, code, unit, integration and acceptance test. **V&V** = verification (did we build it right, as specified?) and validation (did we build the right thing, as users need?).
 - Quadrant 4: requirements and lifecycle plan, development plan, integration and test plan, service.
 
 Why "meta": each loop is shaped by the biggest remaining risk. Unclear requirements → prototype; low risk → the loop can look like a waterfall step. So the spiral can contain the other models. (Background: Boehm, 1986/88.)
 
 ### Scrum
+
+The spiral still plans in big loops. **Agile** processes go further: deliver small pieces of working software often and let the plan change between pieces. **Scrum** is the agile process in the lecture. Its core idea is the **sprint**, a short fixed period (1–4 weeks) at the end of which the team has finished, working software to show.
+
+Three terms first. The **product backlog** is the to-do list for the whole product, ranked with the most valuable item at the top. A **user story** is one backlog item written from the user's point of view ("as a member I can book a class"). The **sprint backlog** is the slice of the product backlog the team commits to in one sprint, broken into tasks.
 
 ```mermaid
 flowchart LR
@@ -135,14 +183,16 @@ flowchart LR
 
 - **Roles**: Product Owner (owns and ranks the backlog), the Team, Scrum Master (runs the process, removes blockers).
 - **Sprint planning**: the team takes items from the top of the backlog, as many as it can commit to, and breaks them into a sprint backlog of tasks.
-- **Sprint**: 1–4 weeks; end date and deliverable do not change once it starts. Daily scrum every 24 hours; burndown charts track progress.
+- **Sprint**: 1–4 weeks; end date and deliverable do not change once it starts. Daily scrum every 24 hours (a short stand-up meeting: what I did, what I'll do, what blocks me); burndown charts (work remaining plotted against days left) track progress.
 - **Sprint review** shows the finished work; **retrospective** improves the process.
 
 Versus waterfall: working software every sprint, and requirement changes are absorbed by re-ranking the backlog, not by redoing a phase.
 
 ### DevOps (process view)
 
-The top of p.8 shows which practice covers which stages:
+Scrum ends when the software is delivered. But many products today are services that the same company also runs (websites, apps with servers). **DevOps** joins development ("Dev") and operations ("Ops", running the live system) into one continuous loop. Here it is shown as a process; L8 covers its practices and tools.
+
+The top half of the slide shows which practice covers which stages of the work (p.8). **Continuous integration** means merging every finished change into the shared product straight away and testing it automatically; **continuous delivery** means every integrated change is kept ready to release (both explained in L8).
 
 ```text
  Plan ► Code ► Build ► Test ► Release ► Deploy ► Operate
@@ -153,7 +203,9 @@ The top of p.8 shows which practice covers which stages:
  ◄─────────────────────────── DevOps ──────────────────────────►
 ```
 
-The bottom links a development Sprint loop to an operations Monitoring loop:
+Takeaway: each practice stretches further right; only DevOps covers everything from planning to operating the live system.
+
+The bottom half links a development Sprint loop to an operations Monitoring loop (p.8):
 
 ```mermaid
 flowchart LR
@@ -176,11 +228,13 @@ Key idea: incidents and change requests from monitoring flow straight back into 
 
 ### Open source
 
-Cycle (p.9): **Use → "Itch" → Implement → Submit → Integrate → Use**. A user hits a bug or missing feature (the itch), writes the fix, submits a patch or pull request, and maintainers review and merge it. Users' own needs drive the work, not a product owner or a plan (links to objective 6 and the open source affective objective).
+All the models so far assume one organisation with a plan. **Open source** software is developed in public by a community, and its process is driven by users rather than by a manager (p.9).
+
+The cycle is **Use → "Itch" → Implement → Submit → Integrate → Use**. A user hits a bug or missing feature (the itch), writes the fix, submits a patch or pull request, and maintainers review and merge it. Users' own needs drive the work, not a product owner or a plan (links to objective 6 and the open source affective objective).
 
 ### R-Scrum (regulated Scrum)
 
-Scrum plus quality gates so the output satisfies a regulator (p.14).
+Some products are **regulated**: a government body (the regulator) must approve them before sale, for example medical devices. Regulators want written evidence: designs, checks, test reports. Plain Scrum produces working software but little paperwork. **R-Scrum** is Scrum plus quality gates so the output satisfies a regulator (p.14).
 
 ```mermaid
 flowchart LR
@@ -201,6 +255,8 @@ flowchart LR
   QA -->|"non-conformance report"| PB
 ```
 
+Compare it with the plain Scrum diagram above. Each addition exists to produce evidence or quality:
+
 | Added to plain Scrum | Purpose |
 | --- | --- |
 | Product Council, 3-month product strategy | Longer-term direction above the backlog |
@@ -209,9 +265,11 @@ flowchart LR
 | Hardening sprint | Stabilise and finish (fixes, docs) before release |
 | QA Check Point → non-conformance report | Independent QA of the shippable product; non-conformances go back to the backlog |
 
-R-Scrum keeps Scrum's iterations but produces the evidence (designs, checks, QA reports) a regulated product needs.
+A **non-conformance report** records where the product does not meet a required standard. R-Scrum keeps Scrum's iterations but produces the evidence (designs, checks, QA reports) a regulated product needs.
 
 ### Which process? Choosing a model
+
+No process model is best for everything. The lecture ends by asking which model suits four real products:
 
 | Case | Options shown | Slide's answer |
 | --- | --- | --- |
@@ -220,7 +278,7 @@ R-Scrum keeps Scrum's iterations but produces the evidence (designs, checks, QA 
 | Mobile phone app (p.15–18) | Waterfall? SCRUM? DevOps? | left open |
 | Brightspace (p.19–22) | Waterfall? SCRUM? DevOps? | left open |
 
-Argue from the product's properties: regulation, safety, rate of change, whether you operate it.
+The Mercury point: working in short repeated cycles (**iterations**) is much older than the word "agile". For the open cases, argue from the product's properties: regulation, safety, rate of change, whether you operate it. The summary table puts all the models side by side:
 
 | Model | Shape | Change handled by | Best fit |
 | --- | --- | --- | --- |
@@ -231,6 +289,8 @@ Argue from the product's properties: regulation, safety, rate of change, whether
 | R-Scrum | Scrum plus QA checks and hardening sprint | Backlog plus non-conformance reports | Regulated products (medical devices) |
 | DevOps | Dev loop linked to operations loop | Incidents and change requests feed the backlog | Services you run continuously |
 | Open source | Use, itch, implement, submit, integrate | Any user can contribute | Community-developed software |
+
+Takeaway: the more often requirements change, the more you want short iterations; the more a regulator or safety matters, the more you want documents and traceable tests. R-Scrum is the answer when you need both.
 
 ### Check yourself
 
@@ -250,11 +310,13 @@ Argue from the product's properties: regulation, safety, rate of change, whether
 
 [Slides](pdf/dp/config-mgt-lecture-slides-notes.pdf) · 33 slides
 
-**Likely in the exam:** define CM and configuration (five parts), compare file, commit and change-set versioning (Config 4 example), branching and merging, distributed workflow, the Git commands and caveats (learning objectives p.2: define configuration, understand CM, apply CM with Git).
+Software changes constantly, and many people change it at once. **Configuration management** (CM) is the discipline of recording exactly which version of everything made up a given release, so you can rebuild it, trace a bug back to its cause, and let several developers work without overwriting each other. Without it, "which code is the customer actually running?" has no answer. Below: what CM and a configuration are, three generations of version-control tools (file, commit, change set), how change sets make branching and merging work, and finally the distributed Git workflow and its rules.
 
 ### CM, SCM and configurations
 
-**Configuration management (p.5):** keeps track of changes to a product's specification (requirements), design, implementation and deployment, so a delivered piece of functionality can be traced back from deployment to the original requirement. **SCM (p.6)** is CM for software: requirements, design, source code, executables and the tools that create them.
+Start with the definitions; everything later in the lecture is a way of doing this tracking.
+
+**Configuration management:** keeps track of changes to a product's specification (requirements), design, implementation and deployment, so a delivered piece of functionality can be traced back from deployment to the original requirement (p.5). **SCM** is CM for software: requirements, design, source code, executables and the tools that create them (p.6).
 
 ```text
 requirement ──► design ──► source code ──► executable ──► deployment
@@ -269,11 +331,13 @@ A **configuration** is the specific versions of (p.7):
 4. tests and test data;
 5. requirements and design artifacts.
 
-All five are needed to rebuild exactly what a customer has: a different compiler or library version can change behaviour. Source code alone is not a configuration.
+Why all five: they are all needed to rebuild exactly what a customer has. A different compiler or library version can change behaviour, so source code alone is not a configuration.
 
-**CM in agile (p.26).** In waterfall, CM records e.g. which requirements version a design came from. Agile still needs CM: acceptance tests replace functional specifications, so you must track which test versions apply to which software versions.
+**CM in agile.** In waterfall, CM records e.g. which requirements version a design came from. You might think agile, with fewer documents, does not need CM. It still does: acceptance tests (tests that check the software does what the customer asked) replace functional specifications, so you must track which test versions apply to which software versions (p.26).
 
 ### Three approaches to version control
+
+A **version-control system** is the tool that does the recording. Three generations of tool exist; each fixes the main problem of the one before. In all of them, files a, b, c each get numbered versions (a1, a2, ...).
 
 | Approach | Tools | What is recorded | Configuration is | Problem |
 | --- | --- | --- | --- | --- |
@@ -281,9 +345,9 @@ All five are needed to rebuild exactly what a customer has: a different compiler
 | 2. Commit versioning | CVS (Grune, 1986), SVN | All files changed in a commit, one version ID per commit | A set of file versions managed together | History must live in a central repository |
 | 3. Change sets | Git, Mercurial, Darcs, Bazaar, Monotone | Operations (add, delete, change) turning one version into the next; each has a unique hash | A sequence of change sets applied to a baseline | Reordering or skipping may fail (dependencies) |
 
-"Modern version control systems are based on change sets" (p.16).
+A **hash** is a short code computed from the content, so it uniquely names that change. A **baseline** is the starting version the changes are applied to. "Modern version control systems are based on change sets" (p.16).
 
-**File versioning (p.9–10).** Configurations written down beside the tool:
+**File versioning.** The tool keeps the versions of each file separately and knows nothing about which versions belong together. So configurations have to be written down by hand beside the tool (p.9–10):
 
 ```text
  a       b       c        configuration (recorded by hand)
@@ -296,7 +360,7 @@ All five are needed to rebuild exactly what a customer has: a different compiler
 
 To get Config 4 back: find the list, then check out a4, b3, c4 individually. Error-prone, and nothing records a deleted file.
 
-**Commit versioning (p.12–15).** The tool records each configuration as a numbered snapshot (b3 is carried into Config 4 unchanged), so you check out commit 4 and get every file. One central server:
+**Commit versioning.** The fix: the tool itself records each configuration as a numbered snapshot called a **commit** (b3 is carried into Config 4 unchanged), so you check out commit 4 and get every file (p.12–15). The snapshots live on one central server, and each developer works in a **workspace**, a local copy of the files:
 
 ```mermaid
 sequenceDiagram
@@ -310,11 +374,11 @@ sequenceDiagram
   ws2->>S: 5. commit
 ```
 
-Checkout = copy a version from the central repo; commit = new snapshot there; update = bring your workspace to the latest commit, merging with your changes. You must update before committing so you do not overwrite others' work.
+Checkout = copy a version from the central repository (the store of all versions); commit = new snapshot there; update = bring your workspace to the latest commit, merging with your changes. You must update before committing so you do not overwrite others' work.
 
 ### Change sets, branching and merging
 
-A change set is the set of changes that turns one configuration into another (p.17–18).
+Commit versioning stores whole snapshots on a central server. The third generation records something different: not "what the project looked like" but "what changed". A change set is the set of changes that turns one configuration into another (p.17–18).
 
 ```text
  a1          b1          c1  ············┐
@@ -328,14 +392,37 @@ A change set is the set of changes that turns one configuration into another (p.
                          c5
 ```
 
+A configuration is now the baseline plus the change sets applied to it, in order:
+
 ```text
 Config 3 = baseline + CS1 + CS2         = a3 b3 c3
 Config 4 = baseline + CS1 + CS2 + CS3   = a4 b3 c4
 ```
 
-**Commit vs change set.** Commit systems also store diffs to save space; the difference is conceptual. A change set is independent of any snapshot (CS4 applies to c1), so in theory it applies to any version. In practice it is recorded as edits at specific line numbers; if those lines are not in the target, it fails. So change sets are normally applied in historical order.
+#### Commit vs change set: what's the difference?
 
-**Branching and merging.** Branch = mark a point in the change-set history and keep working. Merge = apply the branch's change sets to the mainline. "Branching in Subversion is extremely painful; branching in Git is so easy it's possibly done too often" (p.18).
+Think of a **commit** as a *photo* and a **change set** as a *recipe*.
+
+| | Commit | Change set |
+| --- | --- | --- |
+| What it records | The whole project as it looked at one moment | Only the edits: "change line 12 of c from X to Y" |
+| Tied to a version? | Yes: commit 4 *is* Config 4 | No: it's a list of edits you can try on any version |
+| Example | Check out commit 4, get a4 b3 c4 | CS4 was applied straight to c1, skipping CS1–CS3 |
+
+Under the hood both store differences to save disk space, so the difference is in **how you think about them**, not how they're stored.
+
+**The catch.** A change set says "edit *these* lines". If the version you apply it to doesn't have those lines (because an earlier change moved or deleted them), it fails.
+
+```text
+CS: "on line 12, change total = a + b  to  total = a + b + c"
+
+applied to c1 (line 12 is "total = a + b")   -> works
+applied to c3 (CS2 deleted that line)        -> fails, nothing to edit
+```
+
+So in theory a change set fits any version; in practice you apply them **in the order they were made** (CS1, then CS2, then CS3), so each one finds the lines it expects.
+
+**Branching and merging.** Because a change set is a recipe that can be applied elsewhere, two lines of work can run in parallel and be combined later. **Branch** = mark a point in the change-set history and keep working from there, separately from the main line. **Merge** = apply the branch's change sets to the mainline. "Branching in Subversion is extremely painful; branching in Git is so easy it's possibly done too often" (p.18).
 
 ```mermaid
 flowchart LR
@@ -350,7 +437,9 @@ The branch leaves at v2 and is merged into the mainline several times (v5, v6, v
 
 ### Distributed workflow and Git
 
-Change-set systems are always **distributed** (p.20): no global history is needed, every workspace has a local repository, changes are committed locally and pushed or pulled between repositories. A **bare** repository on a server (e.g. GitHub) is a known location and backup that developers clone once and push and pull through (p.21–22). Darcs is written in Haskell.
+Change sets also remove the need for one central server. Since a change set does not depend on a global numbered history, every developer can keep a full history on their own machine. That is what **distributed** version control means, and Git is the best-known example.
+
+Change-set systems are always distributed: no global history is needed, every workspace has a local repository, changes are committed locally and **pushed** (sent) or **pulled** (fetched) between repositories (p.20). A **bare** repository is one with history but no working files, kept on a server (e.g. GitHub) as a known location and backup; developers **clone** (copy) it once and then push and pull through it (p.21–22). Darcs is written in Haskell.
 
 ```mermaid
 sequenceDiagram
@@ -371,6 +460,10 @@ sequenceDiagram
   S->>R1: 7. pull
 ```
 
+Takeaway: each developer commits to their own repository first; the server is only a meeting point.
+
+The five Git commands you need, in the order you meet them:
+
 | Command | What it does | When |
 | --- | --- | --- |
 | `git clone` | Copy a remote repository | Once only |
@@ -378,6 +471,8 @@ sequenceDiagram
 | `git commit` | Create a change set from the staged files | Often |
 | `git pull` | Fetch others' change sets and merge them with yours | Often; at least before pushing |
 | `git push` | Send your change sets to the remote | When stable enough for colleagues |
+
+To **stage** a file is to mark it for inclusion in the next commit, so one commit can hold one logical change even if you edited other files too.
 
 ```bash
 git clone https://remote-server/path/to/remote/repo   # 1. once only
@@ -389,15 +484,15 @@ git pull origin master                                 # 5. get teammates' chang
 git push origin master                                 # 7. share your commits
 ```
 
-In the slides' example (p.31–32), Stig makes two commits for two logical changes and pushes; Fahimeh clones, fixes the YAML, commits with a message, **pulls before she pushes**, then pushes.
+In the slides' example, Stig makes two commits for two logical changes and pushes; Fahimeh clones, fixes the YAML, commits with a message, **pulls before she pushes**, then pushes (p.31–32).
 
 **Caveats (p.34–37).**
 
 1. Write a meaningful commit message: the log is the history of why.
-2. `git pull` may cause a **merge conflict**: someone else changed the same part of a file. Edit to the correct combined content, then add and commit.
+2. `git pull` may cause a **merge conflict**: someone else changed the same part of a file, and Git cannot tell which version is right. Edit to the correct combined content, then add and commit.
 3. **Never, EVER use `--force`**: it can erase remote history or push broken code that corrupts everyone's workspace.
 
-**Why not Dropbox or OneDrive (p.38).** They only do file versioning (solved 30 years ago: no configurations, no history of why); they publish changes almost immediately (you want to commit locally and push after testing); and they have no merge: "he who writes last writes loudest", so one person's work is lost.
+**Why not Dropbox or OneDrive.** They only do file versioning (solved 30 years ago: no configurations, no history of why); they publish changes almost immediately (you want to commit locally and push after testing); and they have no merge: "he who writes last writes loudest", so one person's work is lost (p.38).
 
 ### Check yourself
 
@@ -417,13 +512,31 @@ In the slides' example (p.31–32), Stig makes two commits for two logical chang
 
 [Slides](pdf/dp/formal-methods-lecture-slides-notes.pdf) · 15 slides
 
-**Likely in the exam:** read and write Z schemas (axiomatic definitions, state schema invariants, Δ, ?, ', pre and post-conditions), the two elevator state machines and the timing diagram, and "What's missing?" (objective 3 p.5: "critique formal development methods"; Z example p.11–13).
+**Formal methods** use mathematics to write down exactly what a system must do, so that nothing is left to interpretation and you can check or prove things about it before building it. They exist because requirements written in ordinary language are vague, and in safety-critical systems a vague requirement can kill someone. The lecture works through one running example, a lift (elevator). Below: where specification sits in the process and which notations exist, the elevator's requirements drawn as state machines and a timing diagram, the same requirements written in the Z language (data, then operations), and finally what the Z specification still misses.
 
 ### Specification and notations
 
-"Process, revised" (p.4) splits waterfall's analysis phase in two: **acquisition** (gather requirements from stakeholders, informally) then **specification** (state behaviour precisely), before system design. Formal methods work on the specification step.
+**Where formal methods fit in the process.** The lecture opens by redrawing the waterfall from L2 with one change. In L2 the first box was just **Analysis**. Here (p.3 → p.4) it is split into two separate steps:
+
+```text
+L2 waterfall (p.3)                  Formal methods version (p.4)
+
+[Analysis]                          [Acquisition]     ask stakeholders what they want;
+    |                                    |            the result is informal: notes, user stories
+    v                                    v
+[System Design]                     [Specification]   rewrite those wishes as exact rules
+    |                                    |            the system must obey   <-- formal methods work HERE
+    v                                    v
+   ...                              [System Design]
+                                         |
+                                        ...  (rest of the waterfall is unchanged)
+```
+
+**Why split it?** Requirements as people say them are vague: "the door shouldn't open while it's moving", "stay open for a while". If that vague text goes straight into design, every designer fills the gaps differently. Adding a separate **specification** step turns the wishes into precise statements first. Formal methods (Z in this lecture) are a way of writing that step in maths, so nothing is left ambiguous and you can check it before anyone designs or codes anything.
 
 A specification is (p.5): (formal) constraints on system behaviour; (formal) specification of system behaviour; **what, but not how**. E.g. "the door must be closed while the elevator moves", not which sensor or algorithm. A formal one has precise meaning, so you can check it for consistency and prove a design meets it.
+
+You can write a specification in more or less formal notations. The lecture compares three, from least to most formal:
 
 | Notation (p.6) | Strength | Weakness |
 | --- | --- | --- |
@@ -431,9 +544,11 @@ A specification is (p.5): (formal) constraints on system behaviour; (formal) spe
 | UML (state machines, timing diagrams) | Visual; behaviour over states and time | Semi-formal; can miss cases |
 | Z | Mathematical; precise; can be reasoned about and proved | Harder to read; needs training |
 
+The rest of the lecture uses all three on the same lift: natural language next, then UML diagrams, then Z.
+
 ### The elevator: constraints, state machines, timing
 
-Seven constraints (p.7):
+The running example starts in natural language: seven requirements, called **constraints** because each one limits what the lift is allowed to do (p.7).
 
 1. Door must be closed when the elevator is moving; the elevator must not move when the door is open.
 2. Door should only open when the elevator reaches a floor; closed between floors.
@@ -443,9 +558,11 @@ Seven constraints (p.7):
 6. Update the list of specified floors at every stop.
 7. Reverse direction at the highest (lowest) floor if there are pending requests the other way.
 
-Note the vagueness: "a certain amount of time", "something obstructs".
+Note the vagueness: "a certain amount of time", "something obstructs". Constraint 1 is the key safety rule.
 
-**First try (p.8): two separate machines.**
+Next the lecture tries to capture these as UML **state machines**. A state machine lists the states something can be in (boxes) and the events that move it from one state to another (labelled arrows).
+
+**First try: two separate machines (p.8).**
 
 ```mermaid
 flowchart LR
@@ -459,9 +576,9 @@ flowchart LR
   end
 ```
 
-It captures constraints 3 and 4 (`!` = NOT), but the machines are independent: nothing stops "moving" while the door is "open", so constraint 1, the key safety rule, is not enforced.
+It captures constraints 3 and 4 (`!` = NOT, so the door closes only if not blocked and the time is up). But the machines are independent: nothing stops "moving" while the door is "open", so constraint 1, the key safety rule, is not enforced.
 
-**Second try (p.9): one combined machine.**
+**Second try: one combined machine (p.9).**
 
 ```mermaid
 stateDiagram-v2
@@ -472,9 +589,9 @@ stateDiagram-v2
   closed --> stationary : no pending request
 ```
 
-"moving" can only be entered from "closed", so constraint 1 holds by construction. Cost: obstruction and summoning to the current floor are no longer shown.
+"moving" can only be entered from "closed", so constraint 1 holds by construction: there is simply no arrow from "open" to "moving". Cost: obstruction and summoning to the current floor are no longer shown.
 
-**Timing diagram (p.10).**
+**Timing diagram (p.10).** A state machine shows what can follow what, but not when. A **timing diagram** shows each part's state along a time line, so you can see that two things never overlap.
 
 ```text
 time ─────────────────────────────────────────────────────►
@@ -484,9 +601,23 @@ elevator  │   stationary  │    moving          │   stationary
                        boarded              arrived
 ```
 
-On "boarded" the door closes, then the elevator moves; on "arrived" it stops, then the door opens. Constraint 1 shown over time.
+On "boarded" the door closes, then the elevator moves; on "arrived" it stops, then the door opens. Constraint 1 shown over time: "moving" only ever lines up with "closed".
+
+Takeaway: each diagram captures some constraints and loses others. Neither is precise enough to prove anything, which is the motivation for Z.
 
 ### Z notation
+
+**Z** (pronounced "zed") is a mathematical language for specifications. It describes a system in two parts: the **state** (the variables that describe the system at one moment, such as which floor the lift is on) and the **operations** (the things that change the state, such as moving up). Both are written in boxes called **schemas**: a schema has a name, **declarations** above the line (the variables and their types) and **predicates** below the line (true-or-false rules those variables must obey).
+
+Operations need a way to talk about "before" and "after", inputs and outputs. Z does this by decorating names with small symbols:
+
+- `x'` (x **prime**): the value of x **after** the operation. Plain `x` is the value before. If `thisFloor = 2` and `thisFloor' = 3`, the lift went from floor 2 to floor 3.
+- `x?`: an **input** to the operation, a value that comes from outside (a user or a sensor). `sensor?` is the floor number the sensor reports.
+- `x!`: an **output** of the operation, a value it hands back (not in slides). E.g. a `ReportFloor` operation could declare `floor! : FLOORS` with `floor! = thisFloor`.
+- `ΔS` (**delta** S, "change in S"): written at the top of an operation, it says this operation may change the state S. It brings in two copies of S's variables: the before ones (`thisFloor`) and the after ones (`thisFloor'`). Both copies must obey S's rules.
+- `ΞS` (**xi** S): this operation reads S but changes nothing, so every `x' = x` (not in slides). `ReportFloor` above would use `ΞElevatorState`.
+
+The full symbol table:
 
 | Symbol | Meaning |
 | --- | --- |
@@ -504,7 +635,9 @@ On "boarded" the door closes, then the elevator moves; on "arrived" it stops, th
 
 Not in slides: `x!` is an output; `ΞS` reads S without changing it.
 
-**Constants and types (p.11).** An axiomatic definition (unnamed box) and an abbreviation:
+One symbol needs care: `P ⇒ Q` ("P implies Q") means "if P is true, Q must be true". If P is false, the rule says nothing. So `thisFloor = topFloor ⇒ motorState ∈ {stopped, down}` only restricts the motor when the lift is at the top.
+
+**Constants and types.** Before the state, the spec fixes the building. An **axiomatic definition** (an unnamed box) declares global constants and the rules they obey; an **abbreviation** (`==`) gives a set a name (p.11):
 
 ```text
 │ topFloor : ℤ
@@ -517,7 +650,7 @@ FLOORS == groundFloor .. topFloor
 
 If groundFloor = 0 and topFloor = 5, FLOORS = {0, ..., 5}; with groundFloor = −2 and topFloor = 3, FLOORS = {−2, ..., 3}, six floors.
 
-**State schema (p.12).** Also `noFloor : ℤ` with `noFloor ∉ FLOORS`, a "no floor" marker (declared, never used).
+**State schema.** Now the state itself: what the lift's motor is doing, whether the door is closed, and which floor it is at (p.12). The slide also declares `noFloor : ℤ` with `noFloor ∉ FLOORS`, a "no floor" marker (declared, never used).
 
 ```text
 ┌─ ElevatorState ────────────────────────────────────────
@@ -531,7 +664,7 @@ If groundFloor = 0 and topFloor = 5, FLOORS = {0, ..., 5}; with groundFloor = �
 └────────────────────────────────────────────────────────
 ```
 
-The predicates are **state invariants**: they hold before and after every operation. DIRECTION includes up, down, stopped; DOOR includes closed (the slides do not define either type).
+The predicates in a state schema are **state invariants**: rules that must be true in every state the system is ever in, so they hold before and after every operation. If an operation would break one, that operation is not allowed. DIRECTION includes up, down, stopped; DOOR includes closed (the slides do not define either type).
 
 | Invariant | Meaning | Constraint |
 | --- | --- | --- |
@@ -539,7 +672,7 @@ The predicates are **state invariants**: they hold before and after every operat
 | `thisFloor = groundFloor ⇒ motorState ∈ {stopped, up}` | cannot go down from the ground | physical limit, part of 7 |
 | `door ≠ closed ⇒ motorState = stopped` | door not closed → motor stopped | constraint 1 |
 
-Worked check, FLOORS = {0..5}:
+To check you can read them, test some states against the invariants. Worked check, FLOORS = {0..5}:
 
 | thisFloor | motorState | door | Valid? | Why |
 | --- | --- | --- | --- | --- |
@@ -549,11 +682,11 @@ Worked check, FLOORS = {0..5}:
 | 3 | up | open | no | breaks invariant 3 |
 | 3 | stopped | open | yes | door open while stopped |
 
-"door ≠ closed" (not "door = open") also covers half-open or closing states.
+"door ≠ closed" (not "door = open") also covers half-open or closing states, so the motor must be stopped in all of them.
 
 ### Z operations
 
-Each has `ΔElevatorState` and an input `sensor? : FLOORS`, the floor the position sensor reports (p.13).
+The state schema says which states are allowed. Operation schemas say how the state may change. The lecture defines three, one per motor setting (p.13). Each starts with `ΔElevatorState` (so it may change the state, and both the before and after states must obey the invariants above) and takes an input `sensor? : FLOORS`, the floor the position sensor reports.
 
 ```text
 ┌─ MoveUp ──────────────────────────────
@@ -586,9 +719,11 @@ Each has `ΔElevatorState` and an input `sensor? : FLOORS`, the floor the positi
 Move ≙ MoveUp ∨ MoveDown ∨ StableState
 ```
 
-- **Preconditions** (unprimed, the state before): in MoveUp, `motorState = up` and the sensor reads this floor (still travelling) or the next one up (just arrived).
-- **Postcondition** (primed, the state after): `thisFloor' = sensor?`.
-- **Move** is the disjunction: whatever the motor is doing, one operation applies.
+The predicates below the line split into two kinds:
+
+- **Preconditions** (unprimed names, about the state before): what must be true for the operation to apply at all. In MoveUp, `motorState = up` and the sensor reads this floor (still travelling) or the next one up (just arrived).
+- **Postcondition** (primed names, about the state after): what the operation guarantees afterwards: `thisFloor' = sensor?`.
+- **Move** is the disjunction (`∨` = or) of the three: whatever the motor is doing, one operation applies.
 
 Worked example, FLOORS = {0..5}, before: thisFloor = 2, motorState = up, door = closed.
 
@@ -599,11 +734,11 @@ sensor? = 4  → MoveUp does not apply (4 ∉ {2, 3}): sensor jumped a floor
 sensor? = 1  → MoveUp does not apply; MoveDown needs motorState = down
 ```
 
-Edge case: at topFloor = 5, thisFloor + 1 = 6 ∉ FLOORS, but the invariant already forbids motorState = up there, so the spec is consistent.
+Edge case: at topFloor = 5, thisFloor + 1 = 6 ∉ FLOORS, but the invariant already forbids motorState = up there, so the spec is consistent (it never asks for an impossible floor).
 
 ### What's missing?
 
-The slides end with "What's missing?" (p.14) and a news story (p.15) about a golfer who fell three floors down a lift shaft. No answer is given; compare the spec with the constraints.
+The slides end with the question "What's missing?" (p.14) and a news story about a golfer who fell three floors down a lift shaft (p.15). No answer is given. The way to answer is to compare the Z spec with the seven constraints, one by one:
 
 | Constraint | In the Z spec? |
 | --- | --- |
@@ -656,9 +791,19 @@ Preconditions use unprimed names, postconditions primed ones. Stating `motorStat
 
 [Slides](pdf/dp/functional-prog-lecture-slides-notes.pdf) · 29 slides
 
-**Likely in the exam:** the five features, each with its Haskell vs C/Python contrast: referential transparency (why `x = incr 1 x` fails), tail recursion (trace `fibtr`, naive vs tail), lazy evaluation (`zip [1..]`), type inference (`incr "foo" 10` in three languages), and `map`/`foldr`/`foldl` (features p.4, traces p.16, folds p.28).
+**Functional programming** builds programs out of functions in the mathematical sense: give a function the same input and you always get the same output, and calling it changes nothing else. In C or Java, by contrast, `x = x + 1` overwrites a memory location, so the meaning of `x` depends on when you look; that hidden change of state is a common source of bugs. Functional languages remove it, and as a result errors are caught earlier and programs are easier to reason about. Below: a short history and the five features functional languages share, then one section per feature (referential transparency, tail recursion, lazy evaluation, type inference, higher-order functions), mostly in Haskell, with the Fibonacci sequence as the running example.
 
 ### The five features
+
+Functional languages go back to Lisp (1956). The family tree, for context (p.3):
+
+- Lisp 1956 (John McCarthy) → Scheme 1975 (Abelson and Steele).
+- ML 1973–79 (Robin Milner, Edinburgh) → Standard ML 1990, OCaml 1996 → F# 2005 (Microsoft).
+- Miranda 1985 (David Turner; early use of indentation for scope) → Haskell 1990, **pure** functional (no function is allowed to change state).
+
+Lisp and Scheme write the operator first, in brackets (prefix notation): `(defun incr (n a) (+ n a))`; Scheme: `(define incr (lambda (n a) (+ n a)))`. `(incr 1 2)` gives 3 in both.
+
+What makes a language "functional" is not one rule but a set of shared features. A language has "one or more" of these five (p.4):
 
 | Feature | One-line meaning |
 | --- | --- |
@@ -668,22 +813,24 @@ Preconditions use unprimed names, postconditions primed ones. Stating `motorStat
 | Type inference | the compiler works out the types and rejects mistakes before running |
 | Higher-order functions | functions take other functions as arguments (`map`, `foldr`) |
 
-Not every functional language has all five (Lisp has no static type inference); Haskell has all five. Lineage for context: Lisp 1956 (McCarthy) → Scheme 1975; ML 1973 → OCaml → F#; Miranda 1985 → Haskell 1990, pure functional. Lisp is prefix: `(defun incr (n a) (+ n a))`; Scheme: `(define incr (lambda (n a) (+ n a)))`.
+Not every functional language has all five (Lisp has no static type inference); Haskell has all five, which is why the lecture uses it. Each row gets its own section below, in this order.
 
 ### Referential transparency
 
-In maths, `y = f(x)` means y **is** f(x), so wherever y occurs you can substitute its value (p.6). With `f(a, n) = n + a`, a = 2, n = 1: y = 3 everywhere.
+This is the foundation: it is what "no hidden change of state" means in practice. An expression is **referentially transparent** if you can replace it with its value anywhere without changing what the program means. That only works if `=` means "is equal to", as in maths.
 
-In the C family (C, C++, C#, Java, JavaScript) `y = f(x)` is **assignment**: the memory location y receives a value, and can later receive another (p.7):
+In maths, `y = f(x)` means y **is** f(x), so wherever y occurs you can substitute its value. With `f(a, n) = n + a`, a = 2, n = 1: y = 3 everywhere (p.6).
+
+In the C family (C, C++, C#, Java, JavaScript) `y = f(x)` means something else: **assignment**. The memory location named y receives a value, and can later receive another (p.7):
 
 ```c
 y = incr(a, n);   /* y is 3 here */
 y = 7;            /* ... and 7 here */
 ```
 
-In a functional language this is impossible in one scope: it would claim 3 = 7 (p.8).
+In a functional language this is impossible in one scope: it would claim 3 = 7 (p.8). (A **scope** is the region of code where a name is visible, such as one `let` block or one function body.)
 
-**Same computation, two styles (p.9–10).** C overwrites the global `x` twice: `x = incr(1, x); x = incr(2, x);` → 3. Haskell names each value instead:
+**Same computation, two styles.** C keeps one global `x` and overwrites it twice: `x = incr(1, x); x = incr(2, x);` → 3. Haskell cannot overwrite, so it gives each new value a new name (p.9–10):
 
 ```haskell
 incr a n = a + n
@@ -696,6 +843,8 @@ main = let x   = 0
        in putStrLn $ show x''   -- prints 3
 ```
 
+Reading the Haskell: `incr a n = a + n` defines a function (arguments are separated by spaces, not brackets). `$` means "apply the function on the left to everything on the right", so `show $ incr 2 $ incr 1 0` is `show (incr 2 (incr 1 0))`. `show` turns a value into a string and `putStrLn` prints it. `x'` is just a name ("x prime"), the usual Haskell way to say "the next version of x".
+
 (The slide prints `show $ x`, which would print 0, and writes `putstrln`; the correct name is `putStrLn`.)
 
 **What does not compile (p.11):**
@@ -706,9 +855,9 @@ main = let x = 0
        in putStrLn $ show x
 ```
 
-`let` **binds** a value to a name once per scope. (`x = incr 1 x` would be circular anyway.) C-family `const` / Java `final` emulate this style.
+`let` **binds** a value to a name once per scope: a binding is a permanent label, not a box you can refill. (`x = incr 1 x` would be circular anyway: x defined in terms of itself.) C-family `const` / Java `final` emulate this style.
 
-**Loops without assignment (p.11–12).** Use recursion; each call gets a new `i`:
+**Loops without assignment.** A normal loop needs a counter that changes (`i++`), which is assignment. Functional code uses **recursion** instead: the function calls itself with new arguments, so each call gets a fresh `i` (p.11–12):
 
 ```haskell
 incr' i a n = if i == n then reverse a else incr' (i + 1) (i : a) n
@@ -720,17 +869,58 @@ loop 0 [] 10 do_something    -- [10,11,...,19]
 map do_something [0..9]      -- the same, with the built-in higher-order map
 ```
 
-`:` (cons) adds to the front of a list, so the list is built backwards and reversed at the end.
+`:` (cons) adds to the front of a list, so the list is built backwards and reversed at the end. `a` here is an **accumulator**: an argument that carries the result built so far from one call to the next.
+
+Takeaway: no variable ever changes; each step is a new call with new values. The next section shows why that does not have to cost more memory than a loop.
 
 ### Tail recursion
 
-**Naive Fibonacci (p.14–15).** F0 = 0, F1 = 1, Fn = Fn−1 + Fn−2.
+Recursion replaces loops, so it must be cheap. To see when it is and is not, you need the **call stack**. Each time a function is called, the computer reserves a block of memory called a **stack frame** for its arguments and for "what to do when the call returns". The frame is freed only when that call finishes. If calls nest a million deep, a million frames pile up; past the limit the program crashes.
+
+The running example is the **Fibonacci sequence**: 0, 1, 1, 2, 3, 5, 8, ..., where each number is the sum of the two before. F0 = 0, F1 = 1, Fn = Fn−1 + Fn−2.
+
+**Naive Fibonacci (p.14–15).**
 
 ```haskell
 fib 0 = 0
 fib 1 = 1
 fib n = fib (n-1) + fib (n-2)     -- equations tried top to bottom (pattern matching)
 ```
+
+#### How Haskell picks which line to run: pattern matching
+
+`fib` isn't one formula: it's **three separate equations**, one per case, exactly like the maths definition (F0 = 0, F1 = 1, Fn = Fn−1 + Fn−2). Each equation's left side is a **pattern**: a shape the argument must fit.
+
+| Pattern | What fits it |
+| --- | --- |
+| `0` | only the number 0 (a literal: must be exactly this value) |
+| `1` | only the number 1 |
+| `n` | **anything**; the argument gets the name `n` (a variable: always fits) |
+
+When you call `fib`, Haskell checks the equations **top to bottom** and runs the **first one that fits**:
+
+```text
+fib 0 :  line 1 `0`? yes            -> 0
+fib 1 :  line 1 `0`? no
+         line 2 `1`? yes            -> 1
+fib 7 :  line 1 `0`? no
+         line 2 `1`? no
+         line 3 `n`? yes, n = 7     -> fib 6 + fib 5
+```
+
+**Order matters.** `n` matches everything, so it must come last. Put it first and `fib 0` would match `n`, never reach the base case, and recurse forever.
+
+It is the same as an `if`/`else if` chain in C, but written as separate equations:
+
+```c
+int fib(int n) {
+    if (n == 0) return 0;                 // fib 0 = 0
+    else if (n == 1) return 1;            // fib 1 = 1
+    else return fib(n-1) + fib(n-2);      // fib n = ...
+}
+```
+
+The same idea works on lists: `[]` matches only the empty list, and `(x:xs)` matches a non-empty list, naming its first element `x` and the rest `xs`. You will see exactly this in `foldr` and `foldl` later in this lecture (p.28): one equation for `[]`, one for `(x:xs)`.
 
 "The current call requires the results of the next call": after `fib (n-1)` returns, the caller must still add, so every frame stays on the stack and **the stack grows with each call**. Values are also recomputed:
 
@@ -747,7 +937,9 @@ fib 4
 = 3     (9 calls for n = 4; exponential in n)
 ```
 
-**Tail-recursive version (p.15):**
+Two problems, then: the stack grows, and the work grows exponentially because the same values are computed again and again.
+
+**Tail-recursive version (p.15).** The fix is to carry the running result along in the arguments, so nothing is left to do after the recursive call returns:
 
 ```haskell
 fibtr n = fib' n (0, 1)
@@ -769,10 +961,12 @@ fibtr 5 = fib' 5 (0,1) = fib' 4 (1,1) = fib' 3 (1,2) = fib' 2 (2,3) = fib' 1 (3,
 ```
 
 - Each element is computed once: n steps, not exponential.
-- The recursive call is the **last thing the function does**; nothing waits for it. That is a **tail call**.
-- "The tail recursive implementation passes all of the current state to the next call. The compiler can turn this into an iteration": the frame is reused, constant stack.
+- The recursive call is the **last thing the function does**; nothing waits for it. That is a **tail call**, and a function whose recursive calls are all tail calls is **tail recursive**.
+- "The tail recursive implementation passes all of the current state to the next call. The compiler can turn this into an iteration": since the old frame has nothing left to do, it is reused, so the stack stays constant.
 
-**Infinite recursion (p.17–19).**
+Compare the last lines: naive `fib` ends with `fib (n-1) + fib (n-2)` (the `+` still has to happen, so not a tail call); `fib'` ends with `fib' (n-1) (b, a+b)` (nothing after it, so a tail call).
+
+**Infinite recursion (p.17–19).** The lecture shows the difference by writing a function that calls itself forever, in three languages:
 
 | Language | Code | Behaviour |
 | --- | --- | --- |
@@ -780,9 +974,13 @@ fibtr 5 = fib' 5 (0,1) = fib' 4 (1,1) = fib' 3 (1,2) = fib' 2 (2,3) = fib' 1 (3,
 | Scheme | `(define eternity (lambda (x) (eternity x)))` | tail call reuses the frame → runs forever |
 | Haskell | `eternity = eternity` | just a definition; lazily, nothing happens until its value is demanded |
 
+Takeaway: C runs out of stack and crashes; Scheme reuses one frame, so it loops forever like a `while (true)`; Haskell does nothing at all, which leads to the next feature.
+
 ### Lazy evaluation
 
-Evaluate an expression only when, and only as far as, its value is needed, so infinite structures work. C numbers the words of a sentence with a mutable counter in a `strsep` loop (p.21). Haskell (p.22):
+Most languages are **eager**: they compute an expression's value as soon as they reach it. Haskell is **lazy**: it computes an expression only when, and only as far as, its value is actually needed. Why it matters: you can describe something infinite and use just the part you need.
+
+The lecture's task is to number the words of a sentence. In C this needs a mutable counter inside a `strsep` loop (`strsep` splits a string at each space) (p.21). In Haskell it is one line (p.22):
 
 ```haskell
 zip [1..] $ words "Haskell uses lazy evaluation, so an infinite sequence of numbers is only evaluated as needed"
@@ -793,7 +991,7 @@ zip [1..] $ words "Haskell uses lazy evaluation, so an infinite sequence of numb
 
 ### Type inference
 
-The compiler deduces every type without declarations and rejects type errors at **compile time** (p.23–26).
+A **type** says what kind of value something is (number, string, list of numbers). Many errors are type errors, such as adding a word to a number. **Type inference** means the compiler deduces every type without you writing declarations, and rejects type errors at **compile time**, before the program ever runs (p.23–26).
 
 ```haskell
 incr a n = a + n        -- inferred: incr :: Num a => a -> a -> a
@@ -801,7 +999,9 @@ incr "foo" 10
 -- error: • No instance for (Num [Char]) arising from a use of 'incr'
 ```
 
-`+` needs a `Num` type; `"foo"` is `[Char]`, not a number, so the program is never built.
+Reading the inferred type: `incr :: Num a => a -> a -> a` says "for any type `a` that is a number type (`Num a`), incr takes an `a`, then another `a`, and returns an `a`". `+` needs a `Num` type; `"foo"` is `[Char]` (a list of characters, i.e. a string), not a number, so the program is never built.
+
+The same mistake in three languages shows why finding it early matters:
 
 | `incr "foo" 10` in | When is the error found? | What happens |
 | --- | --- | --- |
@@ -809,11 +1009,13 @@ incr "foo" 10
 | Python | run time | `TypeError: unsupported operand type(s) for +: 'int' and 'str'`, only if that line runs |
 | C | never | converts "foo" to its memory address: a different garbage number each run |
 
-"At least Python catches the error at runtime"; a bad call in a rarely used branch can still ship to users.
+"At least Python catches the error at runtime"; but a bad call in a rarely used branch can still ship to users. Haskell finds it before shipping; C never finds it.
 
 ### Higher-order functions
 
-Take functions as arguments (p.28). **`map`** applies a function to every element; **`reduce`/fold** accumulates the applications into a single result.
+A **higher-order function** takes another function as an argument (or returns one). This is how functional code replaces most loops: write the loop once, generically, and pass in the "what to do to each item" part as a function (p.28).
+
+The two standard ones: **`map`** applies a function to every element of a list and returns the new list; **`reduce`/fold** combines the elements one by one into a single result, carrying an accumulator.
 
 ```haskell
 do_something i = i + 10
@@ -823,6 +1025,8 @@ in foldr accum 0 [0..9]          -- 145
 
 Sum of (x + 10) for x = 0..9 = 45 + 10 × 10 = 145.
 
+How the folds are defined shows which one is tail recursive (connecting back to the tail recursion section):
+
 ```haskell
 foldr f a []     = a
 foldr f a (x:xs) = f x (foldr f a xs)     -- NOT tail recursive
@@ -830,7 +1034,7 @@ foldl f a []     = a
 foldl f a (x:xs) = foldl f (f a x) xs     -- tail recursive
 ```
 
-(The slide writes foldr's base case as `= z`; it must be `a`.) `(x:xs)` = head and tail.
+(The slide writes foldr's base case as `= z`; it must be `a`.) `(x:xs)` = head and tail: the pattern splits a list into its first element `x` and the rest `xs`.
 
 - **foldr**: the recursive call is an argument to `f`, so `f` waits on the stack for it. Not tail recursive.
 - **foldl**: the recursive call is the whole result; the new accumulator is computed first. Tail recursive.
@@ -842,9 +1046,11 @@ foldr (-) 0 [1,2,3] = 1 - (2 - (3 - 0))           = 2
 foldl (-) 0 [1,2,3] = ((0 - 1) - 2) - 3           = -6
 ```
 
+Takeaway: for `+` the grouping does not matter; for `-` it does, so foldr and foldl give different answers.
+
 foldr calls `f x acc` (element first), foldl calls `f acc x`; hence `accum x a`. Lazy `foldl` still builds the unevaluated sum; `Data.List.foldl'` forces each step.
 
-"So what?" (p.29): errors found earlier (types), easier reasoning (no hidden state changes), loops without mutable variables (recursion, map, folds), and tail recursion makes that recursion as cheap as a loop.
+**So what?** The lecture's last slide just asks "So what?" (p.29). Pulling the features together: errors found earlier (types), easier reasoning (no hidden state changes), loops without mutable variables (recursion, map, folds), and tail recursion makes that recursion as cheap as a loop.
 
 ### Check yourself
 
@@ -864,15 +1070,19 @@ foldr calls `f x acc` (element first), foldl calls `f acc x`; hence `accum x a`.
 
 [Slides](pdf/dp/logic-prog-lecture-slides-notes.pdf) · 16 slides
 
-**Likely in the exam:** facts, rules and queries (syntax, "if"/"or"/"and", constants vs variables), how a query is proved (unification, backtracking, "not clairvoyant"), writing small rules, tracing tail-recursive `fibtr`, and the expert-system rule format (features p.3, p.7, Fibonacci p.8–10, rules p.11). Prolog: Colmerauer and Roussel, 1970s; Japan's Fifth Generation project, 1980s.
+**Logic programming** is a third way to write programs. Instead of telling the computer the steps to take (as in C or Java) or which functions to compose (as in Haskell), you state facts and rules about a world, then ask questions; the language searches for answers by logical reasoning. It suits problems that are naturally about knowledge and rules, such as diagnosis or marking against a rubric. The language is **Prolog**, created by Colmerauer and Roussel in the 1970s, with roots in lambda calculus (1930s) and Lisp (1950s), and adopted by Japan's Fifth Generation Computer Systems initiative in the 1980s (p.2). Below: the three building blocks (facts, rules, queries), how Prolog finds answers (unification and backtracking), Fibonacci rewritten as a relation, and a real expert system the lecturer uses for marking.
 
 ### Facts, rules and queries
+
+A Prolog program has three kinds of statement. Facts and rules are the program; queries are how you run it.
 
 | Part (p.3) | Meaning |
 | --- | --- |
 | **Facts** | things that are true in the "world" of interest |
 | **Rules** | define relationships among things in the world |
 | **Queries** | inferences that can be computed from the facts and rules |
+
+Facts and rules are written as **predicates**: a name followed by arguments in brackets, such as `man(socrates)`, read "socrates is a man" (p.4–5).
 
 ```prolog
 man(socrates).
@@ -886,8 +1096,11 @@ immortal(X) :- goddess(X).
 immortal(X) :- god(X).
 ```
 
-- Constants are **lower case**; variables start with a **capital**. `%` starts a comment.
-- `:-` reads **"if"**; two clauses with the same head mean **"or"**; `,` in a body means **"and"**.
+- Constants are **lower case**; variables start with a **capital**. `%` starts a comment. Every statement ends with a full stop.
+- `:-` reads **"if"**: `mortal(X) :- human(X).` means "X is mortal if X is human". The part before `:-` is the rule's **head**, the part after is its **body**.
+- Two clauses (statements) with the same head mean **"or"**: X is human if X is a man, or if X is a woman. `,` in a body means **"and"**.
+
+Queries are typed at the `?-` prompt:
 
 ```prolog
 ?- man(sophroniscus).
@@ -899,7 +1112,9 @@ X = sophroniscus.
 true .
 ```
 
-A query without variables answers true/false; with a variable it returns a **binding**, and `;` asks for the next. Facts are tried in written order. `true .` means there may be more alternatives and the user stopped.
+A query without variables answers true/false; with a variable it returns a **binding** (the value Prolog found for the variable), and typing `;` asks for the next one. Facts are tried in written order. `true .` means there may be more alternatives and the user stopped.
+
+How Prolog proves `mortal(socrates)`: it works backwards from the question, turning each rule's body into a new goal to prove, until it reaches a fact.
 
 ```mermaid
 flowchart TD
@@ -911,11 +1126,13 @@ flowchart TD
   F --> T["true"]
 ```
 
-**Not clairvoyant (p.7).** `?- goddess(aphrodite).`, `woman`, `man` and `mortal(aphrodite)` are all `false`: "Aphrodite's father is Uranus, a god. That's the only fact we have about her", and it is not in the program. `false` means "not provable" (closed-world assumption, background), not "proven untrue". Adding `goddess(aphrodite).` makes `immortal(aphrodite)` true.
+**Not clairvoyant.** `?- goddess(aphrodite).`, `woman`, `man` and `mortal(aphrodite)` are all `false`: "Aphrodite's father is Uranus, a god. That's the only fact we have about her", and it is not in the program (p.7). So `false` means "not provable from what I was told", not "proven untrue". This is the **closed-world assumption** (background): anything not stated is treated as false. Adding `goddess(aphrodite).` makes `immortal(aphrodite)` true.
 
 ### Unification and backtracking, worked (not in slides)
 
-Prolog matches a goal against a fact or rule head by **unification**: two terms unify if they are identical, or if variables can be bound to make them identical. A variable unifies with anything; constants only with themselves; compound terms if name and arity match and every argument unifies.
+The previous section showed what Prolog answers; this one shows how. Two mechanisms do all the work: unification (matching) and backtracking (trying the next option when a match fails).
+
+Prolog matches a goal against a fact or rule head by **unification**: two terms unify if they are identical, or if variables can be bound to make them identical. A variable unifies with anything; constants only with themselves; compound terms if name and **arity** (number of arguments) match and every argument unifies.
 
 ```text
 man(X)            = man(socrates)       → X = socrates
@@ -924,7 +1141,7 @@ man(socrates)     = man(plato)          → fail (different constants)
 human(X)          = mortal(X)           → fail (different predicate names)
 ```
 
-If a goal fails, Prolog **backtracks** to the most recent choice and tries the next clause. Trace of `?- human(X).`:
+If a goal fails, Prolog **backtracks**: it goes back to the most recent point where it had a choice and tries the next clause. Trace of `?- human(X).`:
 
 ```text
 clause 1: human(X) :- man(X)
@@ -936,11 +1153,11 @@ clause 2: human(X) :- woman(X)
 no more clauses → no further answers
 ```
 
-So `?- mortal(phaenarete).` fails on `man(phaenarete)`, backtracks to the `woman` clause, and answers `true`. Clauses are tried top to bottom, body goals left to right.
+(`man/1` means "the predicate `man` with 1 argument".) So `?- mortal(phaenarete).` fails on `man(phaenarete)`, backtracks to the `woman` clause, and answers `true`. Clauses are tried top to bottom, body goals left to right.
 
 ### Fibonacci in Prolog
 
-Prolog has no return values: a function becomes a **relation** with an extra result argument. `is` **evaluates arithmetic** (`N1 is N-1`); plain `=` would only bind the unevaluated term `N-1`.
+The lecture now reuses L5's Fibonacci example (0, 1, 1, 2, 3, 5, ...: each number the sum of the two before) to compare Prolog with Haskell. The first difference: Prolog has no return values. A function becomes a **relation** with an extra argument for the result: `fib(N, F)` means "F is the Nth Fibonacci number". `is` **evaluates arithmetic** (`N1 is N-1`); plain `=` would only bind the unevaluated term `N-1`.
 
 **Naive (p.8–9):**
 
@@ -956,9 +1173,9 @@ ERROR: Stack limit (1.0Gb) exceeded
 ERROR:   Stack depth: 39, last-call: 3%, Choice points: 3,485,204
 ```
 
-Two reasons it blows the stack: (1) as in Haskell, each call makes two more, so calls grow exponentially; (2) the facts overlap the general rule (`fib(1, F)` matches both), so each success leaves a **choice point** whose memory cannot be freed. Typing `;` would recurse into negative N. Fix (background): put `N > 1` first in the rule body.
+Two reasons it blows the stack: (1) as in Haskell, each call makes two more, so calls grow exponentially; (2) the facts overlap the general rule (`fib(1, F)` matches both), so each success leaves a **choice point**, a saved "I could still try the other clause here" that backtracking would return to, and its memory cannot be freed. Typing `;` would recurse into negative N. Fix (background): put `N > 1` first in the rule body.
 
-**Tail-recursive (p.10), "compare to the Haskell implementation":**
+**Tail-recursive.** The slide says "compare to the Haskell implementation": the same (current, next) idea as L5's `fib'` (p.10).
 
 ```prolog
 fibtr(0, 0).
@@ -981,11 +1198,11 @@ fibtr(4, F)
 F = 3
 ```
 
-The recursive call is the last goal, so it runs in constant stack (last-call optimisation).
+The recursive call is the last goal, so it runs in constant stack (**last-call optimisation**, Prolog's name for the tail-call trick in L5).
 
 ### "Traditional" AI: expert systems
 
-An expert system encodes a domain expert's knowledge as **condition → action rules** run by a rule engine. The lecturer marks assignments with one built on Prolog (p.11–16). Format: `rule NAME: [COND1, ...] ==> [ACTION1, ...]`.
+Before today's machine-learning AI, "AI" mostly meant **expert systems**: programs that capture a human expert's knowledge as rules and apply them automatically. Prolog was a natural fit. An expert system encodes a domain expert's knowledge as **condition → action rules** run by a rule engine. The lecturer marks assignments with one built on Prolog (p.11–16). Rule format: `rule NAME: [COND1, ...] ==> [ACTION1, ...]`, read "if all the conditions hold, do all the actions".
 
 ```prolog
 rule mA_1: [ fileExists == no ] ==>
@@ -1002,11 +1219,15 @@ rule mA_5: [ fileExists == yes, isYAML == yes,
   [ ..., recommend(score(partA, 'good')), ..., assert(filesOK, yes) ].
 ```
 
+The three actions:
+
 | Action | Effect |
 | --- | --- |
 | `withdraw(X)` | remove any earlier recommendation matching X (`_` matches anything) |
 | `recommend(X)` | propose a score or comment for the marker |
 | `assert(F, V)` | add a new fact, e.g. `filesOK = no`, for later rules |
+
+Read as a decision tree, rules mA_1 to mA_5 check the submission step by step and stop at the first problem:
 
 ```mermaid
 flowchart TD
@@ -1020,8 +1241,8 @@ flowchart TD
   D -- yes --> R5["mA_5: score good, filesOK yes"]
 ```
 
-- **Facts from the rubric (p.13–14).** The marker answers Yes/No questions on a spreadsheet rubric; rules such as `rule rA1y: [ 'A1' == 'Yes' ] ==> [ assert(fileExists, yes) ].` turn answers into facts, and `...comment` rules copy the marker's comments into the feedback. This is forward chaining: asserted facts make further rules fire.
-- **Syntax (p.15).** `:-op(600, xfx, ==>).`, `:-op(610, fx, rule).`, `:-op(620, xfx, <=).` declare operators so rules parse as Prolog terms (`xfx` infix, `fx` prefix; lower priority binds tighter). A headless `:-` is a directive run at load time.
+- **Facts from the rubric (p.13–14).** The marker answers Yes/No questions on a spreadsheet rubric; rules such as `rule rA1y: [ 'A1' == 'Yes' ] ==> [ assert(fileExists, yes) ].` turn answers into facts, and `...comment` rules copy the marker's comments into the feedback. This is **forward chaining**: start from known facts, fire every rule whose conditions hold, and let the newly asserted facts make further rules fire. (Queries in the previous sections worked the other way, backwards from a goal.)
+- **Syntax (p.15).** `:-op(600, xfx, ==>).`, `:-op(610, fx, rule).`, `:-op(620, xfx, <=).` declare operators so rules parse as Prolog terms (`xfx` infix, `fx` prefix; lower priority binds tighter). A headless `:-` is a **directive**: a command run once when the file is loaded.
 - **Matrix (p.16).** Rules are generated from a table: one row per rule, filled columns become conditions (blank = don't care), the mark and comment columns become actions. A table makes it easy to check every combination is covered.
 
 ### Check yourself
@@ -1052,13 +1273,13 @@ P = phaenarete.                                    % backtrack into clause 2
 
 [Slides](pdf/dp/oop-lecture-slides-notes.pdf) · 13 slides
 
-**Likely in the exam:** the four features (abstraction, inheritance, polymorphism, encapsulation) explained with the `Impact` hierarchy, computing `impact()` values, Parnas and information hiding, and the Haskell vs Java comparison (features p.7, examples p.8–11, comparison p.13). Simula (1961) introduced classes vs objects and inheritance.
+**Object-oriented programming** (OO) organises a program around **objects**: bundles of data together with the code that works on that data. A **class** is the template; an object is one instance made from it. OO exists to manage large programs: it lets you describe general concepts, reuse code across related types, and stop other code from tampering with an object's data. Its line runs from Simula (1961, first classes and inheritance) and Smalltalk (1972) to C++ (1985), Java (1995), C# (2000), Swift and Kotlin (p.2). Below: the four features of OO shown on one example (a carbon-footprint calculator), then the lecturer's question of whether OO is really a distinct paradigm, by comparing Haskell and Java.
 
 ### The four features and the Impact example
 
-"The obligatory Fibonacci" as a class (p.5): the constructor `Fib(int i)` computes `n = fib(i)` once (naive recursion) into a `private int n`; outside code only calls `number()`, so `new Fib(10).number()` is 55. OO changes the packaging, not the algorithm.
+The lecture opens with "the obligatory Fibonacci" as a class, to show that OO changes how code is packaged, not the algorithm (p.5). The constructor `Fib(int i)` (the code that runs when an object is created) computes `n = fib(i)` once, using naive recursion, and stores it in a `private int n`; outside code can only call `number()`, so `new Fib(10).number()` is 55.
 
-The four features (p.7): **abstraction, inheritance, polymorphism, encapsulation** (information "hiding"). Running example: a carbon footprint calculator.
+The four features of OO are (p.7): **abstraction, inheritance, polymorphism, encapsulation** (information "hiding"). They are all shown on one running example, a carbon footprint calculator: different activities (driving, flying) each have an environmental impact, computed differently.
 
 ```mermaid
 classDiagram
@@ -1085,7 +1306,9 @@ classDiagram
   Flight <|-- ShortFlight
 ```
 
-**Abstraction (p.8).** "Abstract classes capture a concept", here environmental impact:
+Reading the diagram: arrows with hollow heads point from a subclass to its parent; `+` is public, `-` is private.
+
+**Abstraction.** Abstraction means describing the general idea and leaving out details. "Abstract classes capture a concept", here environmental impact (p.8):
 
 ```java
 public abstract class Impact {
@@ -1093,11 +1316,11 @@ public abstract class Impact {
 }
 ```
 
-An abstract class cannot be instantiated; an abstract method says *what* every impact can do, not *how*. Code elsewhere can work with "an `Impact`".
+An abstract class cannot be instantiated (you cannot make a plain `Impact` object); an abstract method says *what* every impact can do, not *how*. Code elsewhere can work with "an `Impact`" without knowing which kind.
 
-**Inheritance (p.9)** defines **"is a"** relationships: `Driving` is an `Impact`, `Flight` is an `Impact`, `ShortFlight` is a `Flight`. All inherit `impact()`; `Driving` and `Flight` **must implement** it (the base is abstract); `ShortFlight` **inherits Flight's `impact()` unchanged**. Test: is "a ShortFlight is a Flight" true?
+**Inheritance** defines **"is a"** relationships: a subclass gets everything its parent class has (p.9). `Driving` is an `Impact`, `Flight` is an `Impact`, `ShortFlight` is a `Flight`. All inherit `impact()`; `Driving` and `Flight` **must implement** it (the base is abstract); `ShortFlight` **inherits Flight's `impact()` unchanged**. Test for correct use: is "a ShortFlight is a Flight" true?
 
-**Polymorphism (p.10)**: "the same method applies to multiple classes".
+**Polymorphism**: "the same method applies to multiple classes" (p.10). The word means "many forms": one method name, `impact()`, with a different body in each class.
 
 ```java
 public class Driving extends Impact {
@@ -1127,11 +1350,13 @@ for (Impact i : trip) total += i.impact();    // right impact() chosen at run ti
 total = 125.0 + 36.0 = 161.0
 ```
 
-The choice of `impact()` is made at run time from the object's class (dynamic dispatch). Catch (not on slides): `Driving`'s constructor never sets `miles`, so it defaults to 0 and every `Driving` impact is 0.
+The loop only knows it has `Impact`s. Which `impact()` runs is decided at run time from each object's actual class; this is called **dynamic dispatch**. That is the payoff of polymorphism: add a new `TrainJourney` class and the loop needs no change. Catch (not on slides): `Driving`'s constructor never sets `miles`, so it defaults to 0 and every `Driving` impact is 0.
 
-**Encapsulation (p.11)**: "generally attributed to David Parnas, who coined the term **information hiding**". `Flight`'s `len` and `CO2PerMile` are `private`; the only way in is the constructor and `impact()`. So other code cannot put the object into a bad state, and the class can change its representation (km instead of miles) without breaking callers. `Driving`'s fields have no modifier (package-private), so it is not encapsulated. (Strictly, `private` hides fields even from subclasses; the slide's "outside the hierarchy" fits `protected`.)
+**Encapsulation**: "generally attributed to David Parnas, who coined the term **information hiding**" (p.11). It means keeping an object's data private so other code can only reach it through the object's own methods. `Flight`'s `len` and `CO2PerMile` are `private`; the only way in is the constructor and `impact()`. Why it matters: other code cannot put the object into a bad state, and the class can change its representation (km instead of miles) without breaking callers. `Driving`'s fields have no modifier (package-private: visible to any class in the same package), so it is not encapsulated. (Strictly, `private` hides fields even from subclasses; the slide's "outside the hierarchy" fits `protected`.)
 
 ### Is this anything? Haskell vs Java
+
+After listing OO's four features, the lecture asks whether they are really unique to OO. If a functional language can do the same things another way, OO is less of a separate paradigm than it seems. The comparison (p.13):
 
 | Feature (p.13) | Haskell | Java |
 | --- | --- | --- |
@@ -1140,7 +1365,9 @@ The choice of `impact()` is made at run time from the object's class (dynamic di
 | Polymorphism | typeclasses | inheritance |
 | Encapsulation | data | classes |
 
-Three of the four features exist in a functional language via other mechanisms; only inheritance is OO-specific. A typeclass declares functions a type must provide (like an interface), giving abstraction and polymorphism; a `data` type whose constructor a module does not export hides its representation. Sketch (not on slides):
+Takeaway: three of the four features exist in a functional language via other mechanisms; only inheritance is OO-specific.
+
+Those mechanisms in plain words: a **typeclass** declares functions a type must provide (like a Java interface), giving abstraction and polymorphism; a `data` type whose constructor a module does not export hides its representation, giving encapsulation. Sketch (not on slides):
 
 ```haskell
 class Impact a where              -- abstraction
@@ -1169,17 +1396,21 @@ instance Impact Flight where      -- polymorphism: one name, many types
 
 [Slides](pdf/dp/devops-lecture-slides-notes.pdf) · 7 slides
 
-**Likely in the exam:** the definition, Humble's maxim, the five process components (TDD, BDD, CI, CD, monitoring) with their XP origins, a tool for each, and "old concepts, new tools" (definition p.3, components p.4, tools p.5, summary p.7). The pipeline diagram is in L2.
+L2 showed DevOps as a process: a development loop joined to an operations loop. This lecture looks at it as a **technique**: the concrete practices and tools that make that loop run. Traditionally developers wrote code and handed it to a separate operations team to install and run, and problems surfaced late, at the hand-over. DevOps removes the hand-over by automating the whole path from a code change to the running system. Below: the definition and the principle behind it, the five practices it is built from, and the tools for each, with the lecture's point that the ideas are old and only the tools are new.
 
 ### Definition and Humble's maxim
 
-**DevOps**: the "integration of development ('Dev'), deployment, and operations ('Ops') into a single, continuous process" (p.3). It removes the hand-over from developers to a separate operations team: one automated pipeline carries a commit to production, and production data flows back to development.
+Start with what DevOps is, then the one idea that explains why it works.
+
+**DevOps**: the "integration of development ('Dev'), deployment, and operations ('Ops') into a single, continuous process" (p.3). It removes the hand-over from developers to a separate operations team: one automated **pipeline** (a fixed series of automatic steps: build, test, deploy) carries a commit to production, and production data flows back to development.
 
 > "If it hurts, do it more frequently, and bring the pain forward." Jez Humble, *Continuous Delivery*, 2010 (p.2)
 
-Integration and release hurt when done rarely: changes pile up and conflict, and problems surface late, when they are expensive. Doing them often keeps each batch small and easy to trace and forces automation; "bringing the pain forward" means finding problems at commit time, not at release or in production.
+Why: integration and release hurt when done rarely, because changes pile up and conflict, and problems surface late, when they are expensive. Doing them often keeps each batch small and easy to trace and forces automation. "Bringing the pain forward" means finding problems at commit time, not at release or in production.
 
 ### Process components
+
+DevOps is assembled from five practices, most of them borrowed from **XP** (Extreme Programming, an earlier agile method built around testing and frequent integration). Each one is a step in the pipeline (p.4):
 
 | Component (p.4) | Origin | What it means |
 | --- | --- | --- |
@@ -1188,6 +1419,8 @@ Integration and release hurt when done rarely: changes pile up and conflict, and
 | **Continuous Integration (CI)** | XP | when a feature is finished, integrate it into the product |
 | **Continuous Delivery (CD)** | aka Continuous Deployment | when a feature is integrated, deliver it |
 | **Monitoring** | | watch deployed software for performance issues and failures |
+
+Put in order, they form a loop:
 
 ```mermaid
 flowchart LR
@@ -1198,7 +1431,7 @@ flowchart LR
   M -- "problems become new work" --> T
 ```
 
-- **TDD**: failing unit test → just enough code to pass → tidy up; the tests become a safety net.
+- **TDD**: failing unit test → just enough code to pass → tidy up; the tests become a safety net. (A **unit test** checks one small piece of code, such as one method.)
 - **BDD**: the customer, not the developer, defines "done", in near-natural language run automatically. Gherkin example (not on slides):
 
 ```text
@@ -1214,6 +1447,8 @@ Scenario: Short flight
 
 ### Tools and "old concepts, new tools"
 
+Each practice above has standard tools that automate it. The table is mainly for recognising names (p.5):
+
 | Purpose (p.5) | Tools |
 | --- | --- |
 | Build | Make; Ant, Maven, Gradle (Java, Kotlin); Cabal, Stack (Haskell); Rake (Ruby) |
@@ -1225,9 +1460,9 @@ Scenario: Short flight
 | Containerisation | Docker, Kubernetes |
 | Monitoring | Grafana (metrics), Graylog (logs) |
 
-Platforms (p.6): AWS, Azure, Google Cloud, IBM Cloud. Containers package the app with everything it needs so it runs the same on a laptop, in test and in production; Kubernetes manages many containers, hence under both CD and containerisation.
+Platforms: AWS, Azure, Google Cloud, IBM Cloud (p.6). A **container** packages the app with everything it needs so it runs the same on a laptop, in test and in production; Kubernetes manages many containers, hence under both CD and containerisation.
 
-**Summary (p.7).** Concepts are (mostly) old and established: automated testing, continuous integration, deployment and delivery. Tools accelerate them: build automation ("really old!", Make), automated testing tools, configuration management with **hooks** that trigger CI and deployment on a commit or push, containerisation, monitoring. DevOps is old XP practice made continuous by tools: a technique paradigm, like CM.
+**Summary (p.7).** Concepts are (mostly) old and established: automated testing, continuous integration, deployment and delivery. Tools accelerate them: build automation ("really old!", Make), automated testing tools, configuration management with **hooks** (scripts that run automatically when something happens) that trigger CI and deployment on a commit or push, containerisation, monitoring. DevOps is old XP practice made continuous by tools: a technique paradigm, like CM.
 
 ### Check yourself
 
@@ -1247,9 +1482,11 @@ Platforms (p.6): AWS, Azure, Google Cloud, IBM Cloud. Containers package the app
 
 [Slides](pdf/dp/genai-lecture-slides-notes.pdf) · 53 slides
 
-**Likely in the exam:** risks of GenAI in software engineering, each with evidence (Becker 2025, SPACE productivity paradox, CGO pass@1, Lovable security, Goldman ROI, Karpathy), vibe vs agentic coding, and the lecturer's own observations (research p.20–28, observations p.35 and p.49).
+**Generative AI** (GenAI) here means large language models (LLMs) such as GPT or Claude, which generate text, including program code, from a prompt written in plain language. It is the newest candidate for a development paradigm: instead of writing code, you describe it and let a tool write it. The lecture asks whether that actually works, using the lecturer's own experiments and published research. Below: the two styles of AI coding (vibe and agentic), the lecturer's experiments generating Fibonacci and other programs, the research evidence on productivity and correctness, and the overall lessons.
 
 ### Vibe coding vs agentic coding
+
+There are two ways to use GenAI for coding, and the lecture's evidence treats them separately. They differ in how much the tool does on its own and how much the human checks.
 
 **Vibe coding** (Karpathy, Feb 2025): generating code by prompting a GenAI tool and accepting what it produces without reading it: "fully give in to the vibes ... forget that the code even exists", always "Accept All", paste errors back in. He said it is "not too bad for throwaway weekend projects".
 
@@ -1264,11 +1501,15 @@ flowchart LR
   C -- yes --> R["Reports result"]
 ```
 
-**gstack** (p.50–53) is an agentic environment that "resembles a shell": **skills** typed as commands, e.g. `/office-hours` (pushes back on your framing, writes a design doc), `/review` (finds bugs that pass CI but break in production), `/qa` (opens a real browser, reproduces and fixes bugs), `/ship`. The README example mirrors a human process: design review → engineering review → implement (2,400 lines, 11 files, about 8 minutes) → code review → QA → release. A skill is a **Markdown file with YAML front matter** (`name`, `version`, `description`, `allowed-tools`, `triggers`), whose body is a natural-language specification with guardrails ("Review only", "never invent callers to fill a quota").
+Takeaway: vibe coding is one prompt, one answer, no reading; agentic coding is a loop where the AI acts, checks and acts again.
+
+**gstack** is an agentic environment that "resembles a shell" (p.50–53). You type **skills** as commands, e.g. `/office-hours` (pushes back on your framing, writes a design doc), `/review` (finds bugs that pass CI but break in production), `/qa` (opens a real browser, reproduces and fixes bugs), `/ship`. The README example mirrors a human process: design review → engineering review → implement (2,400 lines, 11 files, about 8 minutes) → code review → QA → release. A skill is a **Markdown file with YAML front matter** (a short block of settings at the top: `name`, `version`, `description`, `allowed-tools`, `triggers`), whose body is a natural-language specification with guardrails ("Review only", "never invent callers to fill a quota").
 
 ### The lecturer's experiments
 
-**Try I: fast doubling (p.4–6).** Copilot (GPT-5 mini), prompt "write a program to compute the fibonacci number of an input number", produced Python using **fast doubling**:
+The lecturer tested GenAI on the module's running example, Fibonacci, so the results can be compared directly with the Haskell, Prolog and Java versions from earlier lectures. Speed is described with **big-O notation**: O(n) means the work grows in step with n; O(log n) means it grows much more slowly, by one step each time n doubles.
+
+**Try I: fast doubling (p.4–6).** Copilot (GPT-5 mini), prompt "write a program to compute the fibonacci number of an input number", produced Python using **fast doubling**, a trick based on these two identities:
 
 ```text
 Fib(2n)   = Fib(n) * [2*Fib(n+1) - Fib(n)]
@@ -1291,6 +1532,8 @@ def fib_fast_doubling(n: int):
 
 Worked example: F(10) needs (F5, F6) = (5, 8); c = 5 × (16 − 5) = 55, d = 25 + 64 = 89; 10 is even → (55, 89), so F(10) = 55. It halves n each step (O(log n)) but is "incomprehensible to a non-Python programmer", and for n = 10000 it took 0.028 s, "about the same as my tail-recursive Haskell" (0.03 s, O(n)).
 
+The remaining experiments, one line each:
+
 | Experiment | One-line outcome |
 | --- | --- |
 | Try II, naive algorithm (p.7–9) | Copilot "has a conversation with itself, like a five-year-old might"; "gone beyond my requirements, but still useful" |
@@ -1302,13 +1545,17 @@ Worked example: F(10) needs (F5, F6) = (5, 8); c = 5 × (16 − 5) = 55, d = 25 
 | Agent, push to GitHub (p.41–43) | Many tool calls and multiple-choice questions instead of asking "where is the repository?" |
 | Agent, Python/Java/Haskell (p.44–48) | All the same O(n) loop; Haskell used bang patterns (`!` forces lazy evaluation) and a `parseIndex` where `read` would do |
 
+(**Caching** = storing results already computed so they need not be recomputed. A **race condition** is a bug where two threads update the same data at once; `synchronized` lets only one in at a time.)
+
 The agent's loop is the L5 tail recursion as iteration: `(previous, current) → (current, previous + current)` while `remaining` counts down.
 
 **Observations on agentic coding (p.49):** all implementations use the same O(n) algorithm; interactions are verbose and unhelpful; agents are compared to pair programmers but behave more like **"think aloud"**, narrating their reasoning rather than conversing; steep learning curve.
 
 ### Research evidence
 
-**Becker et al. 2025 (p.25).** Randomised controlled trial: **16** experienced developers, **246** tasks in mature projects they knew (about 5 years' experience), each task randomly allowed or forbidden AI (mainly Cursor Pro with Claude 3.5/3.7 Sonnet).
+The experiments are one person's anecdotes. The lecture backs them with published studies on three questions: does AI make developers faster, does it make them more productive overall, and is the code correct?
+
+**Becker et al. 2025: speed (p.25).** A **randomised controlled trial** (RCT: tasks randomly assigned to "AI allowed" or "AI forbidden", so the only systematic difference is the AI): **16** experienced developers, **246** tasks in mature projects they knew (about 5 years' experience), mainly using Cursor Pro with Claude 3.5/3.7 Sonnet.
 
 ```text
              change in completion time
@@ -1319,9 +1566,9 @@ actual       +19%   ██████████████████      
 
 On a 60-minute task: forecast 45.6 min, perceived 48.0 min, actual 71.4 min, a 23.4-minute gap between belief and reality. AI slowed experts down while they felt faster, so self-reported productivity is unreliable.
 
-**Afroz et al. 2025, SPACE (p.26).** Survey of **415** practitioners. SPACE = **S**atisfaction and well-being, **P**erformance, **A**ctivity, **C**ommunication and collaboration, **E**fficiency and flow. Limited overall productivity change; the **productivity paradox**: developers become faster but do not necessarily create better software or feel more fulfilled. More activity can coexist with no gain in performance or satisfaction.
+**Afroz et al. 2025, SPACE: overall productivity (p.26).** Survey of **415** practitioners. SPACE is a framework that measures developer productivity on five dimensions rather than one: **S**atisfaction and well-being, **P**erformance, **A**ctivity, **C**ommunication and collaboration, **E**fficiency and flow. Result: limited overall productivity change, and the **productivity paradox**: developers become faster but do not necessarily create better software or feel more fulfilled. More activity can coexist with no gain in performance or satisfaction.
 
-**Chain of Grounded Objectives, CGO (Yeo, Hwang, Ma 2025, p.27–28).** **pass@1** = percentage of problems whose first generated solution passes all tests (background definition).
+**Chain of Grounded Objectives, CGO (Yeo, Hwang, Ma 2025, p.27–28): correctness.** CGO is a prompting technique meant to make an LLM's code more correct. It is measured with **pass@1** = percentage of problems whose first generated solution passes all tests (background definition). HumanEval, MBPP and LiveCodeBench are standard sets of programming problems with tests; the "+" versions have harder tests.
 
 | GPT-3.5-Turbo, pass@1 | HumanEval | MBPP-sanitized | HumanEval+ | MBPP+ |
 | --- | --- | --- | --- | --- |
@@ -1330,6 +1577,8 @@ On a 60-minute task: forecast 45.6 min, perceived 48.0 min, actual 71.4 min, a 2
 | Self-Pseudo | 75.4 | 85.4 | 69.1 | 72.2 |
 | CGO | 74.6 | 86.0 | 68.5 | 73.7 |
 
+(Background, not defined on the slides: zero-shot CoT asks the model to "think step by step" without examples; Self-Pseudo has it write pseudocode first.)
+
 ```text
 HumanEval, GPT-3.5:  CGO 74.6 − direct 71.6 = +3.0 points (Self-Pseudo, 75.4, is higher)
 HumanEval+ (harder tests): every approach drops 3–7 points
@@ -1337,15 +1586,17 @@ LiveCodeBench, LLaMA3.1-70B: CGO 49.0 − direct 41.5 = +7.5, still fails about 
 LiveCodeBench, GPT-3.5: best 40.8 → about 59% wrong on the first try
 ```
 
-Clever prompting buys a few points; generated code must still be tested.
+Takeaway: clever prompting buys a few points; generated code must still be tested.
 
 **One-liners.**
 
 - Security (p.23): **170 of 1,645** Lovable-generated web apps (about 1 in 10) had the **same critical flaw**; a generator repeats mistakes at scale.
-- ROI (p.24): Goldman Sachs restricted Claude Code and GitHub to engineers only.
-- Karpathy (p.21): hand-wrote his LLM project; agents were "net unhelpful", "possibly the repo is too far off the data distribution".
+- ROI (return on investment, p.24): Goldman Sachs restricted Claude Code and GitHub to engineers only.
+- Karpathy (p.21): hand-wrote his LLM project; agents were "net unhelpful", "possibly the repo is too far off the data distribution" (unlike the code the model was trained on).
 
 ### Overall lessons
+
+Pulling the experiments and research together, each claim about GenAI coding is backed by something from the lecture:
 
 | Claim | Evidence from the lecture |
 | --- | --- |
