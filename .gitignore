@@ -14,3 +14,8 @@ __pycache__/
 2026-27/SEM1/CS6451 - Advanced Software Design/Past Papers/
 # Duplicate of Report/Brief/report_template.docx
 2026-27/SEM1/CS5707 - SE Development Paradigms/Report/report_template.docx
+
+# GHC build output
+*.hi
+*.o
+2026-27/SEM1/CS5707 - SE Development Paradigms/Practice/Fib
