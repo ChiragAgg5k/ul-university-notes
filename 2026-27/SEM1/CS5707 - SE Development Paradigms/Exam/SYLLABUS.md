@@ -6,8 +6,8 @@
 | --- | --- |
 | When | Wed 9 Dec, 16:00, Schuman SG15/16/17 |
 | Weight | 50% of the module |
-| Format | About 25 questions covering topics addressed in lectures (overview slides p.11). Length and question style not stated: check Brightspace |
-| Strategy | Broad, not deep: every lecture gets questions. Short answers, roughly 3 minutes each |
+| Format | **25 multiple-choice questions** covering topics addressed in lectures (overview slides p.11) |
+| Strategy | Broad, not deep: every lecture gets questions. MCQ rewards recognising the right term, the difference between close options and what a code snippet returns; you do not write long answers |
 
 Priority: **★★★** worked answers (trace, write, choose), do first · **★★** compare and explain · **★** definitions and lists, skim last.
 

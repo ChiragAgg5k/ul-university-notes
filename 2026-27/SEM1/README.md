@@ -24,7 +24,7 @@ Snapshot taken on Mon 9 November 2026 (Week 10) from Brightspace dropboxes, anno
 | Fri 11 Dec, 09:30 (provisional) | CS6451 | Project interview, Group 1: run both the monolith and the microservices version at the start ([Lecture M notes](CS6451%20-%20Advanced%20Software%20Design/Class%2012/README.md)) | part of the assignment | prepare both builds to start from one command each |
 | Before about 7 Dec | CSIS Project | Supervisor's low-code/no-code MOOC on Edvance (about 6 hours, 5 modules, quizzes); [project notes](../CSIS%20Project/README.md) | n/a | **done**: completed Wed 25 Nov, course total 97%, final quiz 20/20, status Complete; Open Badge claimed on Bestr Thu 26 Nov (issued by the Università di Torino) |
 | Wed 2 Dec | CSIS Project | Email Prof. Margaria in the "Wave backend" thread, cc Gabriel: MOOC done, ask to meet in the week of 7 Dec | n/a | **sent Wed 2 Dec**, offering Mon 7, Tue 8 or Fri 11 after 12:00; awaiting reply |
-| Thu 3 Dec | SE Evolution | Collect the workshop payment voucher from Dr Salim Saay, office CS 2-005 (approved Wed 2 Dec), and tell the classmates who attended the 25 Nov workshop | n/a | calendar reminder set for 10:00 |
+| Fri 4 Dec | SE Evolution | Collect the workshop payment voucher from Dr Salim Saay, office CS 2-005 (approved Wed 2 Dec), and tell the classmates who attended the 25 Nov workshop | n/a | collected Fri 4 Dec |
 | Mon 8 Feb 2027, 15:00 | CSIS Project | Signed Project Details Form: confirm the supervisor, describe the project area in at most 500 words within a Software Engineering core area (Wave fits "Cloud and Distributed Systems" and "DevOps and Software Delivery"), and sign the three declarations (electronic signature is fine). Date confirmed on the Brightspace dropbox 20 Nov; the Software Engineering guidance sets no earlier deadline | n/a | [form started](../CSIS%20Project/Project%20Details%20Form%20-%20Chirag%20Aggarwal%20(26253925).docx) 20 Nov with name, ID, course and supervisor; still to do: working title, description in your own words, the three signed declarations, and the supervisor's signature at the December meeting |
 
 ## Exams
@@ -39,7 +39,7 @@ From the final Autumn 2026/27 timetable on [timetable.ul.ie](https://www.timetab
 
 Software Design exam format (Lecture M, 25 Nov): 2 hours, pen and paper; answer Q1 (12 marks) and any two of Q2–Q5 (14 each), out of 40; one question is likely on the Interceptor pattern. A paper dictionary is allowed.
 
-**Exam plan and revision sheets: <https://claude.ai/artifact/CPdxagCKT9WxyvxNGhP4EW>** (made 1 Dec; day-by-day plan to 15 Dec, then per module a lecture plan with slide links, a formula or key-terms sheet and a practice sheet). Copies of the sheets are in each module's `Exam/REVISION.md`; Dev Paradigms exam: about 25 questions, 50% of the module.
+**Exam plan and revision sheets: <https://claude.ai/artifact/CPdxagCKT9WxyvxNGhP4EW>** (made 1 Dec; day-by-day plan to 15 Dec, then per module a lecture plan with slide links, a formula or key-terms sheet and a practice sheet). Copies of the sheets are in each module's `Exam/REVISION.md`; Dev Paradigms exam: 25 multiple-choice questions, 50% of the module.
 
 ## Rough preparation plan
 
