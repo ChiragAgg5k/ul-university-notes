@@ -2235,7 +2235,21 @@ Every directive and routine from this lecture in one table, for revision.
 
 ### Check yourself
 
-**Q1.** In the `SharedValueExample`, what can Thread B print without locks, and what changes with a `ReentrantLock`? Does the lock guarantee B prints 20?
+**Q1.** The `SharedValueExample`:
+
+```java
+private static int i = 10;                        // shared
+Thread threadA = new Thread(() -> {
+    System.out.println("ThreadA reads i: " + i);
+    sleep(100);
+    i = 20;
+});
+Thread threadB = new Thread(() -> System.out.println("ThreadB reads i: " + i));
+threadA.start();
+threadB.start();
+```
+
+What can Thread B print? Now wrap A's read–sleep–write and B's print in `lock.lock(); try { ... } finally { lock.unlock(); }` with a shared `ReentrantLock`. What changes, and does the lock guarantee B prints 20?
 
 **Answer.** Without locks, B can read i while A is asleep between reading and writing, so it prints 10 (stale) or 20 depending on timing: a race condition. With the lock, A's read–sleep–write is a critical section: if A holds the lock, B blocks at `lock.lock()` until A unlocks after writing 20, so B prints 20. It does not guarantee 20: if B acquires the lock first it prints 10. The lock gives mutual exclusion (atomicity), not ordering; ordering needs something like `join()`. The lock is acquired just before the critical section and released in `finally`.
 
