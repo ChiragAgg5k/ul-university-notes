@@ -1,7 +1,142 @@
 # Dev Paradigms
 
-Exam Wed 9 Dec, 16:00 · 50% · about 25 short questions ([Assessment slide](pdf/dp/overview-lecture-slides-notes.pdf#page=11)).
-Answer each in 2–4 lines, using the slides' own words. "(not in slides)" marks anything added.
+Exam Wed 9 Dec, 16:00 · 50% · 25 multiple-choice questions ([Assessment slide](pdf/dp/overview-lecture-slides-notes.pdf#page=11)). Start with the mock paper below: the lecturer said the final will be exactly like it.
+The practice questions further down are for understanding; answer each in 2–4 lines, using the slides' own words. "(not in slides)" marks anything added.
+
+## ★ Mock MCQ paper (super important)
+
+> **Do this first, and more than once.** The lecturer said the final exam will be exactly like this paper, possibly with the same questions.
+
+The lecturer put this draft paper on screen in class on 9 Nov and said the final exam will be exactly like it: 25 multiple-choice questions, 1 point each. The photos cover Q1–Q20 only; Q21–Q25 (probably DevOps and generative AI) are missing.
+
+Cover the answer, pick a letter, then check. **Sure** means the notes back the answer directly. **Likely** means it is the best reading but the wording leaves room.
+
+### M1 · Software paradigm
+
+A "software paradigm" is: A. a pattern or model for software development · B. a style of programming, such as functional or logic · C. supported by a programming language, such as Haskell for functional programming · D. all of the above.
+
+**Answer.** **D**, sure. In this module a paradigm is a pattern for developing software: a process, a technique, or the conceptual model behind a language. A, B and C each describe one of those. ([L1 p.18](pdf/dp/overview-lecture-slides-notes.pdf#page=18))
+
+### M2 · Medical device process
+
+Which process model is **not** appropriate for medical device software? A. V-model · B. Waterfall · C. Scrum · D. Spiral · E. any model can be adapted to medical device development.
+
+**Answer.** **E**, likely. The MRI scanner example shows that even Scrum works in a regulated setting once quality-assurance checks are added (R-Scrum). Waterfall and V-model are the traditional fit, and Spiral is risk-driven, so none of them is ruled out.
+
+### M3 · Configuration management
+
+Which artifact should **not** be under configuration management? A. program source code · B. product requirements · C. design documents · D. server logs.
+
+**Answer.** **D**, sure. Configuration management tracks what you build and change: requirements, designs and code, so a feature can be traced to its requirement. Server logs are output the running system produces, not part of the product.
+
+### M4 · File versioning
+
+File versioning… A. keeps track of versions of individual files (that might comprise a configuration) · B. keeps track of changes made to individual files, which together comprise a version of a configuration · C. keeps track of versions of a configuration and the specific version of each file · D. assigns a unique identifier to a configuration · E. all of the above.
+
+**Answer.** **A**, sure. RCS and SCCS version each file on its own; the configuration (which file versions belong together) is kept elsewhere by hand. C and D describe commit versioning, and B describes change sets.
+
+### M5 · Commit versioning
+
+Commit versioning… A. keeps track of versions of individual files that comprise a configuration · B. keeps track of versions of a configuration · C. assigns a unique identifier to a version of a configuration · D. all of the above.
+
+**Answer.** **D**, sure. Commit versioning builds on file versioning: it still versions the files, but it also records the configuration (the commit) and gives each commit a unique number.
+
+### M6 · Change set versioning
+
+Change set versioning… A. keeps track of changes made to each file of a configuration · B. records the specific changes applied to versions of files in a given version of a configuration, to obtain a new version of a configuration · C. can produce a new version of a configuration by applying a subset of changes · D. all of the above.
+
+**Answer.** **D**, sure. A change set is the set of changes that turns one configuration into another. Because it is independent of any one snapshot, you can in theory apply just some change sets, though in practice they are usually applied in order.
+
+### M7 · Local repository
+
+Which source code control systems include a **local** copy of the version repository? A. RCS · B. SCCS · C. Git · D. all of the above.
+
+**Answer.** **D**, likely. Git is distributed, so every workspace holds a full local repository. RCS and SCCS also keep their history in files next to your working copy (for example an `RCS/` folder), with no server at all. The trap is to pick only Git. (RCS/SCCS storage detail: not in slides.)
+
+### M8 · Where formal specification fits
+
+Which lifecycle phase does **not** typically involve formal specification? A. requirements acquisition · B. system specification · C. architecture design · D. detailed design · E. none of the above.
+
+**Answer.** **A**, sure. The revised waterfall splits analysis into acquisition (gathering requirements from stakeholders in their own words, which is informal) and specification (stating them precisely). Formal methods start at specification and carry into design. ([L4 p.4](pdf/dp/formal-methods-lecture-slides-notes.pdf#page=4))
+
+### M9 · Validation or verification
+
+Formal specifications **primarily** support: A. requirements validation ("are we building the right thing?") · B. requirements verification ("are we building the thing right?") · C. both · D. neither.
+
+**Answer.** **B**, likely. A formal spec has a precise meaning, so you can prove a design or program meets it. That is verification. Checking that the spec matches what users actually want (validation) still needs people. The word "primarily" points to B over C.
+
+### M10 · Not a functional feature
+
+Which is **not** typically a feature of functional programming languages? A. referential transparency · B. first-class functions · C. tail call optimisation · D. higher-order functions · E. local (static) state variables.
+
+**Answer.** **E**, sure. A static variable keeps state that changes between calls, so the same call can return different results. That breaks referential transparency. A–D are all on the functional features list.
+
+### M11 · Referential transparency
+
+Which does **not** violate referential transparency? A. modifiable global variables · B. functions with side effects · C. assignment after definition (changing a variable's value) · D. local variables that "shadow" global variables · E. all of the above.
+
+**Answer.** **D**, sure. Shadowing creates a new name in an inner scope; nothing is changed, so every name still means one value where it is used. A, B and C all change a value after it is defined, so `y` no longer always equals `f(x)`.
+
+### M12 · Tail call optimisation
+
+Tail call optimisation… A. enables recursion to replace iteration · B. enables higher-order functions · C. facilitates global state · D. eliminates side effects · E. all of the above.
+
+**Answer.** **A**, sure. When the recursive call is the last action, the compiler reuses the stack frame, so recursion runs in constant space like a loop. This is why Scheme's `eternity` runs forever while C's crashes with a segmentation fault.
+
+### M13 · Higher-order functions
+
+Higher-order functions are functions that… A. take functions as arguments · B. are anonymous · C. are recursive · D. all of the above.
+
+**Answer.** **A**, sure. Examples are `map` and `foldr`. Anonymous functions (lambdas) are a separate idea.
+
+### M14 · Missing from Java
+
+Which functional programming feature is **not** implemented in Java? A. anonymous functions · B. tail call optimisation · C. higher-order functions · D. all of the above.
+
+**Answer.** **B**, sure. Java 8 added lambdas (anonymous functions) and lets methods take functions as arguments, for example through streams. The JVM does not perform tail call optimisation, so deep recursion in Java still overflows the stack. (Java detail: not in slides.)
+
+### M15 · Not declarative
+
+Which does **not** follow a declarative programming paradigm? A. SQL · B. Prolog · C. Lisp · D. HTML · E. none of the above (all are declarative).
+
+**Answer.** **C**, likely. SQL, Prolog and HTML describe *what* you want (a result set, facts and rules, a page structure) and leave the *how* to the system. Lisp is a functional language, but it allows assignment and side effects and is written as step-by-step function calls. If the lecturer counts all functional languages as declarative, the answer would be E, so this is the weakest answer here.
+
+### M16 · Prolog rule
+
+What does `human(X) :- man(X).` mean in Prolog? A. if X is a man, X is a human · B. all humans are men · C. women are not human · D. gods are not human · E. all of the above.
+
+**Answer.** **A**, sure. `:-` reads "if": X is human if X is a man. It says nothing about women or gods; that is the closed-world trap in B–D. ([L6 p.5](pdf/dp/logic-prog-lecture-slides-notes.pdf#page=5))
+
+### M17 · Prolog variable
+
+In the Prolog query `?- mortal(Z).`, Z… A. is a variable · B. gets "unified" with any value that satisfies "Z is mortal" · C. is true for any value v defined by a rule `mortal(v).` · D. all of the above.
+
+**Answer.** **D**, likely. Z is a variable because it starts with a capital letter. Prolog unifies it with each value it can prove mortal, and `;` asks for the next one. C is a loose way of saying the same thing.
+
+### M18 · Not an OO feature
+
+Which is **not** a feature of object-oriented programming? A. inheritance · B. encapsulation · C. referential transparency · D. abstraction · E. none of the above.
+
+**Answer.** **C**, sure. The four OO features are abstraction, inheritance, polymorphism and encapsulation. Referential transparency is a functional feature, and OO objects change state all the time.
+
+### M19 · Not inheritance
+
+Which is **not** related to inheritance? A. it enables polymorphism · B. it supports reuse · C. it is a form of abstraction · D. it models "part-of" relationships · E. all of the above.
+
+**Answer.** **D**, sure. Inheritance models **is a** (ShortFlight is a Flight). "Part of" is composition or aggregation: a wheel is part of a car, not a kind of car.
+
+### M20 · Polymorphism
+
+Polymorphism… A. allows the same method to be applied to instances of sub-classes · B. enables different behaviour with the same interface · C. is a form of abstraction · D. all of the above.
+
+**Answer.** **D**, sure. `impact()` is called the same way on Driving and Flight but computes differently in each. The caller works with the abstract `Impact` without knowing which one it has.
+
+### Patterns in this paper
+
+- About one question in three ends in "all of the above" or "none of the above". Check each option on its own before choosing it.
+- "Not" questions (2, 3, 8, 10, 14, 15, 18, 19) are where marks get lost. Underline the "not" first.
+- Every lecture gets 2–4 questions, each testing one definition or distinction: file vs commit vs change set, validation vs verification, is-a vs part-of.
+
 
 ## Lecture plan
 
