@@ -365,7 +365,7 @@ Define both, one example each. Concurrency on a single core?
 - Lab 1: `static synchronized` sum → concurrent, not parallel
 
 ### Q2 · Three challenges
-Name them, two sub-issues each.
+Name the three challenges every parallel design must solve (L1 p.19), and give two sub-issues for each.
 
 **Answer.**
 
