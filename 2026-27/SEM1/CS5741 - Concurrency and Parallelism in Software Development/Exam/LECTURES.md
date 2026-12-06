@@ -1492,12 +1492,12 @@ The earlier lectures treated "processors" as interchangeable boxes. Real hardwar
 
 A **core** is one independent processing unit that can run its own stream of instructions. Multi-core puts several of them, with private and shared cache and an **interconnect** (the wiring that lets them talk), on one chip. Why not just one faster core? Because more cores at a moderate clock do more work per watt than one faster core (p.5–7): pushing one core's speed up costs disproportionately more power and heat. The designs differ in whether the cores are alike and who is in charge:
 
-| (p.9–12) | SMP | AMP | Heterogeneous | ARM big.LITTLE |
+| (p.9–12) | SMP (Symmetric MultiProcessing) | AMP (Asymmetric MultiProcessing) | Heterogeneous | ARM big.LITTLE (ARM: Advanced RISC Machines) |
 | --- | --- | --- | --- | --- |
-| Cores | identical | may differ; roles differ (master–slave) | different kinds: CPU, GPU, FPGA | big (A73, fast) and LITTLE (A53, efficient) |
+| Cores | identical | may differ; roles differ (master–slave) | different kinds: CPU (Central Processing Unit), GPU (Graphics Processing Unit), FPGA (Field-Programmable Gate Array) | big (A73, fast) and LITTLE (A53, efficient) |
 | Who schedules | any core, one OS | master core | runtime or programmer per device | switches cores by load |
 | Memory | shared | not necessarily shared | often separate per device | cache-coherent interconnect |
-| Programming | easy (standard threads) | harder (match task to core) | hardest (CUDA, OpenCL) | OS scheduler handles it |
+| Programming | easy (standard threads) | harder (match task to core) | hardest (CUDA: Compute Unified Device Architecture; OpenCL: Open Computing Language) | OS scheduler handles it |
 | Example | Intel/AMD desktop CPU | embedded controller | CPU + GPU workstation | phone: LITTLE for music, big for games |
 
 SMP stands for symmetric multiprocessing (all cores equal), AMP for asymmetric (cores have different roles). Takeaway: the more the cores differ, the better the power and performance can be tuned, and the harder the programming.

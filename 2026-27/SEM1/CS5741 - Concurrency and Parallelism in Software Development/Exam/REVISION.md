@@ -202,10 +202,10 @@ flowchart TD
 
 Key: [SMP/AMP p.9](pdf/cc/lecture-7-w08-multi-core-architectures.pdf#page=9) · [Shared memory p.14](pdf/cc/lecture-7-w08-multi-core-architectures.pdf#page=14) · [Distributed p.16](pdf/cc/lecture-7-w08-multi-core-architectures.pdf#page=16) · [ExecutorService p.29](pdf/cc/lecture-7-w08-multi-core-architectures.pdf#page=29)
 
-- SMP: identical cores, shared memory, one OS
-- AMP: master–slave, specialised cores
-- Heterogeneous: CPU (control) + GPU/FPGA (data)
-- ARM big.LITTLE: performance + efficiency cores
+- SMP (Symmetric MultiProcessing): identical cores, shared memory, one OS
+- AMP (Asymmetric MultiProcessing): master–slave, specialised cores
+- Heterogeneous: CPU (control) + GPU/FPGA (Field-Programmable Gate Array) (data)
+- ARM (Advanced RISC Machines; RISC = Reduced Instruction Set Computer) big.LITTLE: performance + efficiency cores
 
 ```text
 Shared                 Distributed              Hybrid
