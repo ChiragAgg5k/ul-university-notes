@@ -1,4 +1,4 @@
-Practice questions in the style of Quiz 2, which "mimics the final exam": four options, one correct, one point each. 41 questions across all ten lectures. Click an option to check it.
+Practice questions in the style of Quiz 2, which "mimics the final exam": four options, one correct, one point each. 41 questions across all ten lectures, then 23 on the labs (Q42–Q64). Click an option to check it.
 
 ## L1 · Overview and terminology
 
@@ -450,3 +450,237 @@ What do two threads of the same process share?
 - d) Everything, including registers
 
 **Answer.** b. That is why a shared global like `i` can race, while local variables (on each thread's stack) cannot.
+
+## Labs
+
+The Review lecture says the exam covers **all labs**. These questions use the code handed out in each lab. Full walkthrough: the Labs tab.
+
+### Q42
+Lab 1, `SeqAndConcurrentSum`: two threads each call `addRange`, declared `private static synchronized void addRange(int[] array, int start, int end)`, which adds its half of the array to a shared `static long sum`. What happens?
+
+- a) The sum is wrong because the threads race on `sum`
+- b) The sum is correct, and it runs about twice as fast as the sequential loop
+- c) The sum is correct, but the threads run one after the other, so there is no speedup
+- d) The program deadlocks, because both threads need the same lock
+
+**Answer.** c. `static synchronized` locks the class for the whole loop, so only one thread is inside `addRange` at a time. That is concurrent but not parallel. The lock does prevent the race, so the total is right.
+
+### Q43
+Lab 1, same code: you remove `synchronized` from `addRange`. What is the most likely result?
+
+- a) Correct sum, faster run
+- b) A wrong sum that can change from run to run
+- c) A compile error, because a static field needs a lock
+- d) A deadlock
+
+**Answer.** b. `sum += array[i]` is read, add, write. Two threads can read the same old value, and one update is lost: a race condition. The right fix is a local sum per thread, added to the total once.
+
+### Q44
+Lab 1, `ParallelSum`: an array of 100,000,000 elements and `THRESHOLD = 100_000`, halving each time. How many leaf tasks are created?
+
+- a) 1000
+- b) 1024
+- c) 512
+- d) 2048
+
+**Answer.** b. 100,000,000 / 2⁹ = 195,312 > 100,000, and / 2¹⁰ = 97,656 ≤ 100,000. Depth 10, so 2¹⁰ = 1024 leaves. Not 1000: halving always gives a power of 2.
+
+### Q45
+Lab 1, `SumTask.compute()` does `leftTask.fork(); long rightResult = rightTask.compute(); long leftResult = leftTask.join();`. Why call `compute()` on the right task instead of forking it too?
+
+- a) `compute()` is required before `join()` can be called
+- b) The current thread does useful work on the right half instead of idling while it waits
+- c) Forking both halves would cause a race condition
+- d) `RecursiveTask` can only fork one subtask
+
+**Answer.** b. The left half goes to the pool (another worker can steal it), and the current thread computes the right half itself, then joins. Forking both and joining also works, but wastes the current thread.
+
+### Q46
+Lab 2: the temperature program computes the average of all readings and multiplies the matrix by itself. The two computations do not depend on each other. Running them at the same time is an example of:
+
+- a) Data parallelism
+- b) Task parallelism
+- c) Pipelining
+- d) SIMD
+
+**Answer.** b. Two different computations at the same time is task (functional) parallelism. Splitting each computation's rows across threads would be data parallelism.
+
+### Q47
+Lab 3, `ParallelMergeSort`: below `SEQ_THRESHOLD = 1 << 14` the subarray is sorted with `Arrays.sort` instead of being split further. Which Foster step is this?
+
+- a) Partitioning
+- b) Communication
+- c) Agglomeration
+- d) Mapping
+
+**Answer.** c. Grouping small tasks into bigger ones to cut overhead is agglomeration. Splitting into halves is partitioning, the merge is communication, and the Fork/Join pool assigning tasks to threads is mapping.
+
+### Q48
+Lab 3: `SortTask` extends `RecursiveAction`, while Lab 1's `SumTask` extends `RecursiveTask<Long>`. Why?
+
+- a) `RecursiveAction` is faster for arrays
+- b) Sorting works in place and returns nothing; the sum must return a value
+- c) `RecursiveAction` can use `invokeAll`, `RecursiveTask` cannot
+- d) `RecursiveTask` only works with `ForkJoinPool.commonPool()`
+
+**Answer.** b. `RecursiveAction.compute()` returns `void`; `RecursiveTask<V>.compute()` returns a `V`. Both can use `fork`, `join` and `invokeAll`.
+
+### Q49
+Lab 3: in parallel merge sort, which part limits the speedup most, however many threads you have?
+
+- a) Sorting the leaves with `Arrays.sort`
+- b) Creating the tasks
+- c) The final merge of the two largest halves, done by one thread in O(n)
+- d) Choosing `mid`
+
+**Answer.** c. The top-level merge runs on a single thread over the whole array: a serial step, so by Amdahl it caps the speedup.
+
+### Q50
+Lab 4, `DeadlockDemo`: thread 1 locks `lock1` then `lock2`; thread 2 locks `lock2` then `lock1`, each sleeping 50 ms in between. Which change removes the deadlock?
+
+- a) Increase the sleep to 500 ms
+- b) Make both threads acquire `lock1` first, then `lock2`
+- c) Make both locks `volatile`
+- d) Start thread 2 before thread 1
+
+**Answer.** b. A fixed lock order removes the circular wait, one of the four conditions deadlock needs. Changing the sleep or start order only changes the timing; the deadlock can still happen.
+
+### Q51
+Lab 4, `LivelockDemo`: two threads keep "offering" their resource, setting their own flag to `false` and the other's to `true`, in a loop that runs while either flag is `true`. What do you observe?
+
+- a) Both threads block forever and nothing more is printed
+- b) The threads keep running and printing, but neither ever finishes
+- c) One thread finishes and the other starves
+- d) The program ends after one exchange
+
+**Answer.** b. One of the flags is always `true`, so the loops never end. The threads are active (printing every 100 ms) but make no progress: livelock. In a deadlock they would be blocked and silent.
+
+### Q52
+Lab 4, `StarvationDemo`: the greedy thread does `synchronized (lock) { Thread.sleep(10000); }`. Why can't the normal thread get the lock during those 10 s?
+
+- a) `Thread.sleep` keeps the monitor; only `wait()` releases it
+- b) `sleep` raises the greedy thread's priority
+- c) The normal thread was never started
+- d) `synchronized` blocks are fair, so the first thread keeps the lock
+
+**Answer.** a. A sleeping thread still holds every lock it owns. The handout's hint for the fix is `new ReentrantLock(true)`, a fair lock that serves the longest-waiting thread; keeping critical sections short also helps. `synchronized` gives no fairness guarantee.
+
+### Q53
+Lab 5: the grayscale filter is parallelised with 4 threads and 4 equal row chunks fixed before the run, and again with a `ForkJoinPool(4)` handing out chunks of up to 100 rows as threads become free. These are:
+
+- a) Dynamic, then static scheduling
+- b) Static, then dynamic scheduling
+- c) Both static scheduling
+- d) Real-time, then static scheduling
+
+**Answer.** b. Fixing the assignment before execution is static (block) scheduling. Assigning chunks at run time to whichever thread is free (work stealing) is dynamic.
+
+### Q54
+Lab 5: every pixel costs the same to convert. What do you expect when comparing the two versions?
+
+- a) Dynamic scheduling is always much faster
+- b) Static is already balanced, so dynamic gains little and adds task overhead
+- c) Static fails because threads write the same pixels
+- d) Dynamic needs a lock on every pixel
+
+**Answer.** b. Dynamic scheduling pays off when chunk costs vary. With uniform work, 4 equal chunks are already balanced, and extra tasks only add overhead. Each pixel is written by one thread, so no lock is needed in either version.
+
+### Q55
+Lab 6: the sequential matrix multiplication has three nested loops over n. With P threads in the Fork/Join version, its time complexity is:
+
+- a) Still O(n³) work; the run time is about O(n³ / P) plus overhead
+- b) O(n²), because the threads remove one loop
+- c) O(n³ · P)
+- d) O(n log n)
+
+**Answer.** a. Parallelism shares the same O(n³) work across P threads; dividing by a constant doesn't change the Big-O class.
+
+### Q56
+Lab 6: 95% of the matrix multiplication can be parallelised (f = 0.95). What is Amdahl's speedup on 4 processors?
+
+- a) 3.85
+- b) 3.48
+- c) 3.80
+- d) 4.00
+
+**Answer.** b. S = 1 / (0.05 + 0.95/4) = 1 / 0.2875 = 3.48. 3.85 is Gustafson (0.05 + 0.95 × 4).
+
+### Q57
+Lab 6: you compute the Karp–Flatt metric e from the measured speedups for P = 2, 4, 8, and e **rises** as P grows. The bottleneck is mainly:
+
+- a) The serial portion of the algorithm
+- b) Parallel overhead such as task creation and synchronisation
+- c) Too few processors
+- d) The matrix size
+
+**Answer.** b. A roughly constant e points to the serial fraction. An e that grows with P means the cost of running in parallel is growing: overhead.
+
+### Q58
+Lab 7: the edge detection is parallelised with `Executors.newFixedThreadPool(4)`, submitting jobs and keeping `Future<?>` objects. Which paradigm is this?
+
+- a) Thread parallelism
+- b) Task parallelism
+- c) Data parallelism
+- d) SIMD
+
+**Answer.** b. In the lab, thread parallelism means creating `Thread` objects and joining them; task parallelism means `ExecutorService` with submitted tasks; data parallelism means Fork/Join splitting the image.
+
+### Q59
+Lab 7: each thread runs the 3 × 3 Sobel filter on its own band of rows, reading neighbours across the band edges from `grayImage` and writing to a separate `result` image. Is a lock needed?
+
+- a) Yes, because bands read each other's pixels
+- b) No: the input is only read, and no two threads write the same output pixel
+- c) Yes, because `Math.sqrt` is not thread-safe
+- d) No, because Java images are automatically synchronised
+
+**Answer.** b. Shared reads are safe. A race needs at least one write to shared data. Writing back into the input image in place would be a race, because a neighbour could read an already-changed pixel.
+
+### Q60
+Lab 8, Vector API: inside the loop, `IntVector v = IntVector.fromArray(species, a, i);`. Which line completes "multiply every lane by 3 and write it back"?
+
+- a) `v.mul(3).intoArray(a, i);`
+- b) `a[i] = v * 3;`
+- c) `v.add(3).intoArray(a, i);`
+- d) `IntVector.intoArray(a, v.mul(3));`
+
+**Answer.** a. `mul(3)` multiplies every lane in one SIMD operation, and `intoArray(a, i)` stores the lanes back from index `i`. A scalar loop after it handles the elements past `species.loopBound(a.length)`.
+
+### Q61
+Lab 8, MIMD task: three `Callable` tasks (sum, maximum, count of even values) run on the same read-only array in a 3-thread `ExecutorService`. Which statement is true?
+
+- a) They always finish in the same order
+- b) They need a lock because they share the array
+- c) They may finish in a different order each run, but each result is always the same
+- d) With a pool of 1 they give different results
+
+**Answer.** c. The scheduler decides the order, so completion order varies. The array is only read, so there is no race, and the results never change. A pool of 1 just runs them one after another.
+
+### Q62
+Lab 10, OpenMP: which directive makes an array sum safe and parallel?
+
+- a) `#pragma omp parallel for reduction(+:sum)`
+- b) `#pragma omp single`
+- c) `#pragma omp parallel for` with nothing else
+- d) `#pragma omp master`
+
+**Answer.** a. `reduction(+:sum)` gives each thread a private `sum` and adds them at the end. A plain `parallel for` races on `sum`; `single` and `master` run the block on one thread only.
+
+### Q63
+Lab 10, histogram: `histogram[data[i]]++` inside `#pragma omp parallel for` gives wrong counts. Which fix protects just that one increment?
+
+- a) `#pragma omp single`
+- b) `#pragma omp atomic`
+- c) `#pragma omp sections`
+- d) `#pragma omp master`
+
+**Answer.** b. `atomic` makes that single memory update indivisible. `critical` also works but locks a whole block and is slower. A private histogram per thread, merged at the end, is fastest.
+
+### Q64
+Lab 10: compiling OpenMP code with GCC needs which flag?
+
+- a) `-pthread`
+- b) `-O3`
+- c) `-fopenmp`
+- d) `-lomp_only`
+
+**Answer.** c. `gcc test.c -o test -fopenmp`. Without it, GCC ignores the pragmas and the program runs on one thread.

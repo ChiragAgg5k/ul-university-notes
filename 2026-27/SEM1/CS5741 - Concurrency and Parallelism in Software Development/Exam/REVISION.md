@@ -1,6 +1,6 @@
 # Concurrency
 
-Exam Thu 10 Dec, 12:30. Fri 4 Dec: L6 + Amdahl (L2) + Foster (L3). Sun 6 Dec: L1–5. Mon 7 Dec: L6–10.
+Exam Thu 10 Dec, 12:30: 40 MCQs, 2.5 h, Lectures 1–10 and all labs ([LABS.md](LABS.md)), bubble sheet with a 2B pencil. Fri 4 Dec: L6 + Amdahl (L2) + Foster (L3). Sun 6 Dec: L1–5. Mon 7 Dec: L6–10.
 Assignment 1 feedback: derive serial fraction from code (Q8, Q9); answer every Foster checklist item per step (Q14, Q15).
 
 ## Lecture plan

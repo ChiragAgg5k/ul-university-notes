@@ -6,7 +6,8 @@
 | --- | --- |
 | When | Thu 10 Dec, 12:30, Main Building EGO10 |
 | Weight | 40% of the module (final written exam) |
-| Format | Not stated. Quiz 2 "mimics the final exam questions": do it first to see the style. Web resources referred to in lectures are also examinable (L1 p.11) |
+| Format | **40 multiple-choice questions, 2.5 hours**, equal marks, one answer each, no negative marking (Review lecture, W12 p.18). Answers on the **bubble sheet only**: bring a black 2B pencil and an eraser. Quiz 2 "mimics the final exam questions". |
+| Covered | **Lectures 1–10 (not MPI) and all labs** (see [LABS.md](LABS.md)). Web resources referred to in lectures are also examinable (L1 p.11) |
 | Strategy | Mostly the same few things, done well: formulas with numbers, Foster step by step, spot-and-fix faults in code |
 
 Priority: **★★★** computable or code-based, do first · **★★** compare and explain · **★** definitions, skim last.
