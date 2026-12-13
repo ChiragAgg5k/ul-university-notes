@@ -290,11 +290,14 @@ interface Interceptor {
 class Dispatcher {
     List<Interceptor> interceptors;
 
-    void register(Interceptor i) { interceptors.add(i); }
-    void remove(Interceptor i)   { interceptors.remove(i); }
+    synchronized void register(Interceptor i) { interceptors.add(i); }
+    synchronized void remove(Interceptor i)   { interceptors.remove(i); }
 
     void dispatch(ContextObject context) {
-        for (Interceptor i : copyOf(interceptors)) {
+        List<Interceptor> copy;
+        synchronized (this) { copy = new ArrayList<>(interceptors); }
+
+        for (Interceptor i : copy) {
             i.eventCallback(context);
         }
     }

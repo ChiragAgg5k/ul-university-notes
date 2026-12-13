@@ -375,11 +375,14 @@ trace(
 <span><span class="kw">class</span> Dispatcher <span class="op">{</span></span>
 <span>    <span class="bu">List</span><span class="op">&lt;</span><span class="bu">Interceptor</span><span class="op">&gt;</span> interceptors<span class="op">;</span></span>
 <span></span>
-<span>    <span class="dt">void</span> <span class="fu">register</span><span class="op">(</span><span class="bu">Interceptor</span> i<span class="op">)</span> <span class="op">{</span> interceptors<span class="op">.</span><span class="fu">add</span><span class="op">(</span>i<span class="op">);</span> <span class="op">}</span></span>
-<span>    <span class="dt">void</span> <span class="fu">remove</span><span class="op">(</span><span class="bu">Interceptor</span> i<span class="op">)</span>   <span class="op">{</span> interceptors<span class="op">.</span><span class="fu">remove</span><span class="op">(</span>i<span class="op">);</span> <span class="op">}</span></span>
+<span>    <span class="kw">synchronized</span> <span class="dt">void</span> <span class="fu">register</span><span class="op">(</span><span class="bu">Interceptor</span> i<span class="op">)</span> <span class="op">{</span> interceptors<span class="op">.</span><span class="fu">add</span><span class="op">(</span>i<span class="op">);</span> <span class="op">}</span></span>
+<span>    <span class="kw">synchronized</span> <span class="dt">void</span> <span class="fu">remove</span><span class="op">(</span><span class="bu">Interceptor</span> i<span class="op">)</span>   <span class="op">{</span> interceptors<span class="op">.</span><span class="fu">remove</span><span class="op">(</span>i<span class="op">);</span> <span class="op">}</span></span>
 <span></span>
 <span>    <span class="dt">void</span> <span class="fu">dispatch</span><span class="op">(</span>ContextObject context<span class="op">)</span> <span class="op">{</span></span>
-<span>        <span class="cf">for</span> <span class="op">(</span><span class="bu">Interceptor</span> i <span class="op">:</span> <span class="fu">copyOf</span><span class="op">(</span>interceptors<span class="op">))</span> <span class="op">{</span></span>
+<span>        <span class="bu">List</span><span class="op">&lt;</span><span class="bu">Interceptor</span><span class="op">&gt;</span> copy<span class="op">;</span></span>
+<span>        <span class="kw">synchronized</span> <span class="op">(</span><span class="kw">this</span><span class="op">)</span> <span class="op">{</span> copy <span class="op">=</span> <span class="kw">new</span> <span class="bu">ArrayList</span><span class="op">&lt;&gt;(</span>interceptors<span class="op">);</span> <span class="op">}</span></span>
+<span></span>
+<span>        <span class="cf">for</span> <span class="op">(</span><span class="bu">Interceptor</span> i <span class="op">:</span> copy<span class="op">)</span> <span class="op">{</span></span>
 <span>            i<span class="op">.</span><span class="fu">eventCallback</span><span class="op">(</span>context<span class="op">);</span></span>
 <span>        <span class="op">}</span></span>
 <span>    <span class="op">}</span></span>
