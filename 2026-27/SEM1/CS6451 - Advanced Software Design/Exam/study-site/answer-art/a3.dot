@@ -1,0 +1,3 @@
+digraph {
+"IDraw.draw()" -> "Circle.draw()"; "IDraw.draw()" -> "Square.draw()"; "IDraw.draw()" -> "Triangle.draw()" [style=dashed,label="new type"]
+}

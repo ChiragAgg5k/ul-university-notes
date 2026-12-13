@@ -1,0 +1,5 @@
+flowchart TD
+  LP["leasing presentation"] --> DG["database gateway (interface)"]
+  OG["Oracle gateway"] -.-> DG
+  TG["Test Stub gateway"] -.-> DG
+  SG["SQL Server gateway"] -.-> DG

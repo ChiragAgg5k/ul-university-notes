@@ -1,0 +1,17 @@
+classDiagram
+  class Loan {
+    -Loan(CapitalStrategy, double, double, int, Date, Date)
+  }
+  class LoanFactory {
+    +createTermLoan() Loan$
+    +createRevolver() Loan$
+    +createRCTL() Loan$
+  }
+  class CapitalStrategy {
+    <<abstract>>
+  }
+  LoanFactory ..> Loan : creates
+  Loan --> CapitalStrategy
+  CapitalStrategy <|-- CapitalStrategyTermLoan
+  CapitalStrategy <|-- CapitalStrategyRevolver
+  CapitalStrategy <|-- CapitalStrategyRCTL

@@ -1,0 +1,4 @@
+classDiagram
+  HonoursCourse "1..*" o-- "6..*" Module
+  Board "1" *-- "9" Square
+  Module "6" --> "1..*" Student : is taking

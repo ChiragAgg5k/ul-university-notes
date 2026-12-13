@@ -1,0 +1,15 @@
+classDiagram
+  class Product {
+    <<abstract>>
+  }
+  class Creator {
+    <<abstract>>
+    +factoryMethod() Product*
+    +anOperation()
+  }
+  class ConcreteCreator {
+    +factoryMethod() Product
+  }
+  Product <|-- ConcreteProduct
+  Creator <|-- ConcreteCreator
+  ConcreteCreator ..> ConcreteProduct : creates

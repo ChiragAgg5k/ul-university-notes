@@ -1,0 +1,12 @@
+flowchart TD
+    Start((Start)) --> Validate[Validate application]
+    Validate --> Valid{Complete?}
+    Valid -->|No| Reject[Request missing details]
+    Reject --> End1((End))
+    Valid -->|Yes| Fork[━━━━ fork ━━━━]
+    Fork --> Mail[Send welcome message]
+    Fork --> Card[Prepare ID card]
+    Mail --> Join[━━━━ join ━━━━]
+    Card --> Join
+    Join --> Done[Complete onboarding]
+    Done --> End2((End))

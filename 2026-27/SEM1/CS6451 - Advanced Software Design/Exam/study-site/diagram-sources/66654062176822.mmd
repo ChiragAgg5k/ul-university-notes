@@ -1,0 +1,27 @@
+sequenceDiagram
+  participant App as Application
+  participant LB as LoadBalancingInterceptor
+  participant Log as LoggingInterceptor
+  participant D as ClientRequestDispatcher
+  participant O as ClientOrb
+  participant R as Request context
+  App->>LB: new
+  App->>D: register(lb, 3)
+  App->>Log: new
+  App->>D: register(log, 1)
+  App->>O: invoke(server, 9000, Account, debit)
+  O->>R: new Request(...)
+  O->>D: onPreMarshalRequest(request)
+  D->>D: snapshot() in priority order
+  D->>LB: onPreMarshalRequest(request)
+  LB->>R: setHost(server-a)
+  D->>Log: onPreMarshalRequest(request)
+  Log->>R: getObjName(), getMethod(), getHost()
+  D-->>O: return
+  O->>O: marshal(request)
+  O->>D: onPostMarshalRequest(request)
+  D->>LB: onPostMarshalRequest(request)
+  D->>Log: onPostMarshalRequest(request)
+  Log->>R: getBytes()
+  D-->>O: return
+  O-->>App: ok

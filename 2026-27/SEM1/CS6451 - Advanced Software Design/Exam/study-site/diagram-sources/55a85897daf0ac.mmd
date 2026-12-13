@@ -1,0 +1,13 @@
+classDiagram
+  class CatalogApp {
+    handlers
+    executeActionAndGetResponse(actionName, parameters)
+  }
+  class Handler {
+    <<abstract>>
+    execute(Map) HandlerResponse
+  }
+  CatalogApp o-- "*" Handler : handlers
+  Handler <|-- NewWorkshopHandler
+  Handler <|-- AllWorkshopsHandler
+  Handler --> CatalogApp : catalogApp

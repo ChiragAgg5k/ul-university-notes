@@ -1,0 +1,243 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Adapter · Software Design</title><link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any"><link rel="apple-touch-icon" href="apple-touch-icon.png"><script src="study.js"></script><link rel="stylesheet" href="components.css"><link rel="stylesheet" href="style.css"></head><body><a class="skip" href="#main">Skip to content</a><header><div class="bar"><a class="brand" href="index.html"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-layers lucide-layers-3" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"></path><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"></path><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"></path></svg>Software Design</a><nav aria-label="Study sections"><a href="index.html#lectures" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Lectures</a><a href="revision.html" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Revision sheet</a><a href="topics.html" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Priorities</a><a href="index.html#mocks" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Mock exams</a></nav><button data-slot="button" data-variant="outline" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 theme-toggle" aria-pressed="false" aria-label="Dark mode"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg> <span>Dark mode</span></button></div></header><main id="main"><div class="title"><a class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 lecture-back" href="index.html#lectures" data-slot="button" data-variant="ghost" data-size="sm"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>Back to lecture library</a><div class="lecture-letter">Lecture K</div><h1>Adapter</h1><p><a target="_blank" rel="noopener" href="https://learn.ul.ie/d2l/le/content/91675/viewContent/1445572/View">Open original lecture on Brightspace ↗</a> · 51 slides</p>
+</div><div class="layout"><article><section class="lab"><h3 id="worked-example">Adapt a temperature sensor</h3><p>The client calls a Celsius interface. The adapter delegates to the sensor and converts its Fahrenheit result.</p><div class="lecture-graph" data-lecture="K" role="img" aria-label="Adapt a temperature sensor"></div><dl class="trace-values"><div><dt>Client</dt><dd><output>—</output></dd></div><div><dt>Adapter</dt><dd><output>—</output></dd></div><div><dt>Sensor</dt><dd><output>—</output></dd></div></dl><div class="trace-counter"></div><p class="trace-caption" aria-live="polite"></p><div class="lab-controls"><button data-slot="button" data-variant="outline" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 prev-step" type="button">← Previous</button><button data-slot="button" data-variant="default" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 next-step" type="button">Next step →</button><button data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 play-steps" type="button" aria-pressed="false">Play</button></div><details class="code-editor"><summary>Edit and run JavaScript</summary><p>Change the legacy reading from 68 to 32.</p><template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="dt">double</span> <span class="fu">readCelsius</span><span class="op">()</span> <span class="op">{</span></span>
+<span>    <span class="dt">double</span> f <span class="op">=</span> sensor<span class="op">.</span><span class="fu">readFahrenheit</span><span class="op">();</span></span>
+<span>    <span class="cf">return</span> <span class="op">(</span>f <span class="op">-</span> <span class="dv">32</span><span class="op">)</span> <span class="op">*</span> <span class="fl">5.0</span> <span class="op">/</span> <span class="dv">9</span><span class="op">;</span></span>
+<span><span class="op">}</span></span></code></pre></template><div class="snippet"><pre class="snippet-colors" aria-hidden="true" hidden></pre><textarea aria-label="JavaScript example" spellcheck="false">const trace =
+  globalThis.trace ??
+  ((node, value, message) =&gt; {
+    console.log(message, value);
+  });
+
+const sensor = { readFahrenheit: () =&gt; 68 };
+const adapter = {
+  readCelsius() {
+    trace(1, &quot;readFahrenheit()&quot;, &quot;Delegate to the legacy interface.&quot;);
+    const f = sensor.readFahrenheit();
+    trace(2, f + &quot; °F&quot;, &quot;The sensor returns its native unit.&quot;);
+    const c = ((f - 32) * 5) / 9;
+    trace(1, c + &quot; °C&quot;, &quot;Convert the reading before returning.&quot;);
+    return c;
+  },
+};
+trace(0, &quot;readCelsius()&quot;, &quot;The client calls its expected interface.&quot;);
+trace(0, adapter.readCelsius() + &quot; °C&quot;, &quot;The client receives Celsius.&quot;);
+</textarea></div><div class="lab-controls"><button data-slot="button" data-variant="default" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 run-example" type="button">Run example</button><button data-slot="button" data-variant="outline" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 reset-example" type="button">Reset code</button></div></details></section><script defer src="prism-js.min.js"></script><script defer src="cytoscape.min.js"></script><script defer src="lecture-graph.js"></script><script defer src="lab.js"></script><figure class="pattern-illustration"><a href="illustrations/adapter.png?v=sequence" aria-label="Open full-size adapter sequence diagram"><img src="illustrations/adapter.png?v=sequence" width="1200" height="550" alt="The client calls readCelsius(). The adapter calls readFahrenheit() on the legacy sensor."></a><figcaption>The adapter implements the interface the client expects. It converts the sensor reading of 68 °F to 20 °C before returning it.</figcaption></figure><h2>Lecture notes</h2><details class="reading-section"><summary><h3 id="overview">Lecture overview</h3></summary><p>Adapter is a structural GoF pattern that makes an existing class usable where a different interface is expected, without changing that class. You need it whenever two pieces of code were written separately and do not fit: a library you cannot edit, an old class with the right logic but the wrong method names. A real case from the slides (s.15): when Apple moved Macs from PowerPC to Intel chips in 2006, code written for the PowerPC's AltiVec vector instructions had to run on Intel's SSE instructions, and Apple's Accelerate framework adapted one to the other. Below: the problem and the five roles, the two ways to build an adapter (class and object), their trade-offs, then two advanced forms: pluggable adapters and two-way adapters.</p>
+</details><details class="reading-section"><summary><h3 id="the-problem-and-the-five-roles-s4-s8">The problem and the five roles (s.4, s.8)</h3></summary>
+<p><strong>The problem in plain words.</strong> A class has the <strong>functionality required but not the interface expected</strong> (s.4). It can do the job, but its method names or types are not the ones your code calls. Editing it risks breaking its other clients, and for a third-party library you have no source.</p>
+<p><strong>Analogy: a travel plug adapter.</strong> Your Irish laptop plug does not fit an Italian socket. The electricity is the same; only the shape differs. You do not rewire the laptop or the wall; you put a small adapter between them. Adapter does the same for classes: it wraps the existing class so it looks like the expected interface.</p>
+<p>Example: clients use <code>Shape.getArea()</code>; <code>Square</code> and <code>Triangle</code> implement it; an existing <code>Circle</code> has <code>getRadius()</code> but does not implement <code>Shape</code>. We want clients to use a circle as a <code>Shape</code> without touching <code>Circle</code>.</p>
+<p>The pattern has five named roles. Learn the names: exam answers are expected to use them.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ITarget</td>
+<td>the interface the client wants</td>
+<td><code>Shape</code></td>
+</tr>
+<tr>
+<td>Adaptee</td>
+<td>the existing implementation to adapt</td>
+<td><code>Circle</code></td>
+</tr>
+<tr>
+<td>Adapter</td>
+<td>implements ITarget in terms of the Adaptee</td>
+<td><code>CircleShape</code></td>
+</tr>
+<tr>
+<td>Request</td>
+<td>the signature the client calls</td>
+<td><code>getArea()</code></td>
+</tr>
+<tr>
+<td>SpecificRequest</td>
+<td>the adaptee method actually invoked</td>
+<td><code>getRadius()</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Takeaway: the adapter turns a <strong>Request</strong> the client knows into a <strong>SpecificRequest</strong> the adaptee knows.</p>
+</details><details class="reading-section"><summary><h3 id="class-adapter-and-object-adapter-s512">Class adapter and object adapter (s.5–12)</h3></summary>
+<p>There are two ways to make <code>Circle</code> look like a <code>Shape</code>. You can <strong>inherit</strong> from <code>Circle</code> (class adapter) or <strong>hold</strong> a <code>Circle</code> and forward to it (object adapter). This is the same class-scope versus object-scope split from the GoF table in lecture H; Adapter is the only pattern that appears in both rows.</p>
+<ul>
+<li><strong>Class adapter</strong> (inheritance, class scope): <code>CircleShape extends Circle implements Shape</code>; <code>getArea()</code> calls its own inherited <code>getRadius()</code>.</li>
+<li><strong>Object adapter</strong> (delegation, object scope): <code>CircleShape2 implements Shape</code> and holds a <code>Circle</code>; <code>getArea()</code> forwards to <code>circle.getRadius()</code>.</li>
+</ul>
+<figure class="diagram"><img src="fig/35799ca3d40ed1.svg" width="287" height="535" alt="Worked diagram for the section above"><a href="fig/35799ca3d40ed1.svg">Open full-size diagram ↗</a></figure>
+<div class="sourceCode"><template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">class</span> CircleShape <span class="kw">extends</span> Circle <span class="kw">implements</span> <span class="bu">Shape</span> <span class="op">{</span></span>
+<span>    <span class="dt">float</span> <span class="fu">getArea</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> PI <span class="op">*</span> <span class="fu">getRadius</span><span class="op">()</span> <span class="op">*</span> <span class="fu">getRadius</span><span class="op">();</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> CircleShape2 <span class="kw">implements</span> <span class="bu">Shape</span> <span class="op">{</span></span>
+<span>    Circle circle<span class="op">;</span></span>
+<span></span>
+<span>    <span class="dt">float</span> <span class="fu">getArea</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="dt">float</span> r <span class="op">=</span> circle<span class="op">.</span><span class="fu">getRadius</span><span class="op">();</span></span>
+<span>        <span class="cf">return</span> PI <span class="op">*</span> r <span class="op">*</span> r<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span></code></pre></template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">public</span> <span class="kw">class</span> Main <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">static</span> <span class="dt">void</span> <span class="fu">main</span><span class="op">(</span><span class="bu">String</span><span class="op">[]</span> args<span class="op">)</span> <span class="kw">throws</span> <span class="bu">Exception</span> <span class="op">{</span></span>
+<span>        <span class="bu">Driver</span><span class="op">.</span><span class="fu">main</span><span class="op">(</span>args<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">interface</span> <span class="bu">Shape</span> <span class="op">{</span></span>
+<span>    <span class="dt">float</span> <span class="fu">getArea</span><span class="op">();</span></span>
+<span><span class="op">}</span> <span class="co">// ITarget</span></span>
+<span></span>
+<span><span class="kw">class</span> Circle <span class="op">{</span> <span class="co">// Adaptee</span></span>
+<span>    <span class="kw">private</span> <span class="dt">final</span> <span class="dt">float</span> radius<span class="op">;</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="fu">Circle</span><span class="op">(</span><span class="dt">float</span> r<span class="op">)</span> <span class="op">{</span></span>
+<span>        radius <span class="op">=</span> r<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">float</span> <span class="fu">getRadius</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> radius<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> CircleShape <span class="kw">extends</span> Circle <span class="kw">implements</span> <span class="bu">Shape</span> <span class="op">{</span> <span class="co">// class adapter</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="fu">CircleShape</span><span class="op">(</span><span class="dt">float</span> radius<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="kw">super</span><span class="op">(</span>radius<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">float</span> <span class="fu">getArea</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> <span class="fu">getRadius</span><span class="op">()</span> <span class="op">*</span> <span class="fu">getRadius</span><span class="op">()</span> <span class="op">*</span> <span class="fl">3.14f</span><span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> CircleShape2 <span class="kw">implements</span> <span class="bu">Shape</span> <span class="op">{</span> <span class="co">// object adapter</span></span>
+<span>    <span class="kw">private</span> <span class="dt">final</span> Circle circle<span class="op">;</span> <span class="co">// pass in any Circle or subclass</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="fu">CircleShape2</span><span class="op">(</span>Circle circle<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="kw">this</span><span class="op">.</span><span class="fu">circle</span> <span class="op">=</span> circle<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">float</span> <span class="fu">getArea</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> circle<span class="op">.</span><span class="fu">getRadius</span><span class="op">()</span> <span class="op">*</span> circle<span class="op">.</span><span class="fu">getRadius</span><span class="op">()</span> <span class="op">*</span> <span class="fl">3.14f</span><span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> <span class="bu">Driver</span> <span class="op">{</span> <span class="co">// client</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">static</span> <span class="dt">void</span> <span class="fu">main</span><span class="op">(</span><span class="bu">String</span><span class="op">[]</span> args<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="bu">Shape</span> a <span class="op">=</span> <span class="kw">new</span> <span class="fu">CircleShape</span><span class="op">(</span><span class="dv">10</span><span class="op">);</span></span>
+<span>        <span class="bu">Shape</span> b <span class="op">=</span> <span class="kw">new</span> <span class="fu">CircleShape2</span><span class="op">(</span><span class="kw">new</span> <span class="fu">Circle</span><span class="op">(</span><span class="dv">2</span><span class="op">));</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span>a<span class="op">.</span><span class="fu">getArea</span><span class="op">());</span> <span class="co">// 314.0</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span>b<span class="op">.</span><span class="fu">getArea</span><span class="op">());</span> <span class="co">// 12.56</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<p>Takeaway: both give the client a <code>Shape</code>. The class adapter <strong>is</strong> a <code>Circle</code>; the object adapter <strong>has</strong> a <code>Circle</code>.</p>
+<p>The slide's own <code>CircleShape2</code> stores a copy of <code>radius</code> and computes from that; the commented-out line that calls <code>_circle.getRadius()</code> is the real object adapter.</p>
+</details><details class="reading-section"><summary><h3 id="consequences-and-issues-s1314">Consequences and issues (s.13–14)</h3></summary>
+<p>Which of the two adapters should you pick? Each one's strengths follow from how it is built: inheritance ties you to one class but lets you override it; holding an object lets you adapt any subclass but makes overriding harder.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Class adapter</th>
+<th>Object adapter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>commits to one concrete adaptee class, so it <strong>does not work with the adaptee's subclasses</strong></td>
+<td>one adapter works with the adaptee <strong>and all its subclasses</strong></td>
+</tr>
+<tr>
+<td><strong>can override</strong> adaptee behaviour (it is a subclass)</td>
+<td><strong>harder to override</strong> adaptee behaviour: subclass the adaptee and refer to that</td>
+</tr>
+<tr>
+<td>introduces <strong>only one object</strong>, no extra indirection</td>
+<td>functionality added in the adapter applies to <strong>all adaptees at once</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Takeaway: object adapters are more flexible and are the usual default; class adapters are simpler when you need to override and only ever adapt one class.</p>
+<p>Issues (s.14): how much adaptation (a rename up to a completely different operation set); where a new operation such as <code>getPerimeter()</code> goes (the adapter can compute 2 × pi × r without touching <code>Circle</code>); pluggable adapters; two-way adapters.</p>
+</details><details class="reading-section"><summary><h3 id="pluggable-adapters-s1740">Pluggable adapters (s.17–40)</h3></summary><figure class="book-source"><a href="https://www.oreilly.com/library/view/c-3-0-design/9780596527730/" target="_blank" rel="noopener"><img loading="lazy" src="books/bishop.jpg" alt="Open C# 3.0 Design Patterns ↗"></a><figcaption><b><a href="https://www.oreilly.com/library/view/c-3-0-design/9780596527730/" target="_blank" rel="noopener">C# 3.0 Design Patterns ↗</a></b><span>Judith Bishop</span>A pluggable adapter can use a delegate to select the method it forwards a request to.<small>O’Reilly · Subscription may be required <a target="_blank" rel="noopener" href="https://uol.primo.exlibrisgroup.com/nde/search?vid=353UOL_INST:353UOL_NDE1&amp;tab=TAB1&amp;query=9780596527730&amp;displayField=all&amp;lang=en">Search UL Library ↗</a></small></figcaption></figure>
+<p>A normal adapter is written for one adaptee. A <strong>pluggable adapter</strong> is written so that <em>many different</em> adaptees can be plugged into the same class later, even ones you have not seen yet. The trick is to ask as little as possible of the adaptee.</p>
+<p>A class is more reusable when other classes make <strong>minimal assumptions</strong> about it. A pluggable adapter has interface adaptation <strong>built in</strong>: it lets you incorporate a class into existing systems that expected different interfaces (s.17). GoF example: a <code>TreeDisplay</code> widget should display any hierarchy (a directory browser's <code>getSubdirectory()</code>, an inheritance browser's <code>getSubclass()</code>, a Composite's <code>getComponent()</code>) without forcing them all to extend <code>Tree</code>.</p>
+<ol type="1">
+<li><strong>Define a narrow interface</strong>: the smallest set of operations needed. For <code>TreeDisplay</code>: <code>GetChildren(Node)</code> and <code>CreateGraphicNode(Node)</code>.</li>
+<li>Then either <strong>abstract operations</strong>: <code>TreeDisplay</code> declares the two as abstract and <code>DirectoryTreeDisplay</code> implements them over <code>FileSystemEntity</code> (<code>TreeDisplay</code> is client and target, <code>DirectoryTreeDisplay</code> the adapter); or <strong>delegate objects</strong>: <code>TreeDisplay</code> holds a <code>TreeAccessorDelegate</code> and forwards <code>GetChildren(this, n)</code> and <code>CreateGraphicNode(this, n)</code> to it. Swapping the delegate swaps the adaptation at run time (Strategy-like). <code>BuildTree(n)</code> gets the children, adds a graphic node per child and recurses.</li>
+</ol>
+<p><strong>C# delegates</strong> (s.26–32) are the language feature behind Bishop's version (from Judith Bishop's <em>C# 3.0 Design Patterns</em>, which the slides follow), so first what they are. A delegate is a reference type defining a <strong>method signature</strong>; any method with that signature can be bound and invoked through it (an interface defines the layout of a class, a delegate the layout of a method). Four steps: declare (<code>public delegate void Sort(ref int a, ref int b);</code>), implement (<code>Ascending</code>), instantiate (<code>Sort up = new Sort(Ascending);</code>), invoke (<code>up(ref x, ref y)</code> or <code>MySort.DoSort(up, ref x, ref y)</code>). Java's nearest equivalent is a functional interface with a lambda.</p>
+<p><strong>Bishop's pluggable adapter</strong> (s.34–40): the client always calls <code>adapter.RequestDelegate(int)</code>, a <code>Func&lt;int, string&gt;</code>. The adapter has one <strong>parameterised constructor per type it adapts</strong>: <code>Adapter(IAdaptee)</code> binds the delegate to a lambda that calls <code>Precision(i, 3)</code>; <code>Adapter(ITarget t)</code> binds it to <code>t.Estimate</code>; <code>Adapter(Func&lt;int, string&gt; r)</code> accepts any matching method. The method name the client calls and the target signature can differ; small interfaces are what make it pluggable.</p>
+</details><details class="reading-section"><summary><h3 id="two-way-adapters-s4248">Two-way adapters (s.42–48)</h3></summary>
+<p>An ordinary adapter works in one direction: target-side clients can use the adaptee. A <strong>two-way adapter</strong> works in both: the same object can be used by clients expecting the target interface and by clients expecting the adaptee interface.</p>
+<p>Why you need it: an adapted object no longer conforms to the <strong>Adaptee</strong> interface, so it cannot be used where an adaptee is expected. A <strong>two-way adapter</strong> conforms to both. GoF example: <code>ConstraintStateVariable</code> inherits from QOCA's <code>ConstraintVariable</code> and Unidraw's <code>StateVariable</code>, so each toolkit can use it. In C# or Java, implement both interfaces and forward:</p>
+<div class="sourceCode"><template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">class</span> TwoWayAdapter <span class="kw">implements</span> ITarget<span class="op">,</span> IAdaptee <span class="op">{</span></span>
+<span>    <span class="bu">String</span> <span class="fu">estimate</span><span class="op">(</span><span class="dt">int</span> n<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> target<span class="op">.</span><span class="fu">estimate</span><span class="op">(</span>n<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="dt">double</span> <span class="fu">precision</span><span class="op">(</span><span class="dt">double</span> a<span class="op">,</span> <span class="dt">double</span> b<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> adaptee<span class="op">.</span><span class="fu">precision</span><span class="op">(</span>a<span class="op">,</span> b<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span></code></pre></template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">public</span> <span class="kw">class</span> Main <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">static</span> <span class="dt">void</span> <span class="fu">main</span><span class="op">(</span><span class="bu">String</span><span class="op">[]</span> args<span class="op">)</span> <span class="kw">throws</span> <span class="bu">Exception</span> <span class="op">{</span></span>
+<span>        TwoWayAdapter adapter <span class="op">=</span> <span class="kw">new</span> <span class="fu">TwoWayAdapter</span><span class="op">(</span>i <span class="op">-&gt;</span> <span class="st">&quot;About &quot;</span> <span class="op">+</span> i<span class="op">,</span> <span class="op">(</span>a<span class="op">,</span> b<span class="op">)</span> <span class="op">-&gt;</span> a <span class="op">+</span> b<span class="op">);</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span>adapter<span class="op">.</span><span class="fu">estimate</span><span class="op">(</span><span class="dv">5</span><span class="op">));</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span>adapter<span class="op">.</span><span class="fu">precision</span><span class="op">(</span><span class="fl">2.2</span><span class="op">,</span> <span class="fl">2.9</span><span class="op">));</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> TwoWayAdapter <span class="kw">implements</span> ITarget<span class="op">,</span> IAdaptee <span class="op">{</span></span>
+<span>    <span class="kw">private</span> <span class="dt">final</span> ITarget target<span class="op">;</span></span>
+<span>    <span class="kw">private</span> <span class="dt">final</span> IAdaptee adaptee<span class="op">;</span></span>
+<span></span>
+<span>    <span class="fu">TwoWayAdapter</span><span class="op">(</span>ITarget target<span class="op">,</span> IAdaptee adaptee<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="kw">this</span><span class="op">.</span><span class="fu">target</span> <span class="op">=</span> target<span class="op">;</span></span>
+<span>        <span class="kw">this</span><span class="op">.</span><span class="fu">adaptee</span> <span class="op">=</span> adaptee<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="bu">String</span> <span class="fu">estimate</span><span class="op">(</span><span class="dt">int</span> i<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> target<span class="op">.</span><span class="fu">estimate</span><span class="op">(</span>i<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">double</span> <span class="fu">precision</span><span class="op">(</span><span class="dt">double</span> a<span class="op">,</span> <span class="dt">double</span> b<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> adaptee<span class="op">.</span><span class="fu">precision</span><span class="op">(</span>a<span class="op">,</span> b<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="co">// ITarget t = two; IAdaptee a = two;   the same object serves both kinds of client</span></span>
+<span><span class="kw">interface</span> ITarget <span class="op">{</span></span>
+<span>    <span class="bu">String</span> <span class="fu">estimate</span><span class="op">(</span><span class="dt">int</span> i<span class="op">);</span></span>
+<span><span class="op">}</span></span>
+<span><span class="kw">interface</span> IAdaptee <span class="op">{</span></span>
+<span>    <span class="dt">double</span> <span class="fu">precision</span><span class="op">(</span><span class="dt">double</span> a<span class="op">,</span> <span class="dt">double</span> b<span class="op">);</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+</details><h3 id="check-yourself">Check yourself</h3>
+<div data-slot="card" class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm practice-card"><div data-slot="card-content" class="px-6 practice-prompt"><span class="question-number">Question 1</span><p>Distinguish class and object adapters with diagrams and code, and give the consequences of each.</p></div><details class="practice-answer"><summary>Answer</summary><div class="answer-body"><figure class="diagram answer-figure"><img src="fig/35799ca3d40ed1.svg" width="287" height="535" alt="CircleShape inherits from Circle. CircleShape2 holds a Circle and delegates to it." loading="lazy"><figcaption>CircleShape inherits from Circle. CircleShape2 holds a Circle and delegates to it.</figcaption><a href="fig/35799ca3d40ed1.svg">Open full-size diagram ↗</a></figure><ul>
+<li><strong>Class adapter.</strong> <code>CircleShape extends Circle implements Shape</code>, <code>getArea()</code> returns <code>getRadius() * getRadius() * 3.14f</code>; diagram shows <code>CircleShape</code> inheriting <code>Circle</code> and realising <code>Shape</code>.</li>
+<li><strong>Object adapter.</strong> <code>CircleShape2 implements Shape</code> and holds a <code>Circle</code>, <code>getArea()</code> returns <code>circle.getRadius() * circle.getRadius() * 3.14f</code>; diagram shows realisation of <code>Shape</code> and an association to <code>Circle</code>.</li>
+<li><strong>Class adapter.</strong> tied to one adaptee class so it cannot adapt subclasses, can override adaptee behaviour, adds only one object.</li>
+<li><strong>Object adapter.</strong> works with the adaptee and all its subclasses and adds behaviour to all at once, but overriding adaptee behaviour needs an adaptee subclass.</li>
+</ul>
+</div></details></div><div data-slot="card" class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm practice-card"><div data-slot="card-content" class="px-6 practice-prompt"><span class="question-number">Question 2</span><p>Name the five Adapter roles and map them to an example. Where does Adapter sit in the GoF classification?</p></div><details class="practice-answer"><summary>Answer</summary><div class="answer-body"><figure class="diagram answer-figure"><img src="answer-fig/k2.svg" width="254" height="143" alt="The adapter accepts the target request and translates it into the adaptee operation." loading="lazy"><figcaption>The adapter accepts the target request and translates it into the adaptee operation.</figcaption><a href="answer-fig/k2.svg">Open full-size diagram ↗</a></figure><ul>
+<li>ITarget, the interface the client wants (<code>Shape</code>).</li>
+<li>Adaptee, the existing class (<code>Circle</code>).</li>
+<li>Adapter, implementing ITarget using the Adaptee (<code>CircleShape</code>).</li>
+<li>Request, what the client calls (<code>getArea()</code>).</li>
+<li>SpecificRequest, the adaptee method invoked (<code>getRadius()</code>).</li>
+<li>Adapter is structural and the only GoF pattern with both class scope (class adapter, inheritance) and object scope (object adapter, delegation).</li>
+</ul>
+</div></details></div><div data-slot="card" class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm practice-card"><div data-slot="card-content" class="px-6 practice-prompt"><span class="question-number">Question 3</span><p>What are pluggable and two-way adapters? Illustrate each.</p></div><details class="practice-answer"><summary>Answer</summary><div class="answer-body"><figure class="diagram answer-figure"><img src="answer-fig/k3.svg" width="365" height="143" alt="Pluggable adaptation varies a delegate. A two-way adapter exposes both interfaces." loading="lazy"><figcaption>Pluggable adaptation varies a delegate. A two-way adapter exposes both interfaces.</figcaption><a href="answer-fig/k3.svg">Open full-size diagram ↗</a></figure><ul>
+<li><strong>Pluggable.</strong> a class with adaptation built in so different adaptees can be plugged in.</li>
+<li>Define a narrow interface (for <code>TreeDisplay</code>: <code>GetChildren(Node)</code>, <code>CreateGraphicNode(Node)</code>), then implement it either through abstract operations in a subclass (<code>DirectoryTreeDisplay</code> over <code>FileSystemEntity</code>) or through a delegate object that <code>TreeDisplay</code> forwards to and can swap at run time.</li>
+<li>Bishop's C# version binds a <code>Func&lt;int, string&gt;</code> delegate in one constructor per adapted type.</li>
+<li><strong>Two-way.</strong> an adapter that implements both the target and the adaptee interfaces, so it can be used by clients of either, e.g. <code>ConstraintStateVariable</code> extending both <code>ConstraintVariable</code> (QOCA) and <code>StateVariable</code> (Unidraw), or <code>TwoWayAdapter implements ITarget, IAdaptee</code> forwarding <code>estimate</code> and <code>precision</code>.</li>
+</ul>
+</div></details></div></article><aside><small>On this page</small><a href="#worked-example">Adapt a temperature sensor</a><a href="#overview">Lecture overview</a><a href="#the-problem-and-the-five-roles-s4-s8">The problem and the five roles (s.4, s.8)</a><a href="#class-adapter-and-object-adapter-s512">Class adapter and object adapter (s.5–12)</a><a href="#consequences-and-issues-s1314">Consequences and issues (s.13–14)</a><a href="#pluggable-adapters-s1740">Pluggable adapters (s.17–40)</a><a href="#two-way-adapters-s4248">Two-way adapters (s.42–48)</a><a href="#check-yourself">Check yourself</a></aside></div></main><footer><span>Software Design · Autumn 2026 &nbsp; / &nbsp; Personal study guide · Original slides require UL sign-in.</span><span class="byline">Made by <a href="https://chiragaggarwal.tech/" target="_blank" rel="noopener">Chirag Aggarwal</a></span></footer></body></html>

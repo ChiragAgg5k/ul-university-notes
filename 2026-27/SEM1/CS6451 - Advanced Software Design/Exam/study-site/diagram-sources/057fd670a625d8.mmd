@@ -1,0 +1,25 @@
+sequenceDiagram
+  participant C as Client
+  participant CO as Client ORB
+  participant CI as Client interceptors
+  participant SO as Server ORB
+  participant SI as Server interceptors
+  participant S as Servant
+  C->>CO: account.debit(100)
+  CO->>CI: PreMarshalOutRequest (encrypt args)
+  CO->>CO: marshal
+  CO->>CI: PostMarshalOutRequest (start timer)
+  CO->>SO: request bytes
+  SO->>SI: PreMarshalInRequest
+  SO->>SO: unmarshal
+  SO->>SI: PostMarshalInRequest (decrypt args)
+  SO->>S: debit(100)
+  S-->>SO: result
+  SO->>SI: PreMarshalOutReply
+  SO->>SO: marshal reply
+  SO->>SI: PostMarshalOutReply
+  SO-->>CO: reply bytes
+  CO->>CI: PreMarshalInReply (stop timer)
+  CO->>CO: unmarshal reply
+  CO->>CI: PostMarshalInReply (check postconditions)
+  CO-->>C: result

@@ -1,0 +1,3 @@
+flowchart TD
+  UI["ui package: console menus"] -.->|"uses MembershipService"| BUS["business package: services and domain"]
+  BUS -.->|"uses repositories"| DATA["data package: DTOs and repositories"]

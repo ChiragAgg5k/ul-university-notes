@@ -1,0 +1,120 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Revision priorities · Software Design</title><link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any"><link rel="apple-touch-icon" href="apple-touch-icon.png"><script src="study.js"></script><link rel="stylesheet" href="components.css"><link rel="stylesheet" href="style.css"></head><body><a class="skip" href="#main">Skip to content</a><header><div class="bar"><a class="brand" href="index.html"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-layers lucide-layers-3" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"></path><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"></path><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"></path></svg>Software Design</a><nav aria-label="Study sections"><a href="index.html#lectures" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Lectures</a><a href="revision.html" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Revision sheet</a><a href="topics.html" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Priorities</a><a href="index.html#mocks" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Mock exams</a></nav><button data-slot="button" data-variant="outline" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 theme-toggle" aria-pressed="false" aria-label="Dark mode"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg> <span>Dark mode</span></button></div></header><main id="main"><div class="title"><span data-slot="badge" data-variant="secondary" class="inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;&gt;svg]:pointer-events-none [&amp;&gt;svg]:size-3 bg-secondary text-secondary-foreground [a&amp;]:hover:bg-secondary/90">Topic checklist</span><h1>Revision priorities</h1><p>Start with the question about the paper you chose for your module project. Lecture M also flags Interceptor as likely. Tick a skill when you can demonstrate it on paper from memory.</p></div><div class="layout"><article><p>Tick a lecture only when you can do every "I can" line without notes.</p>
+<span id="chen-and-microservice-boundaries"></span><h3 id="your-paper-and-microservice-boundaries">Your paper and microservice boundaries</h3>
+<p><strong>Exam prompt (paraphrased).</strong> Explain how you used the paper you chose (e.g., Chen et al., 2017) in your module project (e.g., the gym membership project). Compare its approach to another way of identifying service boundaries. <a href="revision.html#your-paper-and-microservice-boundaries">Worked answer and comparison</a></p>
+<ul>
+<li><label><input type="checkbox"> I can trace one boundary from my paper’s rule to my team’s deployed design (e.g., the gym team used Chen’s Rule 5 on fees and grouped 18 distinct candidates into four business services).</label></li>
+<li><label><input type="checkbox"> I can explain what evidence an alternative method uses (e.g., coupling criteria in Service Cutter or code evolution in Mazlami et al.).</label></li>
+</ul>
+<h3 id="i--interceptor-part-1-">I · Interceptor part 1 ★★★</h3>
+<p><em>What gets asked:</em> the Interceptor intent, forces, structure and sequence diagrams, participants and consequences; one question is likely on Interceptor (M s.25), and it has never been on a past paper, so expect it in place of an older question.</p>
+<ul>
+<li><label><input type="checkbox"> I can state intent, context, problem and forces</label></li>
+<li><label><input type="checkbox"> I can draw the structure diagram and the dynamics (sequence) diagram</label></li>
+<li><label><input type="checkbox"> I can describe each participant (CRC style) and the three options for extending a framework</label></li>
+<li><label><input type="checkbox"> I can give consequences (benefits and liabilities) and known uses</label></li>
+<li><label><input type="checkbox"> I can relate Interceptor to Observer, Command and Broker</label></li>
+</ul>
+<h3 id="j--interceptor-part-2-">J · Interceptor part 2 ★★★</h3>
+<p><em>What gets asked:</em> the seven implementation steps applied to the ORB with Java code for the context, interceptor interface, dispatcher and a concrete interceptor, plus the class and sequence diagrams; the Interceptor question is likely (M s.25).</p>
+<ul>
+<li><label><input type="checkbox"> I can list the seven implementation steps in order</label></li>
+<li><label><input type="checkbox"> I can apply them to the ORB: interception points, context object, interceptor interface, dispatcher</label></li>
+<li><label><input type="checkbox"> I can write Java for the context, interceptor, dispatcher and a concrete interceptor</label></li>
+<li><label><input type="checkbox"> I can draw the class and sequence diagrams of the worked ORB</label></li>
+</ul>
+<h3 id="d1--mvc-and-broker-">D1 · MVC and Broker ★★★</h3>
+<p><em>What gets asked:</em> MVC intent, structure, initialisation and runtime sequences and why the view owns its controller (in every final and both midterms), MVC in your project with a framework (22/23 Q1c), the definition of software architecture with a package diagram (22/23 Q1a, 26/27 Q8), and Broker as the base for Interceptor (M s.26 item 11).</p>
+<ul>
+<li><label><input type="checkbox"> I can give MVC intent, forces and structure</label></li>
+<li><label><input type="checkbox"> I can draw the initialisation and runtime sequences</label></li>
+<li><label><input type="checkbox"> I can explain why the view owns its controller</label></li>
+<li><label><input type="checkbox"> I can describe MVC in a framework (your project)</label></li>
+<li><label><input type="checkbox"> I can define software architecture and draw a package diagram</label></li>
+<li><label><input type="checkbox"> I can describe Broker and why it is the base for Interceptor</label></li>
+</ul>
+<h3 id="g--command-">G · Command ★★★</h3>
+<p><em>What gets asked:</em> the remote control with undo (diagram plus code for Command, a receiver, a concrete command, the invoker and main), the CD player with a reusable Button, and Replace Conditional Dispatcher with Command (22/23 Q2b–c and Q3a, 23/24 Q3).</p>
+<ul>
+<li><label><input type="checkbox"> I can draw the Command structure and name the participants</label></li>
+<li><label><input type="checkbox"> I can write the remote control with undo: Command, receiver, concrete command, invoker, main</label></li>
+<li><label><input type="checkbox"> I can explain the CD player reusable Button</label></li>
+<li><label><input type="checkbox"> I can apply Replace Conditional Dispatcher with Command</label></li>
+<li><label><input type="checkbox"> I can give consequences and implementation issues (undo state, macro commands)</label></li>
+</ul>
+<h3 id="e--factory-method-">E · Factory Method ★★★</h3>
+<p><em>What gets asked:</em> refactoring the maze game to Factory Method, the dependency firewall and how it supports change, and creation versus factory methods with the Loan example (full question in 22/23 Q5 and 23/24 Q5).</p>
+<ul>
+<li><label><input type="checkbox"> I can give intent, structure, participants and consequences</label></li>
+<li><label><input type="checkbox"> I can refactor the maze game to Factory Method</label></li>
+<li><label><input type="checkbox"> I can explain the dependency firewall and how it supports change</label></li>
+<li><label><input type="checkbox"> I can contrast creation methods and factory methods (Loan example)</label></li>
+</ul>
+<h3 id="h--singleton-composite-state-strategy-">H · Singleton, Composite, State, Strategy ★★★</h3>
+<p><em>What gets asked:</em> Composite with the AdSequence/MediaClip example and safety versus transparency (23/24 Q2), State or Strategy for Fowler's movie rental (22/23 Q3b), Singleton code, and the GoF purpose/scope classification.</p>
+<ul>
+<li><label><input type="checkbox"> I can write Singleton</label></li>
+<li><label><input type="checkbox"> I can draw Composite with AdSequence / MediaClip, and contrast transparency vs safety</label></li>
+<li><label><input type="checkbox"> I can apply State or Strategy to Fowler's movie rental</label></li>
+<li><label><input type="checkbox"> I can use the GoF purpose / scope classification</label></li>
+</ul>
+<h3 id="l--solid-and-martin-metrics-">L · SOLID and Martin metrics ★★★</h3>
+<p><em>What gets asked:</em> SOLID and DIP with a diagram and benefits (23/24 Q1c), OCP with the shapes switch, LSP with Square/Rectangle, and the Martin metrics I, A and D calculated on a package graph with ADP, SDP and SAP (M s.27 "main sequence").</p>
+<ul>
+<li><label><input type="checkbox"> I can state SOLID and explain DIP with a diagram and its benefits</label></li>
+<li><label><input type="checkbox"> I can show OCP with the shapes switch and LSP with Square / Rectangle</label></li>
+<li><label><input type="checkbox"> I can compute Ca, Ce, I = Ce/(Ca+Ce), A = Na/Nc and D = |A + I − 1| on a package graph</label></li>
+<li><label><input type="checkbox"> I can apply ADP, SDP and SAP and read the main sequence (zone of pain, zone of uselessness)</label></li>
+</ul>
+<h3 id="f--decorator-and-design-principles-">F · Decorator and design principles ★★</h3>
+<p><em>What gets asked:</em> the Decorator structure and pizza and sales ticket code, and the four design principles embodied in patterns with a pattern for each (22/23 Q2a, 23/24 Q1d, midterm 24/25 Q7).</p>
+<ul>
+<li><label><input type="checkbox"> I can draw Decorator and write the pizza / sales ticket code</label></li>
+<li><label><input type="checkbox"> I can name the four design principles embodied in patterns, with a pattern for each</label></li>
+</ul>
+<h3 id="c--analysis-diagrams-and-lsp-">C · Analysis diagrams and LSP ★★</h3>
+<p><em>What gets asked:</em> qualified association code for Order/OrderLine (midterm 24/25 Q3, 26/27 Q6), interaction operators (24/25 Q5), the Campaign statechart with concurrent regions and history plus <code>authorised()</code> code (22/23 Q3c, 24/25 Q6, 26/27 Q7), behavioural subtyping and LSP (24/25 Q4), the sequence diagram for adding an advert (22/23 Q4c), and the UML critique (23/24 Q1b, 26/27 Q5).</p>
+<ul>
+<li><label><input type="checkbox"> I can code a qualified association (Order / OrderLine)</label></li>
+<li><label><input type="checkbox"> I can use sequence diagram interaction operators (alt, opt, loop)</label></li>
+<li><label><input type="checkbox"> I can draw the Campaign statechart: concurrent regions, history, guards, and code <code>authorised()</code></label></li>
+<li><label><input type="checkbox"> I can explain behavioural subtyping and LSP</label></li>
+</ul>
+<h3 id="b--requirements-and-analysis-">B · Requirements and analysis ★★</h3>
+<p><em>What gets asked:</em> use case diagrams (22/23 Q4a), <code>&lt;&lt;include&gt;&gt;</code> versus <code>&lt;&lt;extend&gt;&gt;</code> and extension points (midterm 24/25 Q1, 26/27 Q4), and the seven steps from use case realisation to the analysis class diagram (midterm 24/25 Q2, 22/23 Q4b); NFRs and lifecycles are on the module summary (M s.26).</p>
+<ul>
+<li><label><input type="checkbox"> I can draw a use case diagram with <code>&lt;&lt;include&gt;&gt;</code>, <code>&lt;&lt;extend&gt;&gt;</code> and extension points</label></li>
+<li><label><input type="checkbox"> I can list the seven steps from use case realisation to the analysis class diagram</label></li>
+</ul>
+<h3 id="d2--observer-">D2 · Observer ★★</h3>
+<p><em>What gets asked:</em> the Observer structure diagram, applicability, consequences and implementation issues such as aspects of interest and the Change Manager (midterm 24/25 Q8–Q9, 26/27 Q10).</p>
+<ul>
+<li><label><input type="checkbox"> I can draw the structure and give applicability and consequences</label></li>
+<li><label><input type="checkbox"> I can explain implementation issues: aspects of interest, the Change Manager</label></li>
+</ul>
+<h3 id="k--adapter-">K · Adapter ★★</h3>
+<p><em>What gets asked:</em> class versus object adapter with diagrams, code and consequences, the five roles, and pluggable and two-way adapters; Adapter is on the module summary pattern list (M s.27).</p>
+<ul>
+<li><label><input type="checkbox"> I can draw and code class vs object adapter, with consequences</label></li>
+<li><label><input type="checkbox"> I can name the five roles and explain pluggable and two-way adapters</label></li>
+</ul>
+<h3 id="a--good-software-and-oo-recap-">A · Good software and OO recap ★</h3>
+<p><em>What gets asked:</em> characteristics of good software and the Stevens and Pooley summary (23/24 Q1a, midterm 26/27 Q2), measuring modularisation with MQ, interfaces with pre/postconditions and CBD via Meyer (midterm 26/27 Q3; M s.26 item 3), syntax versus semantics, polymorphism with and without, including Fowler's movie rental (midterm 26/27 Q1), and UML benefits and liabilities (23/24 Q1b).</p>
+<ul>
+<li><label><input type="checkbox"> I can list characteristics of good software and measure modularisation (MQ)</label></li>
+<li><label><input type="checkbox"> I can write an interface with pre- and postconditions (Design by Contract)</label></li>
+<li><label><input type="checkbox"> I can show polymorphism with and without (Fowler's movie rental)</label></li>
+</ul>
+<h3 id="m--coupling-components-deployment-">M · Coupling, components, deployment ★</h3>
+<p><em>What gets asked:</em> coupling and cohesion kinds, package <code>&lt;&lt;import&gt;&gt;</code> versus <code>&lt;&lt;access&gt;&gt;</code>, component and deployment diagrams (M s.26 item 6; package diagram in 22/23 Q1a), and the module summary checklist (M s.26–27).</p>
+<ul>
+<li><label><input type="checkbox"> I can name kinds of coupling and cohesion</label></li>
+<li><label><input type="checkbox"> I can use package <code>&lt;&lt;import&gt;&gt;</code> vs <code>&lt;&lt;access&gt;&gt;</code></label></li>
+<li><label><input type="checkbox"> I can draw component and deployment diagrams</label></li>
+<li><label><input type="checkbox"> I can walk the module summary checklist (M s.26–27)</label></li>
+</ul>
+<h3 id="d3--software-factories-">D3 · Software factories ★</h3>
+<p><em>What gets asked:</em> weak packaging as a cause of monolithic construction (23/24 Q1f, 4 marks) and the four problems with their remedies.</p>
+<ul>
+<li><label><input type="checkbox"> I can explain weak packaging as a cause of monolithic construction, and the four problems with their remedies</label></li>
+</ul>
+</article><aside><small>On this page</small><a href="#your-paper-and-microservice-boundaries">Your paper and microservice boundaries</a><a href="#i--interceptor-part-1-">I · Interceptor part 1 ★★★</a><a href="#j--interceptor-part-2-">J · Interceptor part 2 ★★★</a><a href="#d1--mvc-and-broker-">D1 · MVC and Broker ★★★</a><a href="#g--command-">G · Command ★★★</a><a href="#e--factory-method-">E · Factory Method ★★★</a><a href="#h--singleton-composite-state-strategy-">H · Singleton, Composite, State, Strategy ★★★</a><a href="#l--solid-and-martin-metrics-">L · SOLID and Martin metrics ★★★</a><a href="#f--decorator-and-design-principles-">F · Decorator and design principles ★★</a><a href="#c--analysis-diagrams-and-lsp-">C · Analysis diagrams and LSP ★★</a><a href="#b--requirements-and-analysis-">B · Requirements and analysis ★★</a><a href="#d2--observer-">D2 · Observer ★★</a><a href="#k--adapter-">K · Adapter ★★</a><a href="#a--good-software-and-oo-recap-">A · Good software and OO recap ★</a><a href="#m--coupling-components-deployment-">M · Coupling, components, deployment ★</a><a href="#d3--software-factories-">D3 · Software factories ★</a></aside></div></main><footer><span>Software Design · Autumn 2026 &nbsp; / &nbsp; Personal study guide · Original slides require UL sign-in.</span><span class="byline">Made by <a href="https://chiragaggarwal.tech/" target="_blank" rel="noopener">Chirag Aggarwal</a></span></footer></body></html>

@@ -1,0 +1,15 @@
+graph {
+ node [shape=record,style=solid]
+ Client [label="{Client|-name\l-contactDetails\l|+changeContact()\l}"]
+ Campaign [label="{Campaign|-estimate\l-actualCost\l-finishDate\l-paidOn\l|+addAdvert()\l+recordPayment()\l}"]
+ Advert [label="{Advert|-targetDate\l-actualDate\l|+complete()\l}"]
+ Staff [label="{Staff|-number\l-startDate\l|+changeGrade()\l}"]
+ Client -- Campaign [taillabel="1",headlabel="0..*",label=" owns "]
+ Client -- Staff [taillabel="0..*",headlabel="1",label=" contact "]
+ Campaign -- Advert [taillabel="0..*",headlabel="1..*",label=" uses "]
+ Campaign -- Staff [taillabel="0..*",headlabel="1",label=" managed by "]
+ Campaign -- Staff [taillabel="0..*",headlabel="0..*",label=" staffed by "]
+ Staff -- "Grade assignment" [taillabel="1",headlabel="1..*"]
+ "Grade assignment" -- Grade [taillabel="0..*",headlabel="1"]
+ Grade -- "Rate period" [taillabel="1",headlabel="1..*"]
+}

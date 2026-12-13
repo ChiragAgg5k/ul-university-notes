@@ -1,0 +1,5 @@
+stateDiagram-v2
+  [*] --> Pending : GradeRate()
+  Pending --> Active : when(rateStartDate <= currentDate)
+  Active --> Lapsed : when(rateFinishDate <= currentDate)
+  Lapsed --> [*] : after(1 year)

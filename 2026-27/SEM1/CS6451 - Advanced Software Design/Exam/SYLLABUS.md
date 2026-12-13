@@ -15,6 +15,13 @@ Priority: **★★★** a full 14-mark question likely · **★★** has appeare
 
 Tick a lecture only when you can do every "I can" line without notes.
 
+### Your paper and microservice boundaries
+
+**Exam prompt (paraphrased).** Explain how you used the paper you chose (e.g., Chen et al., 2017) in your module project (e.g., the gym membership project). Compare its approach to another way of identifying service boundaries. [Worked answer and comparison](revision.html#your-paper-and-microservice-boundaries)
+
+- I can trace one boundary from my paper’s rule to my team’s deployed design (e.g., the gym team used Chen’s Rule 5 on fees and grouped 18 distinct candidates into four business services).
+- I can explain what evidence an alternative method uses (e.g., coupling criteria in Service Cutter or code evolution in Mazlami et al.).
+
 ### I · Interceptor part 1 ★★★
 
 *What gets asked:* the Interceptor intent, forces, structure and sequence diagrams, participants and consequences; one question is likely on Interceptor (M s.25), and it has never been on a past paper, so expect it in place of an older question.

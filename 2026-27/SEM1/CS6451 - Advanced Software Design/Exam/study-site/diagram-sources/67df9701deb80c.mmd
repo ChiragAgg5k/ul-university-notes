@@ -1,0 +1,17 @@
+sequenceDiagram
+  participant A as Application
+  participant CI as ConcreteInterceptor
+  participant CO as ContextObject
+  participant D as Dispatcher
+  participant F as ConcreteFramework
+  F->>D: 1 create
+  A->>CI: 2 create
+  A->>D: 3 attach(interceptor)
+  Note right of F: event() arrives
+  F->>CO: 4 create
+  F->>D: 5 callback(context)
+  loop each registered interceptor
+    D->>CI: 6 event_callback(context)
+    CI->>CO: 7 get_value()
+    CO->>F: 8 access_internals()
+  end

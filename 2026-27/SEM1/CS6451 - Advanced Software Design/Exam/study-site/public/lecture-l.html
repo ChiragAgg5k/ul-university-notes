@@ -1,0 +1,348 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SOLID and Martin metrics · Software Design</title><link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any"><link rel="apple-touch-icon" href="apple-touch-icon.png"><script src="study.js"></script><link rel="stylesheet" href="components.css"><link rel="stylesheet" href="style.css"></head><body><a class="skip" href="#main">Skip to content</a><header><div class="bar"><a class="brand" href="index.html"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-layers lucide-layers-3" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"></path><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"></path><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"></path></svg>Software Design</a><nav aria-label="Study sections"><a href="index.html#lectures" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Lectures</a><a href="revision.html" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Revision sheet</a><a href="topics.html" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Priorities</a><a href="index.html#mocks" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Mock exams</a></nav><button data-slot="button" data-variant="outline" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 theme-toggle" aria-pressed="false" aria-label="Dark mode"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg> <span>Dark mode</span></button></div></header><main id="main"><div class="title"><a class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 lecture-back" href="index.html#lectures" data-slot="button" data-variant="ghost" data-size="sm"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>Back to lecture library</a><div class="lecture-letter">Lecture L</div><h1>SOLID and Martin metrics</h1><p><a target="_blank" rel="noopener" href="https://learn.ul.ie/d2l/le/content/91675/viewContent/1448964/View">Open original lecture on Brightspace ↗</a> · 57 slides</p>
+</div><div class="layout"><article><section class="lab"><h3 id="worked-example">Calculate package distance</h3><p>Incoming and outgoing dependencies determine instability. Combine it with abstractness to find distance from the main sequence.</p><div class="lecture-graph" data-lecture="L" role="img" aria-label="Calculate package distance"></div><figure class="metric-plot">
+  <svg viewBox="0 0 310 165" role="img" aria-label="Package abstractness against instability. The diagonal is the main sequence.">
+    <text x="12" y="13">Abstractness (A)</text>
+    <path class="metric-axes" d="M37 24V133H269"/>
+    <text x="22" y="31">1</text><text x="22" y="136">0</text>
+    <text x="35" y="151">0</text><text x="264" y="151">1</text>
+    <text x="109" y="154">Instability (I)</text>
+    <path class="metric-ideal" d="M37 28L267 133"/>
+    <text x="166" y="72">A + I = 1</text>
+    <path class="metric-gap" pathLength="1"/>
+    <circle class="metric-package" r="4.5" visibility="hidden"/>
+  </svg>
+  <figcaption></figcaption>
+</figure>
+<dl class="trace-values"><div><dt>Dependencies</dt><dd><output>—</output></dd></div><div><dt>Ratio</dt><dd><output>—</output></dd></div><div><dt>Distance</dt><dd><output>—</output></dd></div></dl><div class="trace-counter"></div><p class="trace-caption" aria-live="polite"></p><div class="lab-controls"><button data-slot="button" data-variant="outline" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 prev-step" type="button">← Previous</button><button data-slot="button" data-variant="default" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 next-step" type="button">Next step →</button><button data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 play-steps" type="button" aria-pressed="false">Play</button></div><details class="code-editor"><summary>Edit and run JavaScript</summary><p>Change outgoing to 3 and compare instability and distance.</p><template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="dt">double</span> instability <span class="op">=</span> <span class="fl">1.0</span> <span class="op">/</span> <span class="op">(</span><span class="dv">3</span> <span class="op">+</span> <span class="dv">1</span><span class="op">);</span></span>
+<span><span class="dt">double</span> abstractness <span class="op">=</span> <span class="fl">1.0</span> <span class="op">/</span> <span class="dv">2</span><span class="op">;</span></span>
+<span><span class="dt">double</span> distance <span class="op">=</span> <span class="fu">abs</span><span class="op">(</span>abstractness <span class="op">+</span> instability <span class="op">-</span> <span class="dv">1</span><span class="op">);</span></span></code></pre></template><div class="snippet"><pre class="snippet-colors" aria-hidden="true" hidden></pre><textarea aria-label="JavaScript example" spellcheck="false">const trace =
+  globalThis.trace ??
+  ((node, value, message) =&gt; {
+    console.log(message, value);
+  });
+
+const incoming = 3,
+  outgoing = 1;
+const abstractTypes = 1,
+  totalTypes = 2;
+trace(
+  0,
+  `Ca=${incoming}, Ce=${outgoing}`,
+  &quot;Count the package dependencies.&quot;,
+);
+if (incoming + outgoing === 0 || totalTypes === 0)
+  throw new Error(&quot;Provide at least one dependency and one type.&quot;);
+const i = outgoing / (incoming + outgoing);
+trace(1, i.toFixed(2), &quot;I = Ce / (Ca + Ce).&quot;);
+const a = abstractTypes / totalTypes;
+trace(
+  1,
+  a.toFixed(2),
+  &quot;A is the fraction of types that are abstract.&quot;,
+  &quot;abstractness&quot;,
+);
+const d = Math.abs(a + i - 1);
+trace(2, d.toFixed(2), `A = ${a}. Distance = |A + I − 1|.`);
+</textarea></div><div class="lab-controls"><button data-slot="button" data-variant="default" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 run-example" type="button">Run example</button><button data-slot="button" data-variant="outline" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 reset-example" type="button">Reset code</button></div></details></section><script defer src="prism-js.min.js"></script><script defer src="cytoscape.min.js"></script><script defer src="lecture-graph.js"></script><script defer src="trace-motion.js"></script><script defer src="lab.js"></script><h2>Lecture notes</h2><details class="reading-section"><summary><h3 id="overview">Lecture overview</h3></summary><p>This lecture is about <strong>dependencies</strong>: one piece of code needing another (it calls, extends or names it). Every dependency is a path along which a change can break something. Robert C. Martin ("Uncle Bob") collected five class-level principles, SOLID, for keeping those paths safe, then three package-level principles and a set of numbers that measure how well a package follows them. Order below: why dependencies matter and SOLID in one table; OCP, LSP, DIP and ISP one by one; then the package principles (ADP, CCP), stability and the instability metric I, and finally abstractness A and the distance D from the "main sequence", with a worked calculation.</p>
+</details><details class="reading-section"><summary><h3 id="dependency-management-and-solid">Dependency management and SOLID</h3></summary><figure class="book-source"><a href="https://uol.primo.exlibrisgroup.com/nde/fulldisplay?vid=353UOL_INST:353UOL_NDE1&amp;docid=alma991003992948003496&amp;context=L&amp;lang=en" target="_blank" rel="noopener"><img loading="lazy" src="books/martin.jpg" alt="Open Agile Software Development: Principles, Patterns, and Practices ↗"></a><figcaption><b><a href="https://uol.primo.exlibrisgroup.com/nde/fulldisplay?vid=353UOL_INST:353UOL_NDE1&amp;docid=alma991003992948003496&amp;context=L&amp;lang=en" target="_blank" rel="noopener">Agile Software Development: Principles, Patterns, and Practices ↗</a></b><span>Robert C. Martin</span>Think of dependency inversion when a high-level policy and a concrete device both depend on an interface.<small>UL Library · Online </small></figcaption></figure>
+<p>Why bother with principles? Because as code gains more dependencies, each change spreads further. Martin names the symptoms of a badly managed design ("design smells") and offers SOLID as the cure.</p>
+<p>As interdependencies increase, reusability and maintainability decrease; OO is largely a toolkit for <strong>dependency management</strong> (s.4).</p>
+<p>Martin's design smells (s.5):</p>
+<ul>
+<li><strong>rigidity</strong>: one change cascades into many others;</li>
+<li><strong>fragility</strong>: a change breaks things in unrelated places;</li>
+<li><strong>immobility</strong>: a part cannot be reused apart from its dependencies;</li>
+<li><strong>viscosity</strong>: the hack is easier than the right change;</li>
+<li><strong>needless complexity</strong>;</li>
+<li><strong>opacity</strong> (hard to understand);</li>
+<li>plus <strong>needless repetition</strong>.</li>
+</ul>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Letter</th>
+<th>Principle</th>
+<th>One line</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S</td>
+<td>Single Responsibility</td>
+<td>a class has one, and only one, reason to change (one stakeholder group)</td>
+</tr>
+<tr>
+<td>O</td>
+<td>Open/Closed</td>
+<td>add functionality by adding code, not editing old code</td>
+</tr>
+<tr>
+<td>L</td>
+<td>Liskov Substitution</td>
+<td>derived classes usable through the base interface without the client knowing</td>
+</tr>
+<tr>
+<td>I</td>
+<td>Interface Segregation</td>
+<td>many client-specific interfaces beat one general-purpose one</td>
+</tr>
+<tr>
+<td>D</td>
+<td>Dependency Inversion</td>
+<td>details depend on abstractions; abstractions do not depend on details</td>
+</tr>
+</tbody>
+</table></div>
+<p>Takeaway: each letter removes one cause of the smells above.</p>
+<p>SRP (s.7–8): requested changes to a class should come from a single person or one tightly coupled group serving one business function. Example: <code>Employee</code> with <code>calculatePay()</code> (accounting), <code>reportHours()</code> (HR) and <code>save()</code> (DBAs) has three reasons to change; split it.</p>
+</details><details class="reading-section"><summary><h3 id="ocp-openclosed-principle">OCP: Open/Closed Principle</h3></summary>
+<p>OCP says you should be able to add new behaviour by <strong>adding</strong> code, without <strong>editing</strong> code that already works. Editing working code risks breaking it and forces retesting; adding a new class does not.</p>
+<p>(s.9–16, Meyer) Modules are open for extension, closed for modification; <strong>abstraction is the key</strong>: an abstract server (an interface or abstract class the client calls) closes its clients against changes of implementation. An abstraction layer in front of a third-party component means replacing it changes one place.</p>
+<p>Not closed (s.12–14):</p>
+<div class="sourceCode"><template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="cf">for</span> <span class="op">(</span><span class="bu">Shape</span> shape <span class="op">:</span> shapes<span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="cf">switch</span> <span class="op">(</span>shape<span class="op">.</span><span class="fu">type</span><span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="cf">case</span> SQUARE<span class="op">:</span></span>
+<span>            <span class="fu">drawSquare</span><span class="op">(</span>shape<span class="op">);</span></span>
+<span>            <span class="cf">break</span><span class="op">;</span></span>
+<span>        <span class="cf">case</span> CIRCLE<span class="op">:</span></span>
+<span>            <span class="fu">drawCircle</span><span class="op">(</span>shape<span class="op">);</span></span>
+<span>            <span class="cf">break</span><span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span></code></pre></template><pre class="sourceCode c"><code class="sourceCode c"><span><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span></span>
+<span><span class="kw">typedef</span> <span class="kw">struct</span> Shape <span class="op">{</span></span>
+<span>    <span class="kw">enum</span> Kind <span class="op">{</span> square<span class="op">,</span> circle <span class="op">}</span> itsType<span class="op">;</span></span>
+<span><span class="op">}*</span> ShapePtr<span class="op">;</span></span>
+<span></span>
+<span><span class="kw">struct</span> Square <span class="op">{</span></span>
+<span>    <span class="kw">struct</span> Shape base<span class="op">;</span></span>
+<span><span class="op">};</span></span>
+<span></span>
+<span><span class="kw">struct</span> Circle <span class="op">{</span></span>
+<span>    <span class="kw">struct</span> Shape base<span class="op">;</span></span>
+<span><span class="op">};</span></span>
+<span></span>
+<span><span class="dt">void</span> DrawSquare<span class="op">(</span><span class="kw">struct</span> Square<span class="op">*</span> s<span class="op">)</span> <span class="op">{</span></span>
+<span>    puts<span class="op">(</span><span class="st">&quot;Square&quot;</span><span class="op">);</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="dt">void</span> DrawCircle<span class="op">(</span><span class="kw">struct</span> Circle<span class="op">*</span> c<span class="op">)</span> <span class="op">{</span></span>
+<span>    puts<span class="op">(</span><span class="st">&quot;Circle&quot;</span><span class="op">);</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="dt">void</span> DrawAllShapes<span class="op">(</span>ShapePtr list<span class="op">[],</span> <span class="dt">int</span> n<span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> n<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span>        ShapePtr s <span class="op">=</span> list<span class="op">[</span>i<span class="op">];</span></span>
+<span>        <span class="cf">switch</span> <span class="op">(</span>s<span class="op">-&gt;</span>itsType<span class="op">)</span> <span class="op">{</span>  <span class="co">// type switch</span></span>
+<span>            <span class="cf">case</span> square<span class="op">:</span></span>
+<span>                DrawSquare<span class="op">((</span><span class="kw">struct</span> Square<span class="op">*)</span>s<span class="op">);</span></span>
+<span>                <span class="cf">break</span><span class="op">;</span></span>
+<span>            <span class="cf">case</span> circle<span class="op">:</span></span>
+<span>                DrawCircle<span class="op">((</span><span class="kw">struct</span> Circle<span class="op">*)</span>s<span class="op">);</span></span>
+<span>                <span class="cf">break</span><span class="op">;</span></span>
+<span>        <span class="op">}</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="kw">struct</span> Square s <span class="op">=</span> <span class="op">{{</span>square<span class="op">}};</span></span>
+<span>    <span class="kw">struct</span> Circle c <span class="op">=</span> <span class="op">{{</span>circle<span class="op">}};</span></span>
+<span>    ShapePtr shapes<span class="op">[]</span> <span class="op">=</span> <span class="op">{&amp;</span>s<span class="op">.</span>base<span class="op">,</span> <span class="op">&amp;</span>c<span class="op">.</span>base<span class="op">};</span></span>
+<span>    DrawAllShapes<span class="op">(</span>shapes<span class="op">,</span> <span class="dv">2</span><span class="op">);</span></span>
+<span>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<p><strong>Why this is not closed.</strong> Problems: a new shape means a new case here and in every other switch on the type (area, move, save); real switches are rarely this tidy; changing the enum rebuilds everything. Same smell as Fowler's movie rental switch on price code.</p>
+<p>Closed (s.15): abstract <code>Shape</code> with virtual <code>Draw()</code>; <code>DrawAllShapes</code> just calls <code>list[i]-&gt;Draw()</code>. A Triangle is a new class only.</p>
+<p><strong>Strategic closure</strong> (s.16): no program is 100% closed, so you choose what to close against. The polymorphic version is closed against new shapes, not against "draw circles first". Choose which <strong>categories</strong> of change to close against (schema, sensor hardware, data store). The unavoidable opening is object creation: confine it behind <strong>factories as a dependency firewall</strong>.</p>
+</details><details class="reading-section"><summary><h3 id="lsp-in-brief">LSP in brief</h3></summary>
+<p>LSP is the rule that makes inheritance safe: anywhere the code expects a base class, any subclass must work without surprises. If a subclass breaks the base class's promises, clients start checking types, and OCP is lost.</p>
+<p>Derived classes must be substitutable for their base classes (s.17). "Substitutable" means a client written for the base class still works, unchanged, when given a subclass. The contract rule "demand no more, promise no less" and behavioural subtyping are in lecture C. Martin's test (s.19):</p>
+<div class="sourceCode"><template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="dt">void</span> <span class="fu">unitTest</span><span class="op">(</span><span class="bu">Rectangle</span> r<span class="op">)</span> <span class="op">{</span></span>
+<span>    r<span class="op">.</span><span class="fu">setHeight</span><span class="op">(</span><span class="dv">5</span><span class="op">);</span></span>
+<span>    r<span class="op">.</span><span class="fu">setWidth</span><span class="op">(</span><span class="dv">10</span><span class="op">);</span></span>
+<span>    <span class="cf">assert</span> r<span class="op">.</span><span class="fu">getHeight</span><span class="op">()</span> <span class="op">==</span> <span class="dv">5</span><span class="op">;</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="fu">unitTest</span><span class="op">(</span><span class="kw">new</span> <span class="bu">Rectangle</span><span class="op">());</span> <span class="co">// Passes</span></span>
+<span><span class="fu">unitTest</span><span class="op">(</span><span class="kw">new</span> <span class="fu">Square</span><span class="op">());</span>    <span class="co">// Fails because height changed</span></span></code></pre></template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">public</span> <span class="kw">class</span> Main <span class="op">{</span></span>
+<span>    <span class="dt">static</span> <span class="dt">void</span> <span class="fu">unitTest</span><span class="op">(</span><span class="bu">Rectangle</span> r<span class="op">)</span> <span class="op">{</span></span>
+<span>        r<span class="op">.</span><span class="fu">setHeight</span><span class="op">(</span><span class="dv">5</span><span class="op">);</span></span>
+<span>        r<span class="op">.</span><span class="fu">setWidth</span><span class="op">(</span><span class="dv">10</span><span class="op">);</span></span>
+<span>        <span class="cf">if</span> <span class="op">(</span>r<span class="op">.</span><span class="fu">getHeight</span><span class="op">()</span> <span class="op">!=</span> <span class="dv">5</span><span class="op">)</span> <span class="op">{</span></span>
+<span>            <span class="cf">throw</span> <span class="kw">new</span> <span class="bu">AssertionError</span><span class="op">();</span></span>
+<span>        <span class="op">}</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">static</span> <span class="dt">void</span> <span class="fu">main</span><span class="op">(</span><span class="bu">String</span><span class="op">[]</span> args<span class="op">)</span> <span class="kw">throws</span> <span class="bu">Exception</span> <span class="op">{</span></span>
+<span>        <span class="fu">unitTest</span><span class="op">(</span><span class="kw">new</span> <span class="bu">Rectangle</span><span class="op">());</span></span>
+<span>        <span class="cf">try</span> <span class="op">{</span></span>
+<span>            <span class="fu">unitTest</span><span class="op">(</span><span class="kw">new</span> <span class="fu">Square</span><span class="op">());</span></span>
+<span>        <span class="op">}</span> <span class="cf">catch</span> <span class="op">(</span><span class="bu">AssertionError</span> e<span class="op">)</span> <span class="op">{</span></span>
+<span>            <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span><span class="st">&quot;Square breaks the height guarantee&quot;</span><span class="op">);</span></span>
+<span>        <span class="op">}</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> <span class="bu">Rectangle</span> <span class="op">{</span></span>
+<span>    <span class="dt">int</span> height<span class="op">,</span> width<span class="op">;</span></span>
+<span></span>
+<span>    <span class="dt">void</span> <span class="fu">setHeight</span><span class="op">(</span><span class="dt">int</span> h<span class="op">)</span> <span class="op">{</span></span>
+<span>        height <span class="op">=</span> h<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="dt">void</span> <span class="fu">setWidth</span><span class="op">(</span><span class="dt">int</span> w<span class="op">)</span> <span class="op">{</span></span>
+<span>        width <span class="op">=</span> w<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="dt">int</span> <span class="fu">getHeight</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> height<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> Square <span class="kw">extends</span> <span class="bu">Rectangle</span> <span class="op">{</span></span>
+<span>    <span class="dt">void</span> <span class="fu">setWidth</span><span class="op">(</span><span class="dt">int</span> w<span class="op">)</span> <span class="op">{</span></span>
+<span>        width <span class="op">=</span> height <span class="op">=</span> w<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="dt">void</span> <span class="fu">setHeight</span><span class="op">(</span><span class="dt">int</span> h<span class="op">)</span> <span class="op">{</span></span>
+<span>        height <span class="op">=</span> width <span class="op">=</span> h<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<p>Why it fails: <code>Rectangle.setWidth</code> promises height unchanged (a <strong>postcondition</strong>: what a method guarantees after it runs); Square, which keeps width and height equal, weakens that postcondition. Patching clients with <code>typeid</code> checks violates OCP: <strong>violating LSP is tantamount to violating OCP</strong> (s.22).</p>
+</details><details class="reading-section"><summary><h3 id="dip-dependency-inversion-principle">DIP: Dependency Inversion Principle</h3></summary>
+<p>DIP says important high-level code (the "policy", what the program is for) should not depend on low-level details (which device, which database). Both should depend on an interface in between. It is called <em>inversion</em> because the usual arrow, policy → detail, is turned so that the detail points up to the interface.</p>
+<p>(s.24–30) If OCP is the <strong>goal</strong> of architecture, DIP is the <strong>mechanism</strong>.</p>
+<p><strong>The copy story.</strong> <code>copy()</code> reads the keyboard and writes the printer; then a global <code>tapeReader</code> flag is added, then a <code>tapePunch</code> flag, each a new conditional. The high-level policy (copy characters) depends on low-level devices: rigid and fragile. The fix (C's <code>getchar</code>/<code>putchar</code> over the <code>FILE</code> abstraction is the same idea):</p>
+<div class="sourceCode"><template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="dt">void</span> <span class="fu">copy</span><span class="op">(</span><span class="bu">Reader</span> reader<span class="op">,</span> <span class="bu">Writer</span> writer<span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="dt">int</span> c<span class="op">;</span></span>
+<span>    <span class="cf">while</span> <span class="op">((</span>c <span class="op">=</span> reader<span class="op">.</span><span class="fu">read</span><span class="op">())</span> <span class="op">!=</span> <span class="op">-</span><span class="dv">1</span><span class="op">)</span> <span class="op">{</span></span>
+<span>        writer<span class="op">.</span><span class="fu">write</span><span class="op">(</span>c<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span></code></pre></template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">public</span> <span class="kw">class</span> Main <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">static</span> <span class="dt">void</span> <span class="fu">main</span><span class="op">(</span><span class="bu">String</span><span class="op">[]</span> args<span class="op">)</span> <span class="kw">throws</span> <span class="bu">Exception</span> <span class="op">{</span></span>
+<span>        <span class="dt">var</span> input <span class="op">=</span> <span class="st">&quot;hello&quot;</span><span class="op">.</span><span class="fu">chars</span><span class="op">().</span><span class="fu">iterator</span><span class="op">();</span></span>
+<span>        <span class="bu">Reader</span> reader <span class="op">=</span> <span class="op">()</span> <span class="op">-&gt;</span> input<span class="op">.</span><span class="fu">hasNext</span><span class="op">()</span> <span class="op">?</span> input<span class="op">.</span><span class="fu">nextInt</span><span class="op">()</span> <span class="op">:</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span></span>
+<span>        <span class="kw">new</span> <span class="fu">Copy</span><span class="op">(</span>reader<span class="op">,</span> <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">::</span>print<span class="op">).</span><span class="fu">copy</span><span class="op">();</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">interface</span> <span class="bu">Reader</span> <span class="op">{</span></span>
+<span>    <span class="dt">int</span> <span class="fu">read</span><span class="op">();</span></span>
+<span><span class="op">}</span></span>
+<span><span class="kw">interface</span> <span class="bu">Writer</span> <span class="op">{</span></span>
+<span>    <span class="dt">void</span> <span class="fu">write</span><span class="op">(</span><span class="dt">char</span> c<span class="op">);</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> Copy <span class="op">{</span></span>
+<span>    <span class="kw">private</span> <span class="dt">final</span> <span class="bu">Reader</span> itsReader<span class="op">;</span></span>
+<span>    <span class="kw">private</span> <span class="dt">final</span> <span class="bu">Writer</span> itsWriter<span class="op">;</span></span>
+<span></span>
+<span>    <span class="fu">Copy</span><span class="op">(</span><span class="bu">Reader</span> r<span class="op">,</span> <span class="bu">Writer</span> w<span class="op">)</span> <span class="op">{</span></span>
+<span>        itsReader <span class="op">=</span> r<span class="op">;</span></span>
+<span>        itsWriter <span class="op">=</span> w<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">copy</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="dt">int</span> c<span class="op">;</span></span>
+<span>        <span class="cf">while</span> <span class="op">((</span>c <span class="op">=</span> itsReader<span class="op">.</span><span class="fu">read</span><span class="op">())</span> <span class="op">!=</span> <span class="op">-</span><span class="dv">1</span><span class="op">)</span> itsWriter<span class="op">.</span><span class="fu">write</span><span class="op">((</span><span class="dt">char</span><span class="op">)</span> c<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<figure class="diagram"><img src="fig/4613521adccb26.svg" width="638" height="390" alt="Worked diagram for the section above"><a href="fig/4613521adccb26.svg">Open full-size diagram ↗</a></figure>
+<p>Takeaway: both <code>Copy</code> and the devices depend upward on the abstractions: the "inversion". A new device is a new class; <code>copy()</code> never changes. Implications (s.30): do not derive from, associate with, aggregate or depend on concrete classes. Legitimate exceptions: <strong>object creation</strong> (localise in factories) and <strong>non-volatile</strong> classes (<code>String</code>, <code>Vector</code>).</p>
+<p><strong>Benefits</strong> (23/24 Q1c): the policy is reusable with any device and closed to new ones; details are added or replaced without touching it; testing with stubs; no flag-driven conditionals; dependencies point toward stable abstractions, satisfying SDP and SAP.</p>
+</details><details class="reading-section"><summary><h3 id="isp-interface-segregation-principle">ISP: Interface Segregation Principle</h3></summary>
+<p>ISP says a client should not depend on methods it does not use. A big shared interface couples every client to every other client's methods.</p>
+<p>(s.31–33) <strong>Example.</strong> A <code>Server</code> with <code>C1Function()</code>, <code>C2Function()</code>, <code>C3Function()</code> used by three clients pollutes each client with methods it does not use: a change for client 3 forces client 1 to recompile and redeploy. Segregate: <code>Server</code> implements <code>Client1Interface</code>, <code>Client2Interface</code>, <code>Client3Interface</code>, and each client depends only on its own.</p>
+</details><details class="reading-section"><summary><h3 id="package-principles-adp-and-the-volatility-split">Package principles: ADP and the volatility split</h3></summary>
+<p>The SOLID ideas also apply one level up, to <strong>modules</strong> (packages or components: groups of classes released together). The question becomes: which modules may depend on which?</p>
+<ul>
+<li><strong>ADP</strong>, Acyclic Dependencies Principle (s.35–36): module dependencies form a <strong>DAG</strong> (directed acyclic graph: arrows with no loops, so following them never brings you back where you started). A cycle A → B → C → A means none can be reused alone (immobility). Detect with JDepend; break a cycle with DIP (put an interface in the depending package and implement it on the other side).</li>
+<li><strong>Saver example</strong> (s.37–39): <code>DocumentProcessor</code> with <code>if (config.saveInFile) FileSystemSaver... else DatabaseSaver...</code> depends on both. Better: a <code>Saver</code> module holding <code>ISaver</code>; <code>DocumentProcessor</code> uses it, both savers implement it (<strong>Abstract Client</strong>). Volatile savers and the processor change for different reasons and are now separated by a stable module.</li>
+<li><strong>CCP</strong>, Common Closure Principle (s.40): code with different <strong>volatility</strong> (how often it is likely to change) goes in different modules; never depend on a module more volatile than you. (Also: Release Reuse Equivalency, Common Reuse.)</li>
+</ul>
+</details><details class="reading-section"><summary><h3 id="stability-sdp-and-instability-i">Stability, SDP and instability I</h3></summary>
+<p>Some modules are hard to change because many others depend on them; Martin calls these <strong>stable</strong>. This section defines stability, gives the rule about which direction dependencies should point (SDP), and a number, <strong>I</strong>, that measures it.</p>
+<p>A module's <strong>stability</strong> is how hard it is to change (s.41). It is not about bugs: a module is hard to change when many others depend on it, because each change can ripple into all of them. X, which many modules depend on, is stable; Y, which nobody depends on and which depends on many, is instable (s.42–43). Put volatile code in Y-like modules. <strong>X must never depend on Y</strong>: just naming a Y class gives Y an incoming dependency and traps its volatile code in a now-stable module (s.44–45).</p>
+<p><strong>SDP</strong>, Stable Dependencies Principle (s.46): depend only in the direction of stability. To check it you need a number, so Martin counts dependencies:</p>
+<pre class="text"><code>Ca  afferent coupling: modules that depend on THIS module (fan-in)
+Ce  efferent coupling: modules THIS module depends on    (fan-out)
+I = Ce / (Ca + Ce)      0 = maximally stable, 1 = maximally instable</code></pre>
+<p>Example: a module used by 3 others that uses 1 itself has Ca 3, Ce 1, so I = 1/4 = 0.25: fairly stable.</p>
+<p><strong>Fix for "stable X needs a class in volatile Y"</strong> (s.48–50): stable is not inflexible, because an abstract module can be extended without change (OCP). Create module I with an interface AC; X uses AC, Y implements AC. Both depend on the more stable, abstract I (DIP).</p>
+</details><details class="reading-section"><summary><h3 id="sap-abstractness-the-main-sequence-and-d">SAP, abstractness, the main sequence and D</h3></summary>
+<p>Stable modules are hard to change, which is a problem if they are full of concrete code. SAP says they should be abstract, so they can be extended without being changed. Two more numbers measure this: <strong>A</strong> (how abstract a module is) and <strong>D</strong> (how far it is from the ideal balance of A and I).</p>
+<p><strong>SAP</strong>, Stable Abstractions Principle (s.51): the more stable a module, the more abstract it should be. Why: a stable module is hard to change, so it must be extendable without changing (OCP), and only abstract code can be extended that way.</p>
+<pre class="text"><code>A = Na / Nc             Na abstract classes/interfaces, Nc all classes; 0 concrete, 1 abstract
+D = | A + I - 1 |       distance from the main sequence A + I = 1; 0 on it, 1 furthest</code></pre>
+<p>Plot (I, A): the <strong>main sequence</strong> is the line A + I = 1. Ideal modules lie on the line from (0, 1) (stable, abstract) to (1, 0) (instable, concrete). Near (0, 0) is the zone of pain (stable and concrete); near (1, 1) the zone of uselessness (abstract, nobody depends on it).</p>
+<p><strong>Worked calculation</strong> on a package graph: <code>ui → service</code>, <code>ui → model</code>, <code>service → model</code>, <code>persistence → service</code> (persistence implements an interface in service), <code>service</code> has 2 abstract of 4 classes, <code>model</code> 0 of 5.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Ca</th>
+<th>Ce</th>
+<th>I</th>
+<th>A</th>
+<th>D</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ui</td>
+<td>0</td>
+<td>2</td>
+<td>2/2 = 1</td>
+<td>0</td>
+<td>abs(0 + 1 − 1) = 0</td>
+</tr>
+<tr>
+<td>service</td>
+<td>2</td>
+<td>1</td>
+<td>1/3 = 0.33</td>
+<td>2/4 = 0.5</td>
+<td>abs(0.5 + 0.33 − 1) = 0.17</td>
+</tr>
+<tr>
+<td>model</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>0/5 = 0</td>
+<td>abs(0 + 0 − 1) = 1 (zone of pain)</td>
+</tr>
+<tr>
+<td>persistence</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<p>Reading the table: <code>model</code> is stable and concrete, so changes to it ripple; extract interfaces or accept it if it is non-volatile (like <code>String</code>). Every arrow points to lower or equal I (SDP holds). Saver example check: <code>Saver</code> Ca 3, Ce 0, I 0, A 1, D 0; the others I 1, A 0, D 0.</p>
+<p>Interpretation (s.54): good designs cluster near the main sequence, but these are <strong>crude indicators, never laws</strong>; informed interpretation is essential.</p>
+<p><strong>The three rules</strong> (s.55–56): <strong>ADP</strong> no cycles; <strong>SDP</strong> every dependency ends on a module with I ≤ the depender's; <strong>SAP</strong> every dependency ends on a module with A ≥ the depender's. Modules with D near 0 satisfy SDP and SAP closely, giving independently deployable, reusable, testable modules.</p>
+</details><h3 id="check-yourself">Check yourself</h3>
+<div data-slot="card" class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm practice-card"><div data-slot="card-content" class="px-6 practice-prompt"><span class="question-number">Question 1</span><p>What does SOLID stand for? What is the Dependency Inversion Principle, what are its benefits? Illustrate with a diagram. (Final 23/24 Q1c)</p></div><details class="practice-answer"><summary>Answer</summary><div class="answer-body"><figure class="diagram answer-figure"><img src="fig/4613521adccb26.svg" width="638" height="390" alt="Copy depends on Reader and Writer interfaces. Concrete input and output devices implement those interfaces." loading="lazy"><figcaption>Copy depends on Reader and Writer interfaces. Concrete input and output devices implement those interfaces.</figcaption><a href="fig/4613521adccb26.svg">Open full-size diagram ↗</a></figure><ul>
+<li>Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation, Dependency Inversion.</li>
+<li><strong>DIP.</strong> details should depend on abstractions; abstractions should not depend on details, so high-level policy and low-level detail both depend on interfaces.</li>
+<li><strong>Benefits.</strong> the policy is reusable and closed to new devices; details are added or replaced without touching it; components can be tested with stubs; no flag-driven conditionals; dependencies point toward stable abstractions (SDP, SAP).</li>
+<li><strong>Diagram.</strong> <code>Copy</code> associated with interfaces <code>Reader</code> (<code>read()</code>) and <code>Writer</code> (<code>write(c)</code>), realised by <code>KeyboardReader</code>, <code>TapeReader</code>, <code>PrinterWriter</code>, <code>PunchWriter</code>; contrast with the flag version where <code>copy()</code> calls <code>ReadTape()</code>/<code>ReadKeyboard()</code> and <code>WritePunch()</code>/<code>WritePrinter()</code> directly.</li>
+</ul>
+</div></details></div><div data-slot="card" class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm practice-card"><div data-slot="card-content" class="px-6 practice-prompt"><span class="question-number">Question 2</span><p>Define Ca, Ce, I, A and D. A module has 4 incoming and 4 outgoing dependencies and 2 of its 8 classes are abstract. Compute I, A and D and comment.</p></div><details class="practice-answer"><summary>Answer</summary><div class="answer-body"><figure class="diagram answer-figure"><img src="answer-fig/l2.svg" width="330" height="172" alt="Four incoming and four outgoing dependencies give I = 0.5. At that instability, A = 0.25 sits 0.25 below the main sequence." loading="lazy"><figcaption>Four incoming and four outgoing dependencies give I = 0.5. At that instability, A = 0.25 sits 0.25 below the main sequence.</figcaption><a href="answer-fig/l2.svg">Open full-size diagram ↗</a></figure><ul>
+<li><strong>Ca.</strong> modules depending on it; Ce: modules it depends on; I = Ce/(Ca+Ce); A = Na/Nc; D = |A + I − 1|.</li>
+<li>Here I = 4/8 = 0.5, A = 2/8 = 0.25, D = |0.25 + 0.5 − 1| = 0.25.</li>
+<li><strong>It is below the main sequence.</strong> too concrete for its stability.</li>
+<li>Moving it toward the line means extracting abstractions (A to 0.5) or reducing dependants.</li>
+<li>D is a crude indicator needing informed interpretation.</li>
+</ul>
+</div></details></div><div data-slot="card" class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm practice-card"><div data-slot="card-content" class="px-6 practice-prompt"><span class="question-number">Question 3</span><p>What is wrong with <code>DrawAllShapes</code> switching on <code>itsType</code>, and what is strategic closure? Relate it to ADP, SDP and SAP.</p></div><details class="practice-answer"><summary>Answer</summary><div class="answer-body"><figure class="diagram answer-figure"><img src="answer-fig/l3.svg" width="362" height="143" alt="Adding a shape extends the hierarchy. DrawAllShapes continues to call the same interface." loading="lazy"><figcaption>Adding a shape extends the hierarchy. DrawAllShapes continues to call the same interface.</figcaption><a href="answer-fig/l3.svg">Open full-size diagram ↗</a></figure><ul>
+<li><strong>It is not closed for modification.</strong> each new shape adds a case here and in every other type switch, and changing the enum rebuilds everything.</li>
+<li><strong>Fix.</strong> abstract <code>Shape</code> with virtual <code>Draw()</code>; the loop calls <code>list[i]-&gt;Draw()</code>.</li>
+<li><strong>Strategic closure.</strong> no program is fully closed; the polymorphic version is closed against new shapes but not against an ordering rule, so you choose likely categories of change and confine the remaining openings, such as creation, behind factories.</li>
+<li>At package level the same thinking gives ADP (no cycles), SDP (depend toward lower I) and SAP (depend toward higher A), with the abstract <code>Shape</code> package stable and the concrete shapes instable.</li>
+</ul>
+</div></details></div></article><aside><small>On this page</small><a href="#worked-example">Calculate package distance</a><a href="#overview">Lecture overview</a><a href="#dependency-management-and-solid">Dependency management and SOLID</a><a href="#ocp-openclosed-principle">OCP: Open/Closed Principle</a><a href="#lsp-in-brief">LSP in brief</a><a href="#dip-dependency-inversion-principle">DIP: Dependency Inversion Principle</a><a href="#isp-interface-segregation-principle">ISP: Interface Segregation Principle</a><a href="#package-principles-adp-and-the-volatility-split">Package principles: ADP and the volatility split</a><a href="#stability-sdp-and-instability-i">Stability, SDP and instability I</a><a href="#sap-abstractness-the-main-sequence-and-d">SAP, abstractness, the main sequence and D</a><a href="#check-yourself">Check yourself</a></aside></div></main><footer><span>Software Design · Autumn 2026 &nbsp; / &nbsp; Personal study guide · Original slides require UL sign-in.</span><span class="byline">Made by <a href="https://chiragaggarwal.tech/" target="_blank" rel="noopener">Chirag Aggarwal</a></span></footer></body></html>

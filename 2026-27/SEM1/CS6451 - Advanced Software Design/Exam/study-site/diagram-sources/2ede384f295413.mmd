@@ -1,0 +1,7 @@
+stateDiagram-v2
+  direction LR
+  [*] --> PreMarshalOutRequest : call arrives
+  PreMarshalOutRequest --> Marshalling : interceptors done
+  Marshalling --> PostMarshalOutRequest
+  PostMarshalOutRequest --> Transporting : interceptors done
+  Transporting --> [*]

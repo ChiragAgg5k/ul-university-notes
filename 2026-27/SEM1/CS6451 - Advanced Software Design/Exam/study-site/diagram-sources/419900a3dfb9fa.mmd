@@ -1,0 +1,5 @@
+flowchart LR
+  BB(["BookBorrower"]) --- B(["Borrow copy of book"])
+  BB --- E(["Extend loan"])
+  B -. "include" .-> C(["Check for reservation"])
+  E -. "include" .-> C

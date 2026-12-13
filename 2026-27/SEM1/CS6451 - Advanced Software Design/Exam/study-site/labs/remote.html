@@ -1,0 +1,19 @@
+<figure class="remote-demo">
+  <div class="remote-scene">
+    <div class="remote-unit">
+      <small>RemoteControl</small>
+      <span>Lamp</span><button data-slot="0" data-mode="on" aria-label="Lamp on">On</button><button data-slot="0" data-mode="off" aria-label="Lamp off">Off</button>
+      <span>TV</span><button data-slot="1" data-mode="on" aria-label="TV on">On</button><button data-slot="1" data-mode="off" aria-label="TV off">Off</button>
+      <button class="remote-undo">↶ Undo</button>
+    </div>
+    <div class="remote-room">
+      <div class="remote-lamp"><i></i></div>
+      <div class="remote-tv"><i></i></div>
+    </div>
+  </div>
+  <div class="remote-status"><span>Invoker</span><code></code><span>Command</span><code></code><span>Receiver</span><code></code></div>
+  <div class="remote-memory">undoCommand = <code>NoCommand</code></div>
+  <p aria-live="off"></p>
+  <button class="remote-auto">Pause demo</button>
+  <figcaption>Try Lamp On twice, then Undo. This remote runs the inverse action, so the lamp turns off. The lamp lab above saves the previous state and would leave it on.</figcaption>
+</figure>

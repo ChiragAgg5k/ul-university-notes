@@ -1,0 +1,241 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Good software and OO recap · Software Design</title><link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any"><link rel="apple-touch-icon" href="apple-touch-icon.png"><script src="study.js"></script><link rel="stylesheet" href="components.css"><link rel="stylesheet" href="style.css"></head><body><a class="skip" href="#main">Skip to content</a><header><div class="bar"><a class="brand" href="index.html"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-layers lucide-layers-3" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"></path><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"></path><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"></path></svg>Software Design</a><nav aria-label="Study sections"><a href="index.html#lectures" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Lectures</a><a href="revision.html" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Revision sheet</a><a href="topics.html" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Priorities</a><a href="index.html#mocks" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Mock exams</a></nav><button data-slot="button" data-variant="outline" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 theme-toggle" aria-pressed="false" aria-label="Dark mode"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg> <span>Dark mode</span></button></div></header><main id="main"><div class="title"><a class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 lecture-back" href="index.html#lectures" data-slot="button" data-variant="ghost" data-size="sm"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>Back to lecture library</a><div class="lecture-letter">Lecture A</div><h1>Good software and OO recap</h1><p><a target="_blank" rel="noopener" href="https://learn.ul.ie/d2l/le/content/91675/viewContent/1401873/View">Open original lecture on Brightspace ↗</a> · 65 slides</p>
+</div><div class="layout"><article><section class="lab"><h3 id="worked-example">Dispatch through an interface</h3><p>The caller uses one operation. Each object's implementation supplies the behaviour.</p><div class="lecture-graph" data-lecture="A" role="img" aria-label="Dispatch through an interface"></div><dl class="trace-values"><div><dt>Caller</dt><dd><output>—</output></dd></div><div><dt>Circle</dt><dd><output>—</output></dd></div><div><dt>Square</dt><dd><output>—</output></dd></div></dl><div class="drawing"><small>Drawing output</small><div class="marks"></div></div><div class="trace-counter"></div><p class="trace-caption" aria-live="polite"></p><div class="lab-controls"><button data-slot="button" data-variant="outline" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 prev-step" type="button">← Previous</button><button data-slot="button" data-variant="default" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 next-step" type="button">Next step →</button><button data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 play-steps" type="button" aria-pressed="false">Play</button></div><details class="code-editor"><summary>Edit and run JavaScript</summary><p>Add another shape to the array and run it.</p><template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="cf">for</span> <span class="op">(</span><span class="bu">Shape</span> shape <span class="op">:</span> shapes<span class="op">)</span> <span class="op">{</span></span>
+<span>    shape<span class="op">.</span><span class="fu">draw</span><span class="op">();</span> <span class="co">// Circle, then Square</span></span>
+<span><span class="op">}</span></span></code></pre></template><div class="snippet"><pre class="snippet-colors" aria-hidden="true" hidden></pre><textarea aria-label="JavaScript example" spellcheck="false">const trace =
+  globalThis.trace ??
+  ((node, value, message) =&gt; {
+    console.log(message, value);
+  });
+
+class Circle {
+  draw() {
+    trace(1, &quot;○&quot;, &quot;Circle.draw() runs and adds a circle to the drawing.&quot;);
+  }
+}
+class Square {
+  draw() {
+    trace(2, &quot;□&quot;, &quot;Square.draw() runs and adds a square to the drawing.&quot;);
+  }
+}
+const shapes = [new Circle(), new Square()];
+for (const shape of shapes) {
+  trace(
+    0,
+    shape.constructor.name,
+    `shape now refers to a ${shape.constructor.name}. The loop calls shape.draw().`,
+  );
+  shape.draw();
+}
+</textarea></div><div class="lab-controls"><button data-slot="button" data-variant="default" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 run-example" type="button">Run example</button><button data-slot="button" data-variant="outline" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 reset-example" type="button">Reset code</button></div></details></section><script defer src="prism-js.min.js"></script><script defer src="cytoscape.min.js"></script><script defer src="lecture-graph.js"></script><script defer src="lab.js"></script><h2>Lecture notes</h2><details class="reading-section"><summary><h3 id="overview">Lecture overview</h3></summary><p>This lecture sets the vocabulary for the whole module. It asks what makes software "good" and answers mostly in terms of structure: how a system is split into parts and how those parts depend on each other. That matters because most of a system's cost comes after it ships, when people have to read and change it. The sections cover: what good software and good modules are; why we draw designs in UML at all; interfaces as contracts; Design by Contract and component reuse; and polymorphism as the OO tool that makes change cheap.</p>
+</details><details class="reading-section"><summary><h3 id="good-software-and-modules">Good software and modules</h3></summary>
+<p>Before talking about patterns, you need a target. This section gives the qualities of good software and the structural ideas (modules, dependencies, cohesion, encapsulation) used to judge a design for the rest of the module.</p>
+<blockquote>
+<p>Good systems should be <strong>usable, reliable (bug free), affordable, flexible, and available</strong> (s.23).</p>
+</blockquote>
+<p><strong>Why design matters.</strong> Maintenance is <strong>50–70%</strong> of the lifecycle budget, and <strong>50%</strong> of maintenance is <strong>comprehension</strong>: just working out what the code does. A design that is easy to understand saves money on every later change.</p>
+<p><strong>Modules (Parnas, early 1970s).</strong> A <strong>module</strong> is any unit you can treat as one piece: a file, class, package, library or subsystem. Parnas said each module should hide one design decision that is likely to change, so when it changes, only that module is touched. "The connections between modules are the <strong>assumptions</strong> which the modules make about each other" (s.29). For example, if module A assumes B returns a sorted list, that assumption is a hidden connection; if B stops sorting, A breaks. So write those assumptions into the interface and check them, ideally automatically.</p>
+<p><strong>Measuring modularisation.</strong> Two words first. <strong>Cohesion</strong> is how strongly the things <em>inside</em> one module belong together. <strong>Coupling</strong> is how strongly <em>separate</em> modules depend on each other. Good designs have high cohesion and low coupling. <strong>MQ (Modularisation Quality)</strong> (Mancoridis et al.) turns this into a score: a decomposition scores high when links inside modules (cohesion) are many and links between modules (coupling) are few. Supporting measures:</p>
+<ul>
+<li><strong>fan-in / fan-out</strong>: how many modules call this one / how many this one calls;</li>
+<li><strong>McCabe cyclomatic complexity</strong>: the number of independent paths through code (more branches, higher number);</li>
+<li><strong>duplicated code</strong>.</li>
+</ul>
+<p><strong>Definitions</strong> (s.25, s.36). Learn these word for word:</p>
+<ul>
+<li><strong>A depends on B</strong> if a change to B could require a change to A (A is the client, B the server). Avoid <strong>circular</strong> dependencies: neither module can then change or be reused without the other.</li>
+<li><strong>High cohesion</strong>: the module's interface provides an abstraction of some intuitively understood concept.</li>
+<li><strong>Abstraction</strong>: a client <strong>does not need</strong> to know more than is in the interface.</li>
+<li><strong>Encapsulation</strong>: a client <strong>is not allowed</strong> to know more than is in the interface.</li>
+<li><strong>Information hiding</strong> = encapsulation + abstraction.</li>
+</ul>
+<p>The difference between abstraction and encapsulation is "need not" versus "may not". A car's pedals are an abstraction (you do not need to know about the engine); a sealed bonnet is encapsulation (you are not allowed to touch the engine).</p>
+<p>Stevens and Pooley (s.37) pull it together. This is the model answer:</p>
+<blockquote>
+<p>A good system consists of <strong>encapsulated modules</strong> with <strong>high cohesion</strong> and <strong>managed dependencies</strong> that are at the <strong>correct level of abstraction</strong>. The services provided by the system are clearly specified through <strong>interfaces</strong>.</p>
+</blockquote>
+</details><details class="reading-section"><summary><h3 id="benefits-and-liabilities-of-a-design-notation-uml">Benefits and liabilities of a design notation (UML)</h3></summary>
+<p>The module models designs in <strong>UML</strong> (Unified Modelling Language), the standard set of diagrams for OO systems. Drawing a design before coding costs time, so it is worth knowing what you get for it and what it costs.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Benefits (s.19)</th>
+<th>Liabilities (s.20)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>reason about the problem, explore the solution space</td>
+<td>cost of learning the notation</td>
+</tr>
+<tr>
+<td>a picture conveys a thousand words; communication in distributed teams</td>
+<td>cost of producing designs</td>
+</tr>
+<tr>
+<td>manage product complexity</td>
+<td>cost of maintaining them (they go stale)</td>
+</tr>
+<tr>
+<td>stress-test the design before construction; bugs cheaper to fix at design time</td>
+<td>managers rewarded for code, not design</td>
+</tr>
+<tr>
+<td>move from artisan to factory-level production</td>
+<td>agile approaches tend to dislike UML</td>
+</tr>
+</tbody>
+</table></div>
+<p>Takeaway: a design notation pays off when the system is big or the team is spread out; it costs most when diagrams are not kept up to date with the code.</p>
+<p>The four-point UML critique (weak extensibility, bloat, linguistic incoherence, poor semantics) is in lecture C.</p>
+</details><details class="reading-section"><summary><h3 id="interfaces-as-contracts">Interfaces as contracts</h3></summary>
+<p>The Stevens and Pooley definition ends with "specified through interfaces". This section explains what an interface promises and, importantly, what a compiler can and cannot check about that promise.</p>
+<p>An interface is a <strong>contract</strong>: the methods the provider must provide and the client may use (s.26). One class can offer several interfaces, one per kind of client. In a car-sharing system, <code>Person</code> implements both <code>IEnquirer</code> (for someone just asking about trips) and <code>ICarSharer</code> (for someone sharing a car). A client typed by an interface can only call what that interface promises, so it cannot accidentally depend on the rest of <code>Person</code>.</p>
+<p>The services a module <strong>requires</strong> from others are its <strong>context dependencies</strong>. Its provided interfaces plus its context dependencies form its full contract (s.31).</p>
+<p><strong>Syntax versus semantics</strong> (s.30). <strong>Syntax</strong> is whether a call has the right form (right number and types of arguments). <strong>Semantics</strong> is whether it means the right thing. Take the server operation <code>+ debit(amount: integer, accountNo: integer): integer</code>, where Jim has 100 in account 176588932.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Client call</th>
+<th>Syntactically correct</th>
+<th>Semantically correct</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>debit(100, 176588932)</code></td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>debit(100.00, 176588932)</code></td>
+<td>no (not an integer)</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>debit(176588932, 100)</code></td>
+<td>yes</td>
+<td>no (arguments swapped)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The third row is the dangerous one: it compiles, then debits 176 million from account 100. <strong>Compilers enforce syntax, not semantics</strong>, so a contract needs more than method signatures. The next section adds that "more".</p>
+</details><details class="reading-section"><summary><h3 id="design-by-contract-and-cbd">Design by Contract and CBD</h3></summary>
+<p><strong>Design by Contract</strong> (Meyer) writes the meaning of an operation down as conditions, so that both sides know who is responsible for what. A <strong>precondition</strong> is what must be true <em>before</em> the call (the client's job). A <strong>postcondition</strong> is what will be true <em>after</em> it (the provider's job). They are the contract's fine print (s.33). For <code>debit(amount)</code> on <code>Account</code>:</p>
+<pre class="text"><code>Pre:  balance - amount &gt; overdraftLimit
+Post: balance decremented by amount; transaction persisted; transaction logged</code></pre>
+<p>Worked example, balance 100, limit -50: <code>debit(120)</code> gives -20 &gt; -50, so it must succeed; <code>debit(200)</code> gives -100, precondition fails, the server has no obligation.</p>
+<p>The rules (s.34):</p>
+<ul>
+<li>precondition false → the provider has <strong>no obligation</strong> (it may do anything);</li>
+<li>precondition true → the provider <strong>guarantees</strong> the postcondition;</li>
+<li>the <strong>client</strong> ensures the precondition.</li>
+</ul>
+<p>Why bother: without this split, both sides check everything "just in case", which is called <strong>defensive programming</strong> and clutters code with duplicated checks. With a contract, each check lives in exactly one place. Meyer's "Design by Contract" (1992) led to the <strong>Eiffel</strong> language, which checks contracts at run time. The rules for subclasses ("demand no more, promise no less") are in lecture C.</p>
+<p><strong>Component-Based Development (CBD)</strong> is the idea of building systems by plugging together ready-made parts, like hardware boards (s.38). A highly cohesive, loosely coupled module with several interfaces can be <strong>reused or replaced</strong> as a pluggable <strong>component</strong>, provided it fits the architecture it was built for (<strong>architecture-centric CBD</strong>).</p>
+<p>What has to change to make CBD real (midterm 26/27 Q3):</p>
+<ul>
+<li>components must ship with <strong>complete contracts</strong>: provided and required interfaces, pre/postconditions and <strong>invariants</strong> (conditions that must always hold for the object, e.g. "balance is never below the overdraft limit"), not just signatures, because syntax cannot stop semantic misuse;</li>
+<li>clients must stop relying on undocumented assumptions (Parnas);</li>
+<li>contracts should be checked automatically.</li>
+</ul>
+<p>Weak packaging (lecture D3) is the same problem seen from the other side: components ship without these contracts, so they cannot be assembled.</p>
+</details><details class="reading-section"><summary><h3 id="polymorphism-with-and-without">Polymorphism with and without</h3></summary><figure class="book-source"><a href="https://uol.primo.exlibrisgroup.com/nde/fulldisplay?vid=353UOL_INST:353UOL_NDE1&amp;docid=alma991002797039703496&amp;context=L&amp;lang=en" target="_blank" rel="noopener"><img loading="lazy" src="books/fowler.jpg" alt="Open Refactoring: Improving the Design of Existing Code ↗"></a><figcaption><b><a href="https://uol.primo.exlibrisgroup.com/nde/fulldisplay?vid=353UOL_INST:353UOL_NDE1&amp;docid=alma991002797039703496&amp;context=L&amp;lang=en" target="_blank" rel="noopener">Refactoring: Improving the Design of Existing Code ↗</a></b><span>Martin Fowler</span>In the movie rental example, each price category takes responsibility for calculating its own charge.<small>UL Library · Print · 005.14 FOW </small></figcaption></figure>
+<p>Contracts make a component safe to use. Polymorphism makes the client safe from change: it lets you add new kinds of object without editing the code that uses them. That is why it keeps coming back in exam questions about "supporting evolution".</p>
+<blockquote>
+<p>Polymorphism: <strong>"one interface, multiple methods"</strong> (s.56). Compile time: overloading. Run time: overriding, i.e. <strong>dynamic (late) binding</strong>, choosing the code to run by the object's type at run time.</p>
+</blockquote>
+<p><strong>Overloading</strong> is several methods with the same name but different parameters, chosen by the compiler. <strong>Overriding</strong> is a subclass replacing a superclass method; which version runs is decided only when the program runs, by looking at the real object. That run-time choice is dynamic binding.</p>
+<p>With polymorphism (an interface or abstract superclass):</p>
+<div class="sourceCode"><template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="bu">List</span><span class="op">&lt;</span>IDraw<span class="op">&gt;</span> shapes <span class="op">=</span> <span class="op">[</span><span class="kw">new</span> <span class="fu">Circle</span><span class="op">(),</span> <span class="kw">new</span> <span class="fu">Square</span><span class="op">()];</span></span>
+<span></span>
+<span><span class="cf">for</span> <span class="op">(</span>IDraw shape <span class="op">:</span> shapes<span class="op">)</span> <span class="op">{</span></span>
+<span>    shape<span class="op">.</span><span class="fu">draw</span><span class="op">();</span> <span class="co">// The object selects the implementation.</span></span>
+<span><span class="op">}</span></span></code></pre></template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">import</span> <span class="im">java</span><span class="op">.</span><span class="im">util</span><span class="op">.*;</span></span>
+<span></span>
+<span><span class="kw">public</span> <span class="kw">class</span> Main <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">static</span> <span class="dt">void</span> <span class="fu">main</span><span class="op">(</span><span class="bu">String</span><span class="op">[]</span> args<span class="op">)</span> <span class="kw">throws</span> <span class="bu">Exception</span> <span class="op">{</span></span>
+<span>        <span class="bu">List</span><span class="op">&lt;</span>IDraw<span class="op">&gt;</span> shapes <span class="op">=</span> <span class="bu">List</span><span class="op">.</span><span class="fu">of</span><span class="op">(</span><span class="kw">new</span> <span class="fu">Circle</span><span class="op">(),</span> <span class="kw">new</span> <span class="fu">Square</span><span class="op">());</span></span>
+<span>        <span class="cf">for</span> <span class="op">(</span>IDraw s <span class="op">:</span> shapes<span class="op">)</span> s<span class="op">.</span><span class="fu">draw</span><span class="op">();</span> <span class="co">// dynamic binding picks the method</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">interface</span> IDraw <span class="op">{</span></span>
+<span>    <span class="dt">void</span> <span class="fu">draw</span><span class="op">();</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> Circle <span class="kw">implements</span> IDraw <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">draw</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span><span class="st">&quot;circle&quot;</span><span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> Square <span class="kw">implements</span> IDraw <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">draw</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span><span class="st">&quot;square&quot;</span><span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<p>Without polymorphism, the client must test types itself (s.51–53):</p>
+<div class="sourceCode"><template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="cf">for</span> <span class="op">(</span><span class="bu">Object</span> shape <span class="op">:</span> list<span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="cf">if</span> <span class="op">(</span>shape <span class="kw">instanceof</span> Circle<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="op">((</span>Circle<span class="op">)</span> shape<span class="op">).</span><span class="fu">draw</span><span class="op">();</span></span>
+<span>    <span class="op">}</span> <span class="cf">else</span> <span class="cf">if</span> <span class="op">(</span>shape <span class="kw">instanceof</span> Square<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="op">((</span>Square<span class="op">)</span> shape<span class="op">).</span><span class="fu">draw</span><span class="op">();</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span></code></pre></template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">import</span> <span class="im">java</span><span class="op">.</span><span class="im">util</span><span class="op">.*;</span></span>
+<span></span>
+<span><span class="kw">public</span> <span class="kw">class</span> Main <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">static</span> <span class="dt">void</span> <span class="fu">main</span><span class="op">(</span><span class="bu">String</span><span class="op">[]</span> args<span class="op">)</span> <span class="kw">throws</span> <span class="bu">Exception</span> <span class="op">{</span></span>
+<span>        <span class="bu">List</span><span class="op">&lt;</span>IDraw<span class="op">&gt;</span> list <span class="op">=</span> <span class="bu">List</span><span class="op">.</span><span class="fu">of</span><span class="op">(</span><span class="kw">new</span> <span class="fu">Circle</span><span class="op">(),</span> <span class="kw">new</span> <span class="fu">Square</span><span class="op">());</span></span>
+<span>        <span class="cf">for</span> <span class="op">(</span><span class="bu">Object</span> o <span class="op">:</span> list<span class="op">)</span> <span class="op">{</span></span>
+<span>            <span class="cf">if</span> <span class="op">(</span>o <span class="kw">instanceof</span> Circle<span class="op">)</span></span>
+<span>                <span class="op">((</span>Circle<span class="op">)</span> o<span class="op">).</span><span class="fu">draw</span><span class="op">();</span></span>
+<span>            <span class="cf">else</span> <span class="cf">if</span> <span class="op">(</span>o <span class="kw">instanceof</span> Square<span class="op">)</span></span>
+<span>                <span class="op">((</span>Square<span class="op">)</span> o<span class="op">).</span><span class="fu">draw</span><span class="op">();</span></span>
+<span>        <span class="op">}</span> <span class="co">// o.draw() will not compile: Object has no draw()</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">interface</span> IDraw <span class="op">{</span></span>
+<span>    <span class="dt">void</span> <span class="fu">draw</span><span class="op">();</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> Circle <span class="kw">implements</span> IDraw <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">draw</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span><span class="st">&quot;circle&quot;</span><span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> Square <span class="kw">implements</span> IDraw <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">draw</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span><span class="st">&quot;square&quot;</span><span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<p><strong>What goes wrong without it.</strong></p>
+<ul>
+<li>Adding <code>Triangle</code> forces a change to the client's <strong>core business logic</strong>.</li>
+<li>Each <code>if</code> raises <strong>McCabe cyclomatic complexity</strong>, V(G) = decisions + 1. Here <code>for</code>, <code>if</code>, <code>else if</code> are three decisions, so V(G) = 4; Triangle makes it 5. The polymorphic loop has one decision, so it stays at 2.</li>
+<li>The other non-polymorphic option, one list and one loop per type, <strong>duplicates business logic</strong> (up to 30% of codebases are duplicates).</li>
+</ul>
+<p><strong>Benefits</strong> (s.57): with a supertype, a server-side change (a new subclass) has minimal client impact, so polymorphism supports <strong>extensibility and evolution</strong>.</p>
+<p>Language detail: a method that can be overridden with dynamic binding is called <strong>virtual</strong>. In C++ the base method must be declared <code>virtual</code>; otherwise <code>Shape* s = new Circle(); s-&gt;draw();</code> runs <code>Shape::draw()</code>. In Java non-static, non-final, non-private methods are virtual by default.</p>
+<p>Pay example (s.59): <code>:PaySlip</code> sends <code>calculatePay()</code> to hourly, weekly and monthly paid employees; same message, three methods. Fowler's movie rental (midterm 26/27 Q1) is worked in lecture H: the <code>priceCode</code> switch becomes a <code>Price</code> hierarchy, so a new category is a new subclass and <code>statement()</code> never changes.</p>
+</details><h3 id="check-yourself">Check yourself</h3>
+<div data-slot="card" class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm practice-card"><div data-slot="card-content" class="px-6 practice-prompt"><span class="question-number">Question 1</span><p>What are the key characteristics of good quality software? How might one measure modularisation? (Final 23/24 Q1a, Midterm 26/27 Q2)</p></div><details class="practice-answer"><summary>Answer</summary><div class="answer-body"><figure class="diagram answer-figure"><img src="answer-fig/a1.svg" width="147" height="368" alt="MQ rewards connections within modules and penalises connections across their boundaries." loading="lazy"><figcaption>MQ rewards connections within modules and penalises connections across their boundaries.</figcaption><a href="answer-fig/a1.svg">Open full-size diagram ↗</a></figure><ul>
+<li>Usable, reliable, affordable, flexible and available.</li>
+<li>Structurally (Stevens and Pooley): encapsulated modules with high cohesion and managed dependencies, at the correct level of abstraction, with services specified through interfaces.</li>
+<li>It matters because maintenance is 50–70% of cost, half of it comprehension.</li>
+<li>Measure modularisation with MQ, which rewards many intra-module and few inter-module connections; also fan-in/fan-out, cyclomatic complexity and duplication.</li>
+</ul>
+</div></details></div><div data-slot="card" class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm practice-card"><div data-slot="card-content" class="px-6 practice-prompt"><span class="question-number">Question 2</span><p>What changes would need to happen in software practice to realise Component-Based Development? Refer to Meyer's Design by Contract. (Midterm 26/27 Q3)</p></div><details class="practice-answer"><summary>Answer</summary><div class="answer-body"><figure class="diagram answer-figure"><img src="answer-fig/a2.svg" width="176" height="232" alt="The client establishes the precondition. After a successful call, the component guarantees the postcondition." loading="lazy"><figcaption>The client establishes the precondition. After a successful call, the component guarantees the postcondition.</figcaption><a href="answer-fig/a2.svg">Open full-size diagram ↗</a></figure><ul>
+<li>Components need contracts, not only signatures, because compilers check syntax but not semantics (<code>debit(176588932, 100)</code> compiles).</li>
+<li>Each operation states pre- and postconditions: the client guarantees the precondition, the provider then guarantees the postcondition, e.g. <code>pre: balance - amount &gt; overdraftLimit; post: balance decremented, transaction persisted and logged</code>.</li>
+<li>Components must also declare required interfaces (context dependencies) and architectural assumptions, clients must rely only on the documented contract (Parnas), and contracts should be checked automatically.</li>
+<li>Then a cohesive, loosely coupled component can be replaced or reused as a pluggable part.</li>
+</ul>
+</div></details></div><div data-slot="card" class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm practice-card"><div data-slot="card-content" class="px-6 practice-prompt"><span class="question-number">Question 3</span><p>Polymorphism supports evolution. Explain with code. (Midterm 26/27 Q1)</p></div><details class="practice-answer"><summary>Answer</summary><div class="answer-body"><figure class="diagram answer-figure"><img src="answer-fig/a3.svg" width="358" height="143" alt="One draw() call dispatches to the implementation supplied by the actual shape." loading="lazy"><figcaption>One draw() call dispatches to the implementation supplied by the actual shape.</figcaption><a href="answer-fig/a3.svg">Open full-size diagram ↗</a></figure><ul>
+<li>Without polymorphism the client tests types: <code>if (o instanceof Circle) Circle.draw(); else if (o instanceof Square) Square.draw();</code>.</li>
+<li>A new Triangle means editing the client's business logic and V(G) rises from 4 to 5.</li>
+<li>With <code>interface IDraw { void draw(); }</code> and <code>for (IDraw s : list) s.draw();</code>, dynamic binding picks the right method, so adding Triangle is one new class and the client is unchanged.</li>
+<li>Fowler's movie rental is the same move: the <code>priceCode</code> switch in <code>statement()</code> becomes polymorphic <code>Price.getCharge(days)</code>, so new categories and <code>htmlStatement()</code> need no edits to existing pricing code.</li>
+</ul>
+</div></details></div><h2>Related course materials</h2><ul><li><a target="_blank" rel="noopener" href="https://learn.ul.ie/d2l/le/content/91675/viewContent/1401836/View">Applying Design by Contract ↗</a></li><li><a target="_blank" rel="noopener" href="https://learn.ul.ie/d2l/le/content/91675/viewContent/1401837/View">Fowler’s refactoring example ↗</a></li></ul></article><aside><small>On this page</small><a href="#worked-example">Dispatch through an interface</a><a href="#overview">Lecture overview</a><a href="#good-software-and-modules">Good software and modules</a><a href="#benefits-and-liabilities-of-a-design-notation-uml">Benefits and liabilities of a design notation (UML)</a><a href="#interfaces-as-contracts">Interfaces as contracts</a><a href="#design-by-contract-and-cbd">Design by Contract and CBD</a><a href="#polymorphism-with-and-without">Polymorphism with and without</a><a href="#check-yourself">Check yourself</a></aside></div></main><footer><span>Software Design · Autumn 2026 &nbsp; / &nbsp; Personal study guide · Original slides require UL sign-in.</span><span class="byline">Made by <a href="https://chiragaggarwal.tech/" target="_blank" rel="noopener">Chirag Aggarwal</a></span></footer></body></html>

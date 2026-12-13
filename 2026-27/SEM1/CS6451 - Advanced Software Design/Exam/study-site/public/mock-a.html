@@ -1,0 +1,324 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Mock exam A · Software Design</title><link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any"><link rel="apple-touch-icon" href="apple-touch-icon.png"><script src="study.js"></script><link rel="stylesheet" href="components.css"><link rel="stylesheet" href="style.css"></head><body><a class="skip" href="#main">Skip to content</a><header><div class="bar"><a class="brand" href="index.html"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-layers lucide-layers-3" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"></path><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"></path><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"></path></svg>Software Design</a><nav aria-label="Study sections"><a href="index.html#lectures" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Lectures</a><a href="revision.html" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Revision sheet</a><a href="topics.html" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Priorities</a><a href="index.html#mocks" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Mock exams</a></nav><button data-slot="button" data-variant="outline" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 theme-toggle" aria-pressed="false" aria-label="Dark mode"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg> <span>Dark mode</span></button></div></header><main id="main"><div class="title"><span data-slot="badge" data-variant="secondary" class="inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;&gt;svg]:pointer-events-none [&amp;&gt;svg]:size-3 bg-secondary text-secondary-foreground [a&amp;]:hover:bg-secondary/90">Practice paper</span><h1>Mock exam A</h1><p>Allow two hours. Answer Q1 (12 marks) and any two of Q2–Q5 (14 each). Work on paper, then open the marking guide for each question you attempted.</p></div><div class="layout"><article><div data-slot="card" class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm practice-card"><div data-slot="card-content" class="px-6 practice-prompt"><h3 id="q1--foundations-12-marks-compulsory">Q1 · Foundations (12 marks, compulsory)</h3>
+<p>(a) What are the characteristics of good software? How might modularisation be measured? <em>[2]</em></p>
+<p>(b) Critique the UML. Explain "weak extensibility mechanism" with an example. <em>[2]</em></p>
+<p>(c) What does SOLID stand for? State the Dependency Inversion Principle and its benefits. Illustrate with a diagram. <em>[3]</em></p>
+<p>(d) List four design principles embodied in design patterns, naming a pattern for each. Discuss one in your module project. <em>[2]</em></p>
+<p>(e) Describe weak packaging as a key contributor to monolithic construction (Greenfield and Short, 2004). <em>[3]</em></p>
+</div><details class="practice-answer"><summary>Marking guide</summary><div class="answer-body"><ul>
+<li>(a) Usable, reliable, affordable, flexible, available [1]. MQ: intra- vs inter-cluster edges; also coupling/cohesion, Martin D [1].</li>
+<li>(b) Bloat, linguistic incoherence, weak extensibility, poor semantics [1]. Stereotypes and profiles degrade the standard, tools ignore them: <code>&lt;&lt;persistent&gt;&gt;</code> means nothing outside one software house [1].</li>
+<li>(c) SRP, OCP, LSP, ISP, DIP [½]. "Details depend on abstractions; abstractions not on details" [1]. Benefits: reusable policy, OCP mechanism, testable via fakes [½]. Diagram [1]:</li>
+</ul>
+<figure class="diagram"><img src="fig/df9aebef3c7921.svg" width="322" height="327" alt="Worked diagram for the section above"><a href="fig/df9aebef3c7921.svg">Open full-size diagram ↗</a></figure>
+<ul>
+<li>(d) Four principles table above [1]. One concrete project example: interface plus swapped implementation [1].</li>
+<li>(e) Components ship with unstated assumptions about components, relationships, architecture, processes [1]. So they can't be assembled; teams rebuild everything as one piece [1]. Plus platform-specific protocols, eager encapsulation, NIH [1].</li>
+</ul>
+</div></details></div><div data-slot="card" class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm practice-card"><div data-slot="card-content" class="px-6 practice-prompt"><h3 id="q2--interceptor-14-marks">Q2 · Interceptor (14 marks)</h3>
+<p>Imagine several customers deploy your module project (e.g., franchises using the gym membership project). Each wants its own audit logging and request encryption without the vendor changing the core.</p>
+<p>(a) State the context and problem the Interceptor addresses. Why not build every service in? <em>[2]</em></p>
+<p>(b) Name the six participants with responsibilities. Draw a class diagram. <em>[4]</em></p>
+<p>(c) Draw a sequence diagram: an audit interceptor registers, then a <code>PreMarshalOutRequest</code> event is dispatched to it. <em>[3]</em></p>
+<p>(d) For the client side, list the interception points, classify each as Reader or Writer, and group them. <em>[2]</em></p>
+<p>(e) Write Java for the OutRequest interceptor interface and the dispatcher's register and dispatch methods. <em>[2]</em></p>
+<p>(f) Give one benefit and one liability. <em>[1]</em></p>
+</div><details class="practice-answer"><summary>Marking guide</summary><div class="answer-body"><figure class="diagram answer-figure"><img src="fig/67df9701deb80c.svg" width="1184" height="671" alt="Part (c). Register the audit interceptor before tracing the first request." loading="lazy"><figcaption>Part (c). Register the audit interceptor before tracing the first request.</figcaption><a href="fig/67df9701deb80c.svg">Open full-size diagram ↗</a></figure><ul>
+<li>(a) Context: frameworks extended transparently [½]. Problem: add services without restructuring; existing apps unaffected; monitor and control [1]. Infeasible to integrate all at design time [½].</li>
+<li>(b) ½ per participant (CRC table above) [3]; diagram with 0..* aggregation, realisation, context links [1].</li>
+<li>(c) Lifelines Application, Framework, Dispatcher, AuditInterceptor, Context [1]; create + <code>register()</code> [1]; create context, <code>dispatch(ctx)</code>, <code>loop</code> of hooks, context calls, return [1]. Same shape as lecture I diagram.</li>
+<li>(d) Table above [1]; OutRequest {Pre, PostMarshalOutRequest}, InReply {Pre, PostMarshalInReply} [1].</li>
+<li>(e) Interface [1]; synchronized register/remove + clone-then-loop dispatch [1].</li>
+<li>(f) Any from the table [½ + ½].</li>
+</ul>
+</div></details></div><div data-slot="card" class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm practice-card"><div data-slot="card-content" class="px-6 practice-prompt"><h3 id="q3--command-14-marks">Q3 · Command (14 marks)</h3>
+<p>(a) A remote has two columns of on/off buttons and one undo button. It drives vendor classes <code>Light</code> and <code>TV</code>. Draw the structure. Write a receiver, the invoker, <code>Command</code>, one concrete command and <code>main</code>. <em>[6]</em></p>
+<p>(b) A CD player has Play and Stop buttons. Sketch code where <code>Button</code> does not know about <code>CDPlayer</code>. <em>[3]</em></p>
+<p>(c) Critique a <code>CatalogApp</code> whose <code>executeActionAndGetResponse()</code> is an if/else chain on action names. Draw the design after Replace Conditional Dispatcher with Command; write the abstract handler. <em>[3]</em></p>
+<p>(d) Why is Command "an object-oriented pattern for callbacks"? Where does Interceptor rely on this? <em>[2]</em></p>
+</div><details class="practice-answer"><summary>Marking guide</summary><div class="answer-body"><ul>
+<li>(a) Diagram [2], code [4]: receiver, invoker with <code>on[]</code>, <code>off[]</code>, <code>undo</code> (lecture G snippet), interface, <code>LightOnCommand</code>, <code>main</code> wiring slots.</li>
+</ul>
+<figure class="diagram"><img src="fig/2c1edcbe5cb1fd.svg" width="522" height="612" alt="Worked diagram for the section above"><a href="fig/2c1edcbe5cb1fd.svg">Open full-size diagram ↗</a></figure>
+<ul>
+<li>(b) [3]</li>
+</ul>
+<div class="sourceCode"><template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">interface</span> Command <span class="op">{</span></span>
+<span>    <span class="dt">void</span> <span class="fu">execute</span><span class="op">();</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> <span class="bu">Button</span> <span class="op">{</span></span>
+<span>    Command command<span class="op">;</span></span>
+<span></span>
+<span>    <span class="dt">void</span> <span class="fu">press</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        command<span class="op">.</span><span class="fu">execute</span><span class="op">();</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span>CDPlayer player <span class="op">=</span> <span class="kw">new</span> <span class="fu">CDPlayer</span><span class="op">();</span></span>
+<span>Command play <span class="op">=</span> <span class="op">()</span> <span class="op">-&gt;</span> player<span class="op">.</span><span class="fu">play</span><span class="op">();</span></span>
+<span>Command stop <span class="op">=</span> <span class="op">()</span> <span class="op">-&gt;</span> player<span class="op">.</span><span class="fu">stop</span><span class="op">();</span></span>
+<span></span>
+<span><span class="kw">new</span> <span class="bu">Button</span><span class="op">(</span>play<span class="op">).</span><span class="fu">press</span><span class="op">();</span></span>
+<span><span class="kw">new</span> <span class="bu">Button</span><span class="op">(</span>stop<span class="op">).</span><span class="fu">press</span><span class="op">();</span></span></code></pre></template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">public</span> <span class="kw">class</span> Main <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">static</span> <span class="dt">void</span> <span class="fu">main</span><span class="op">(</span><span class="bu">String</span><span class="op">[]</span> args<span class="op">)</span> <span class="kw">throws</span> <span class="bu">Exception</span> <span class="op">{</span></span>
+<span>        CDPlayer player <span class="op">=</span> <span class="kw">new</span> <span class="fu">CDPlayer</span><span class="op">();</span></span>
+<span>        <span class="bu">Button</span> play <span class="op">=</span> <span class="kw">new</span> <span class="bu">Button</span><span class="op">(</span><span class="kw">new</span> <span class="fu">PlayCommand</span><span class="op">(</span>player<span class="op">));</span></span>
+<span>        <span class="bu">Button</span> stop <span class="op">=</span> <span class="kw">new</span> <span class="bu">Button</span><span class="op">(</span><span class="kw">new</span> <span class="fu">StopCommand</span><span class="op">(</span>player<span class="op">));</span></span>
+<span></span>
+<span>        play<span class="op">.</span><span class="fu">press</span><span class="op">();</span></span>
+<span>        stop<span class="op">.</span><span class="fu">press</span><span class="op">();</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">interface</span> Command <span class="op">{</span></span>
+<span>    <span class="dt">void</span> <span class="fu">execute</span><span class="op">();</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> CDPlayer <span class="op">{</span></span>
+<span>    <span class="dt">void</span> <span class="fu">play</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span><span class="st">&quot;Playing&quot;</span><span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="dt">void</span> <span class="fu">stop</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span><span class="st">&quot;Stopped&quot;</span><span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> PlayCommand <span class="kw">implements</span> Command <span class="op">{</span></span>
+<span>    <span class="kw">private</span> <span class="dt">final</span> CDPlayer player<span class="op">;</span></span>
+<span></span>
+<span>    <span class="fu">PlayCommand</span><span class="op">(</span>CDPlayer player<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="kw">this</span><span class="op">.</span><span class="fu">player</span> <span class="op">=</span> player<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">execute</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        player<span class="op">.</span><span class="fu">play</span><span class="op">();</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> StopCommand <span class="kw">implements</span> Command <span class="op">{</span> <span class="co">// same shape, calls player.stop()</span></span>
+<span>    <span class="kw">private</span> <span class="dt">final</span> CDPlayer player<span class="op">;</span></span>
+<span></span>
+<span>    <span class="fu">StopCommand</span><span class="op">(</span>CDPlayer player<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="kw">this</span><span class="op">.</span><span class="fu">player</span> <span class="op">=</span> player<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">execute</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        player<span class="op">.</span><span class="fu">stop</span><span class="op">();</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> <span class="bu">Button</span> <span class="op">{</span> <span class="co">// no reference to CDPlayer</span></span>
+<span>    <span class="kw">private</span> <span class="dt">final</span> Command command<span class="op">;</span></span>
+<span></span>
+<span>    <span class="bu">Button</span><span class="op">(</span>Command command<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="kw">this</span><span class="op">.</span><span class="fu">command</span> <span class="op">=</span> command<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="dt">void</span> <span class="fu">press</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        command<span class="op">.</span><span class="fu">execute</span><span class="op">();</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<ul>
+<li>(c) Critique: long method, grows per action, violates OCP and SRP, hard to test [1]. Diagram: <code>CatalogApp</code> → <code>Map&lt;String, Handler&gt;</code>; <code>Handler</code> ← <code>NewWorkshopHandler</code>, <code>AllWorkshopsHandler</code> [1]. Code [1]:</li>
+</ul>
+<div class="sourceCode"><template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">abstract</span> <span class="kw">class</span> <span class="bu">Handler</span> <span class="op">{</span></span>
+<span>    <span class="kw">protected</span> CatalogApp app<span class="op">;</span></span>
+<span></span>
+<span>    <span class="bu">Handler</span><span class="op">(</span>CatalogApp app<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="kw">this</span><span class="op">.</span><span class="fu">app</span> <span class="op">=</span> app<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">abstract</span> HandlerResponse <span class="fu">execute</span><span class="op">(</span><span class="bu">Map</span> parameters<span class="op">);</span></span>
+<span><span class="op">}</span></span></code></pre></template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">import</span> <span class="im">java</span><span class="op">.</span><span class="im">util</span><span class="op">.*;</span></span>
+<span></span>
+<span><span class="kw">public</span> <span class="kw">class</span> Main <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">static</span> <span class="dt">void</span> <span class="fu">main</span><span class="op">(</span><span class="bu">String</span><span class="op">[]</span> args<span class="op">)</span> <span class="kw">throws</span> <span class="bu">Exception</span> <span class="op">{</span></span>
+<span>        CatalogApp app <span class="op">=</span> <span class="kw">new</span> <span class="fu">CatalogApp</span><span class="op">();</span></span>
+<span>        <span class="bu">Handler</span> handler <span class="op">=</span> <span class="kw">new</span> <span class="fu">NewWorkshopHandler</span><span class="op">(</span>app<span class="op">);</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span>handler<span class="op">.</span><span class="fu">execute</span><span class="op">(</span><span class="bu">Map</span><span class="op">.</span><span class="fu">of</span><span class="op">(</span><span class="st">&quot;name&quot;</span><span class="op">,</span> <span class="st">&quot;Design&quot;</span><span class="op">)));</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">abstract</span> <span class="kw">class</span> <span class="bu">Handler</span> <span class="op">{</span></span>
+<span>    <span class="kw">protected</span> <span class="dt">final</span> CatalogApp catalogApp<span class="op">;</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="bu">Handler</span><span class="op">(</span>CatalogApp catalogApp<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="kw">this</span><span class="op">.</span><span class="fu">catalogApp</span> <span class="op">=</span> catalogApp<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="kw">abstract</span> HandlerResponse <span class="fu">execute</span><span class="op">(</span><span class="bu">Map</span><span class="op">&lt;</span><span class="bu">String</span><span class="op">,</span> <span class="bu">String</span><span class="op">&gt;</span> parameters<span class="op">)</span></span>
+<span>        <span class="kw">throws</span> <span class="bu">Exception</span><span class="op">;</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="co">// CatalogApp: return handlers.get(actionName).execute(parameters);</span></span>
+<span><span class="kw">record</span> <span class="fu">HandlerResponse</span><span class="op">(</span><span class="bu">String</span> title<span class="op">)</span> <span class="op">{}</span></span>
+<span></span>
+<span><span class="kw">class</span> CatalogApp <span class="op">{</span></span>
+<span>    <span class="bu">List</span><span class="op">&lt;</span><span class="bu">String</span><span class="op">&gt;</span> workshops <span class="op">=</span> <span class="kw">new</span> <span class="bu">ArrayList</span><span class="op">&lt;&gt;();</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> NewWorkshopHandler <span class="kw">extends</span> <span class="bu">Handler</span> <span class="op">{</span></span>
+<span>    <span class="fu">NewWorkshopHandler</span><span class="op">(</span>CatalogApp app<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="kw">super</span><span class="op">(</span>app<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> HandlerResponse <span class="fu">execute</span><span class="op">(</span><span class="bu">Map</span><span class="op">&lt;</span><span class="bu">String</span><span class="op">,</span> <span class="bu">String</span><span class="op">&gt;</span> parameters<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="bu">String</span> name <span class="op">=</span> parameters<span class="op">.</span><span class="fu">get</span><span class="op">(</span><span class="st">&quot;name&quot;</span><span class="op">);</span></span>
+<span>        catalogApp<span class="op">.</span><span class="fu">workshops</span><span class="op">.</span><span class="fu">add</span><span class="op">(</span>name<span class="op">);</span></span>
+<span>        <span class="cf">return</span> <span class="kw">new</span> <span class="fu">HandlerResponse</span><span class="op">(</span>name<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<ul>
+<li>(d) Request (receiver + action) stored as an object, invoked later by someone who doesn't know the receiver [1]. Framework calls dispatcher, dispatcher calls interceptor hooks (I s.13) [1].</li>
+</ul>
+</div></details></div><div data-slot="card" class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm practice-card"><div data-slot="card-content" class="px-6 practice-prompt"><h3 id="q4--creational-and-structural-patterns-14-marks">Q4 · Creational and structural patterns (14 marks)</h3>
+<p>(a) Refactor the maze game's <code>CreateMaze()</code> to use Factory Method. Show only changed and new classes. <em>[4]</em></p>
+<p>(b) Factory Method "acts as a dependency firewall". Illustrate with a scenario on your part (a) code. <em>[2]</em></p>
+<p>(c) "All factory methods are creation methods, but not all creation methods are factory methods." Explain using the <code>Loan</code> constructors. <em>[2]</em></p>
+<p>(d) Draw class and object adapters for <code>Shape</code>/<code>Circle</code>. Give one consequence of each. Code the object adapter. <em>[4]</em></p>
+<p>(e) What does <code>new Header1(new Header2(new Footer1(new SalesTicket())))</code> print? Why prefer this to subclassing? <em>[2]</em></p>
+</div><details class="practice-answer"><summary>Marking guide</summary><div class="answer-body"><figure class="diagram answer-figure"><img src="fig/a8ed1171fd567e.svg" width="468" height="451" alt="Part (a). Override the maze creation methods in a concrete game." loading="lazy"><figcaption>Part (a). Override the maze creation methods in a concrete game.</figcaption><a href="fig/a8ed1171fd567e.svg">Open full-size diagram ↗</a></figure><ul>
+<li>(a) Four <code>virtual</code> make methods; <code>CreateMaze()</code> calls only them (lecture E snippet) [4].</li>
+<li>(b) <code>BombedMazeGame</code> overrides <code>MakeWall</code>, <code>MakeRoom</code>; <code>CreateMaze()</code> untouched (OCP); add <code>GameFactory</code> so <code>main</code> stays clean too [2].</li>
+<li>(c) Creation method: intention-revealing method returning an instance, e.g. <code>Loan.createTermLoan(…)</code>, <code>createRevolver(…)</code> over one private catch-all constructor [1]. Factory method: a creation method overridden polymorphically in subclasses [1].</li>
+<li>(d) Lecture K diagram and code [3]. Class: one adaptee class, can override. Object: works with adaptee subclasses, harder to override [1].</li>
+<li>(e) HEADER 1, HEADER 2, SALES TICKET, FOOTER 1 [1]. No subclass explosion; order set at run time by the factory (F s.20) [1].</li>
+</ul>
+</div></details></div><div data-slot="card" class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm practice-card"><div data-slot="card-content" class="px-6 practice-prompt"><h3 id="q5--architecture-statecharts-metrics-14-marks">Q5 · Architecture, statecharts, metrics (14 marks)</h3>
+<p>(a) Describe MVC and its intent. Draw a sequence diagram of general runtime behaviour. Why does the View own its Controller? <em>[4]</em></p>
+<p>(b) Campaign's Active state has concurrent regions Running and Monitoring with shallow history. Draw it. Write <code>authorised(authorisationCode)</code>. <em>[4]</em></p>
+<p>(c) Dependencies: <code>ui → billing</code>, <code>ui → pricing</code>, <code>billing → pricing</code>, <code>billing → persistence</code>, <code>persistence → pricing</code>.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Nc</th>
+<th>Na</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ui</td>
+<td>4</td>
+<td>0</td>
+</tr>
+<tr>
+<td>billing</td>
+<td>6</td>
+<td>1</td>
+</tr>
+<tr>
+<td>pricing</td>
+<td>5</td>
+<td>4</td>
+</tr>
+<tr>
+<td>persistence</td>
+<td>4</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<p>(i) Compute Ca, Ce, I, A, D. <em>[3]</em> (ii) Check ADP, SDP, SAP. <em>[1]</em> (iii) Remove any violation; recompute changed packages. <em>[2]</em></p>
+</div><details class="practice-answer"><summary>Marking guide</summary><div class="answer-body"><figure class="diagram answer-figure"><img src="fig/411936aa90cd63.svg" width="851" height="583" alt="Part (a). Trace the controller input, model change and updates to the view and controller." loading="lazy"><figcaption>Part (a). Trace the controller input, model change and updates to the view and controller.</figcaption><a href="fig/411936aa90cd63.svg">Open full-size diagram ↗</a></figure><ul>
+<li>(a) Model / View / Controller roles; intent: one model, many consistent views [1]. Runtime sequence (cheat sheet) [2]. Controller tied to view's widgets; swappable Strategy [1].</li>
+<li>(b) Statechart in lecture C with H in both regions [2]. Code [2]:</li>
+</ul>
+<div class="sourceCode"><template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="dt">void</span> <span class="fu">authorised</span><span class="op">(</span><span class="bu">String</span> code<span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="cf">if</span> <span class="op">(</span>state <span class="op">==</span> COMMISSIONED <span class="op">&amp;&amp;</span> contractSigned<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="fu">setCampaignActive</span><span class="op">();</span></span>
+<span>        state <span class="op">=</span> <span class="bu">ACTIVE</span><span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span></code></pre></template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">public</span> <span class="kw">class</span> Main <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">static</span> <span class="dt">void</span> <span class="fu">main</span><span class="op">(</span><span class="bu">String</span><span class="op">[]</span> args<span class="op">)</span> <span class="kw">throws</span> <span class="bu">Exception</span> <span class="op">{</span></span>
+<span>        Campaign campaign <span class="op">=</span> <span class="kw">new</span> <span class="fu">Campaign</span><span class="op">();</span></span>
+<span>        campaign<span class="op">.</span><span class="fu">authorised</span><span class="op">(</span><span class="st">&quot;ABC&quot;</span><span class="op">);</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span>campaign<span class="op">.</span><span class="fu">state</span><span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">enum</span> <span class="bu">State</span> <span class="op">{</span> COMMISSIONED<span class="op">,</span> <span class="bu">ACTIVE</span><span class="op">,</span> SUSPENDED<span class="op">,</span> COMPLETED<span class="op">,</span> PAID <span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> Campaign <span class="op">{</span></span>
+<span>    <span class="bu">State</span> state <span class="op">=</span> <span class="bu">State</span><span class="op">.</span><span class="fu">COMMISSIONED</span><span class="op">;</span></span>
+<span>    <span class="dt">boolean</span> contractSigned <span class="op">=</span> <span class="kw">true</span><span class="op">;</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">authorised</span><span class="op">(</span><span class="bu">String</span> authorisationCode<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="cf">if</span> <span class="op">(</span>state <span class="op">==</span> <span class="bu">State</span><span class="op">.</span><span class="fu">COMMISSIONED</span></span>
+<span>            <span class="op">&amp;&amp;</span> contractSigned<span class="op">)</span> <span class="op">{</span> <span class="co">// guard, checked on the event</span></span>
+<span>            <span class="fu">setCampaignActive</span><span class="op">();</span> <span class="co">// action</span></span>
+<span>            state <span class="op">=</span> <span class="bu">State</span><span class="op">.</span><span class="fu">ACTIVE</span><span class="op">;</span> <span class="co">// transition</span></span>
+<span>        <span class="op">}</span> <span class="co">// otherwise ignored</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">private</span> <span class="dt">void</span> <span class="fu">setCampaignActive</span><span class="op">()</span> <span class="op">{</span> <span class="co">/* start running and monitoring */</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<ul>
+<li>(c)(i) [3]</li>
+</ul>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Ca</th>
+<th>Ce</th>
+<th>I</th>
+<th>A</th>
+<th>D</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ui</td>
+<td>0</td>
+<td>2</td>
+<td>2/2 = 1</td>
+<td>0/4 = 0</td>
+<td>|0 + 1 − 1| = 0</td>
+</tr>
+<tr>
+<td>billing</td>
+<td>1</td>
+<td>2</td>
+<td>2/3 ≈ 0.67</td>
+<td>1/6 ≈ 0.17</td>
+<td>|1/6 + 2/3 − 1| = 1/6 ≈ 0.17</td>
+</tr>
+<tr>
+<td>pricing</td>
+<td>3</td>
+<td>0</td>
+<td>0/3 = 0</td>
+<td>4/5 = 0.8</td>
+<td>|0.8 + 0 − 1| = 0.2</td>
+</tr>
+<tr>
+<td>persistence</td>
+<td>1</td>
+<td>1</td>
+<td>1/2 = 0.5</td>
+<td>0/4 = 0</td>
+<td>|0 + 0.5 − 1| = 0.5</td>
+</tr>
+</tbody>
+</table></div>
+<p>Check: ΣCa = 5 = ΣCe = 5 = edges.</p>
+<ul>
+<li>(c)(ii) ADP ok: no cycle. SDP ok: every edge goes to lower I. SAP fails: billing (A 0.17) → persistence (A 0) [1].</li>
+<li>(c)(iii) DIP: new package <code>store</code> with interface <code>InvoiceStore</code>; billing → store, persistence → store; drop billing → persistence [1].</li>
+</ul>
+<pre class="text"><code>ui --------------------------------&gt; pricing (I 0, A 0.8)
+ |                                     ^   ^
+ v                                     |   |
+billing -------------------------------+   |
+ |                                         |
+ v                                         |
+store (I 0, A 1) &lt;-------- persistence ----+
+store:       Ca 2, Ce 0, I 0, A 1/1 = 1, D 0
+persistence: Ca 0, Ce 2, I 1, A 0,       D 0
+billing:     Ca 1, Ce 2, I 0.67, D 0.17 (same)
+mean D 0.87/4 = 0.22  -&gt;  0.37/5 = 0.07</code></pre>
+<p>[1]</p>
+</div></details></div></article><aside><small>On this page</small><a href="#q1--foundations-12-marks-compulsory">Q1 · Foundations (12 marks, compulsory)</a><a href="#q2--interceptor-14-marks">Q2 · Interceptor (14 marks)</a><a href="#q3--command-14-marks">Q3 · Command (14 marks)</a><a href="#q4--creational-and-structural-patterns-14-marks">Q4 · Creational and structural patterns (14 marks)</a><a href="#q5--architecture-statecharts-metrics-14-marks">Q5 · Architecture, statecharts, metrics (14 marks)</a></aside></div></main><footer><span>Software Design · Autumn 2026 &nbsp; / &nbsp; Personal study guide · Original slides require UL sign-in.</span><span class="byline">Made by <a href="https://chiragaggarwal.tech/" target="_blank" rel="noopener">Chirag Aggarwal</a></span></footer></body></html>

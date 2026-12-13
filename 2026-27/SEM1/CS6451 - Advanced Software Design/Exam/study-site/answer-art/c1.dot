@@ -1,0 +1,3 @@
+digraph {
+Order -> "Product key" [label="lineItems"]; "Product key" -> OrderLine [label="0..1"]
+}

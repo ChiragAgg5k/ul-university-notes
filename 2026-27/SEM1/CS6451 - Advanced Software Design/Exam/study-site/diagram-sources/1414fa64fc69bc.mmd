@@ -1,0 +1,11 @@
+sequenceDiagram
+  participant Client
+  participant D1 as :WithCheese
+  participant D2 as :WithOlive
+  participant P as :LargePizza
+  Client->>D1: cost()
+  D1->>D2: cost()
+  D2->>P: cost()
+  P-->>D2: 12
+  D2-->>D1: 12 + 2
+  D1-->>Client: 14 + 3 = 17

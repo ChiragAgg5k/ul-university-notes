@@ -1,0 +1,14 @@
+sequenceDiagram
+  participant P as main program
+  participant M as Model
+  participant V as View
+  participant C as Controller
+  P->>M: create
+  P->>V: create
+  P->>V: initialize(modelID)
+  V->>M: attach(viewID)
+  V->>V: makeController()
+  V->>C: create
+  V->>C: initialize(modelID, viewID)
+  C->>M: attach(controllerID)
+  P->>P: startEventProcessing()

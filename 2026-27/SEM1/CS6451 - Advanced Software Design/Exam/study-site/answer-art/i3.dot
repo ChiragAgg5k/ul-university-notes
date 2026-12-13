@@ -1,0 +1,3 @@
+digraph {
+"Outgoing request" -> Dispatcher -> "Logging interceptor"; "Logging interceptor" -> "Outgoing request" [label="remote log call"]
+}

@@ -1,0 +1,24 @@
+classDiagram
+  direction TB
+  class General {
+    <<Client>>
+    +orderMarch(Unit unit)
+  }
+  class Unit {
+    <<interface>>
+    +march()
+  }
+  class Formation {
+    <<Composite>>
+    -List~Unit~ children
+    +march()
+  }
+  class Soldier {
+    <<Leaf>>
+    -String name
+    +march()
+  }
+  General ..> Unit : orders
+  Unit <|.. Formation
+  Unit <|.. Soldier
+  Formation o-- "0..*" Unit : children

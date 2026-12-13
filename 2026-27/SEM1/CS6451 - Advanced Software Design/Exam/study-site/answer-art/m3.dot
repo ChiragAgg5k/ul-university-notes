@@ -1,0 +1,3 @@
+digraph {
+subgraph cluster_w {label="oldcrescent : Workstation"; "P1 : PlayerInterface"; "OXO : GameEngine"} subgraph cluster_pc {label="csis : PC"; "P2 : PlayerInterface"} "P1 : PlayerInterface" -> "OXO : GameEngine" [style=dashed]; "P2 : PlayerInterface" -> "OXO : GameEngine" [style=dashed,label="via LAN"]
+}

@@ -1,0 +1,24 @@
+classDiagram
+  class CampaignModel {
+    coreData
+    setOfObservers
+    attach(Observer)
+    detach(Observer)
+    notify()
+    getAdvertData()
+    modifyAdvert()
+  }
+  class AdvertView {
+    viewData
+    initialise()
+    displayAdvert()
+    update()
+  }
+  class AdvertController {
+    initialise()
+    changeAdvert()
+    update()
+  }
+  AdvertView "*" --> "1" CampaignModel : "depends on"
+  AdvertView "1" <--> "1" AdvertController : updates
+  AdvertController "*" --> "1" CampaignModel : updates

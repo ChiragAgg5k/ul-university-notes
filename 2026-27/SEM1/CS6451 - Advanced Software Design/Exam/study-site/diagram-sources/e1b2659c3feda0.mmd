@@ -1,0 +1,26 @@
+classDiagram
+  class Button {
+    -Command command
+    press()
+  }
+  class Command {
+    <<interface>>
+    +execute()
+  }
+  class PlayCommand {
+    -CDPlayer player
+    +execute()
+  }
+  class StopCommand {
+    -CDPlayer player
+    +execute()
+  }
+  class CDPlayer {
+    play()
+    stop()
+  }
+  Button o-- "1" Command
+  Command <|.. PlayCommand
+  Command <|.. StopCommand
+  PlayCommand --> "1" CDPlayer
+  StopCommand --> "1" CDPlayer

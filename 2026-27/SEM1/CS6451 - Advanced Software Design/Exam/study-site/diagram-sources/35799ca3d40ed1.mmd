@@ -1,0 +1,20 @@
+classDiagram
+  class Shape {
+    <<interface>>
+    getArea()
+  }
+  class Circle {
+    getRadius()
+  }
+  class CircleShape {
+    getArea()
+  }
+  class CircleShape2 {
+    -circle
+    getArea()
+  }
+  Shape <|.. Square
+  Shape <|.. CircleShape
+  Circle <|-- CircleShape
+  Shape <|.. CircleShape2
+  CircleShape2 --> Circle : circle

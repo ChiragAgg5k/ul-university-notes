@@ -1,0 +1,3 @@
+digraph {
+subgraph cluster_system {label="Kiosk"; node [shape=ellipse]; Withdraw; Balance; Validate; Receipt; Withdraw -> Validate [style=dashed,label="«include»"]; Balance -> Validate [style=dashed,label="«include»"]; Receipt -> Withdraw [style=dashed,label="«extend»"]}
+}

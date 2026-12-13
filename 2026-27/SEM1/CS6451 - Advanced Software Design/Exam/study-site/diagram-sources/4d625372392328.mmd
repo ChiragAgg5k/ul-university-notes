@@ -1,0 +1,15 @@
+classDiagram
+  class Account {
+    -accountName
+    -accountBalance
+    +credit()
+  }
+  class ChequeAccount {
+    +debit()
+  }
+  class MortgageAccount {
+    -interestRate
+    +calculateInterest()
+  }
+  Account <|-- ChequeAccount
+  Account <|-- MortgageAccount

@@ -1,0 +1,13 @@
+classDiagram
+  class Command {
+    <<interface>>
+    +execute()
+    +undo()
+  }
+  RemoteControl o-- "0..*" Command : slots
+  Command <|.. LightOnCommand
+  Command <|.. TVOffCommand
+  Command <|.. NoCommand
+  LightOnCommand --> Light : receiver
+  TVOffCommand --> TV : receiver
+  Client ..> RemoteControl : setCommand()

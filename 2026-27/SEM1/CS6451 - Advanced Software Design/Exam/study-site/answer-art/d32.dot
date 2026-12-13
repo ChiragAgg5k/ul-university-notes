@@ -1,0 +1,3 @@
+digraph {
+"Monolithic construction" -> "Development by assembly"; "Excessive generality" -> "DSLs and models"; "One-off development" -> "Product lines"; "Process immaturity" -> "Process frameworks";
+}

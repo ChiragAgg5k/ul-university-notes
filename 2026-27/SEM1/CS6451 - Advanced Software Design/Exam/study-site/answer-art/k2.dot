@@ -1,0 +1,3 @@
+digraph {
+Client -> "Shape (target)" [label="getArea()"]; CircleShape -> "Shape (target)" [style=dashed,arrowhead=empty]; CircleShape -> "Circle (adaptee)" [label="getRadius()"]
+}

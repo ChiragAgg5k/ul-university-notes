@@ -1,0 +1,13 @@
+classDiagram
+  class List {
+    <<interface>>
+    get()
+  }
+  class Collection {
+    <<interface>>
+    add()
+    equals()
+  }
+  Collection <|-- List
+  Order ..> List : requires
+  List <|.. ArrayList

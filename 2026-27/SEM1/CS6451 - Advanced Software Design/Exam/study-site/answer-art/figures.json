@@ -1,0 +1,322 @@
+{
+  "A1": [
+    {
+      "src": "answer-fig/a1.svg",
+      "caption": "MQ rewards connections within modules and penalises connections across their boundaries."
+    }
+  ],
+  "A2": [
+    {
+      "src": "answer-fig/a2.svg",
+      "caption": "The client establishes the precondition. After a successful call, the component guarantees the postcondition."
+    }
+  ],
+  "A3": [
+    {
+      "src": "answer-fig/a3.svg",
+      "caption": "One draw() call dispatches to the implementation supplied by the actual shape."
+    }
+  ],
+  "B1": [
+    {
+      "src": "fig/419900a3dfb9fa.svg",
+      "caption": "Both base use cases always include the reservation check."
+    },
+    {
+      "src": "fig/a0de657dc5456c.svg",
+      "caption": "Refuse loan extends Borrow copy only when the loan limit is exceeded."
+    }
+  ],
+  "B2": [
+    {
+      "src": "fig/a0de657dc5456c.svg",
+      "caption": "The extension points to the base use case and names the condition that triggers refusal."
+    }
+  ],
+  "B3": [
+    {
+      "src": "fig/73771fc25ea9e1.svg",
+      "caption": "The Add Advert collaboration yields boundary, control and entity classes for one use case."
+    }
+  ],
+  "C1": [
+    {
+      "src": "answer-fig/c1.svg",
+      "caption": "Within one order, a product key selects at most one order line."
+    }
+  ],
+  "C2": [
+    {
+      "src": "fig/3b129563e2e936.svg",
+      "caption": "Active contains two concurrent regions. Resume restores the remembered state in each region."
+    }
+  ],
+  "C3": [
+    {
+      "src": "answer-fig/c3.svg",
+      "caption": "Changing width alone must preserve height. A Square breaks that Rectangle postcondition."
+    }
+  ],
+  "D11": [
+    {
+      "src": "fig/16b8c25c9f26ef.svg",
+      "caption": "The model is observed by the view and controller. The view owns its controller."
+    },
+    {
+      "src": "fig/183e7414d647e8.svg",
+      "caption": "During initialisation the view attaches to the model and creates its controller."
+    }
+  ],
+  "D12": [
+    {
+      "src": "fig/411936aa90cd63.svg",
+      "caption": "Follow the messages downward from the user event to the model change and observer updates."
+    }
+  ],
+  "D13": [
+    {
+      "src": "fig/303c105866f5a4.svg",
+      "caption": "Show the package dependencies in your module project (e.g., the gym membership project’s UI calls business services, which use data access)."
+    }
+  ],
+  "D21": [
+    {
+      "src": "fig/6dd0fe52775798.svg",
+      "caption": "The subject knows the Observer interface. Each concrete observer maintains its own state."
+    }
+  ],
+  "D22": [
+    {
+      "src": "fig/87750a197efc50.svg",
+      "caption": "A single subject change can update several independent observers."
+    }
+  ],
+  "D23": [
+    {
+      "src": "fig/e9cb05c75434b0.svg",
+      "caption": "A ChangeManager keeps the subject-to-observer mapping and coordinates updates."
+    }
+  ],
+  "D31": [
+    {
+      "src": "answer-fig/d31.svg",
+      "caption": "Matching signatures can hide incompatible units. Put the unit in the published contract."
+    }
+  ],
+  "D32": [
+    {
+      "src": "answer-fig/d32.svg",
+      "caption": "Read each pair from a development problem to its proposed remedy."
+    }
+  ],
+  "D33": [
+    {
+      "src": "answer-fig/d33.svg",
+      "caption": "Late assembly lets two deployments reuse the same component with different policies."
+    }
+  ],
+  "E1": [
+    {
+      "src": "fig/a8ed1171fd567e.svg",
+      "caption": "BombedMazeGame overrides the creation methods used by the inherited maze-building algorithm."
+    }
+  ],
+  "E2": [
+    {
+      "src": "answer-fig/e2.svg",
+      "caption": "Both games run the same assembly code. The game object determines which room and door factories run."
+    }
+  ],
+  "E3": [
+    {
+      "src": "fig/3a23aeeb4811fc.svg",
+      "caption": "Named loan creation methods select and supply the appropriate CapitalStrategy."
+    }
+  ],
+  "F1": [
+    {
+      "src": "answer-fig/f1.svg",
+      "caption": "Each pattern makes a design principle concrete."
+    }
+  ],
+  "F2": [
+    {
+      "src": "fig/03d8557a539f04.svg",
+      "caption": "A decorator is a Component and also holds a Component to which it delegates."
+    }
+  ],
+  "F3": [
+    {
+      "src": "answer-fig/f3.svg",
+      "caption": "Headers print on the way in. The footer prints after the ticket returns."
+    }
+  ],
+  "G1": [
+    {
+      "src": "fig/955f959d7b1a3f.svg",
+      "caption": "The remote stores commands in on/off slots and retains the last command for undo."
+    }
+  ],
+  "G2": [
+    {
+      "src": "fig/e1b2659c3feda0.svg",
+      "caption": "Each Button holds one Command. PlayCommand and StopCommand implement execute() and call play() or stop() on the same CDPlayer."
+    }
+  ],
+  "G3": [
+    {
+      "src": "fig/55a85897daf0ac.svg",
+      "caption": "CatalogApp looks up a handler by action name and calls its common execute method."
+    }
+  ],
+  "H1": [
+    {
+      "src": "answer-fig/h1.svg",
+      "caption": "The client uses Component. The hollow triangle shows that Leaf and Composite are both Components. The diamond shows that a Composite can hold zero or more Components."
+    }
+  ],
+  "H2": [
+    {
+      "src": "fig/4f15768e03f996.svg",
+      "caption": "Safety keeps play() on MediaClip and all three child operations on AdSequence."
+    }
+  ],
+  "H3": [
+    {
+      "src": "answer-fig/h3.svg",
+      "caption": "Movie delegates price calculations to the current Price object."
+    }
+  ],
+  "I1": [
+    {
+      "src": "answer-fig/i1.svg",
+      "caption": "The application registers a service. When an event occurs, the framework supplies its context and the dispatcher invokes the service through the Interceptor interface."
+    }
+  ],
+  "I2": [
+    {
+      "src": "fig/f0fadbdd2eb21b.svg",
+      "caption": "The six Interceptor participants and the relationships to reproduce in a class diagram."
+    }
+  ],
+  "I3": [
+    {
+      "src": "answer-fig/i3.svg",
+      "caption": "A remote logger can trigger its own interception point indefinitely."
+    }
+  ],
+  "J2": [
+    {
+      "src": "fig/bb151edaf24eb5.svg",
+      "caption": "The dispatcher and concrete services implement the same client-request callback interface."
+    }
+  ],
+  "J3": [
+    {
+      "src": "answer-fig/j3.svg",
+      "caption": "Three patterns support registration, invocation order and access to the dispatcher."
+    }
+  ],
+  "K1": [
+    {
+      "src": "fig/35799ca3d40ed1.svg",
+      "caption": "CircleShape inherits from Circle. CircleShape2 holds a Circle and delegates to it."
+    }
+  ],
+  "K2": [
+    {
+      "src": "answer-fig/k2.svg",
+      "caption": "The adapter accepts the target request and translates it into the adaptee operation."
+    }
+  ],
+  "K3": [
+    {
+      "src": "answer-fig/k3.svg",
+      "caption": "Pluggable adaptation varies a delegate. A two-way adapter exposes both interfaces."
+    }
+  ],
+  "L1": [
+    {
+      "src": "fig/4613521adccb26.svg",
+      "caption": "Copy depends on Reader and Writer interfaces. Concrete input and output devices implement those interfaces."
+    }
+  ],
+  "L2": [
+    {
+      "src": "answer-fig/l2.svg",
+      "caption": "Four incoming and four outgoing dependencies give I = 0.5. At that instability, A = 0.25 sits 0.25 below the main sequence."
+    }
+  ],
+  "L3": [
+    {
+      "src": "answer-fig/l3.svg",
+      "caption": "Adding a shape extends the hierarchy. DrawAllShapes continues to call the same interface."
+    }
+  ],
+  "M1": [
+    {
+      "src": "answer-fig/m1.svg",
+      "caption": "Two different sources of coupling: messages between objects and responsibilities inherited from a superclass."
+    }
+  ],
+  "M2": [
+    {
+      "src": "answer-fig/m2.svg",
+      "caption": "P depends on Q. Import permits E as an unqualified name; access requires Q::E."
+    }
+  ],
+  "M3": [
+    {
+      "src": "answer-fig/m3.svg",
+      "caption": "Deployment places component instances on physical nodes and shows how they communicate."
+    }
+  ],
+  "mock-a2": [
+    {
+      "src": "fig/67df9701deb80c.svg",
+      "caption": "Part (c). Register the audit interceptor before tracing the first request."
+    }
+  ],
+  "mock-a4": [
+    {
+      "src": "fig/a8ed1171fd567e.svg",
+      "caption": "Part (a). Override the maze creation methods in a concrete game."
+    }
+  ],
+  "mock-a5": [
+    {
+      "src": "fig/411936aa90cd63.svg",
+      "caption": "Part (a). Trace the controller input, model change and updates to the view and controller."
+    }
+  ],
+  "mock-b1": [
+    {
+      "src": "answer-fig/mock-b1.svg",
+      "caption": "Part (b). Validation is shared. Printing a receipt extends withdrawal only when requested."
+    }
+  ],
+  "mock-b2": [
+    {
+      "src": "fig/66654062176822.svg",
+      "caption": "Part (b). Register two services, then follow the ordered callbacks through the dispatcher."
+    }
+  ],
+  "mock-b3": [
+    {
+      "src": "answer-fig/mock-b3.svg",
+      "caption": "Part (c). The adapter converts a value between 0 and 100 into a vendor dial angle."
+    }
+  ],
+  "mock-b4": [
+    {
+      "src": "answer-fig/mock-b4.svg",
+      "caption": "Part (b). All three dependencies point toward a package with lower instability."
+    }
+  ],
+  "mock-b5": [
+    {
+      "src": "answer-fig/mock-b5.svg",
+      "caption": "Part (a). The root group draws a line, then delegates to a nested group that draws its own children."
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+digraph {
+Caller -> AddressBook [label="send Address"]; LandVehicle -> Vehicle [arrowhead=empty,label="inherits takeOff()"]
+}

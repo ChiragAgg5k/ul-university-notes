@@ -1,0 +1,15 @@
+classDiagram
+  class Campaign {
+    ref
+    calcCosts()
+    changeState(CampaignState)
+  }
+  class CampaignState {
+    <<abstract>>
+    calcCosts()
+  }
+  Campaign --> CampaignState : ref
+  CampaignState <|-- Commissioned
+  CampaignState <|-- Active
+  CampaignState <|-- Completed
+  CampaignState <|-- Paid

@@ -1,0 +1,13 @@
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "./*.tsx";
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+@theme inline {
+  --color-background: var(--paper); --color-foreground: var(--ink);
+  --color-card: var(--surface); --color-card-foreground: var(--ink);
+  --color-primary: var(--primary); --color-primary-foreground: var(--primary-on);
+  --color-secondary: var(--muted); --color-secondary-foreground: var(--ink);
+  --color-accent: var(--muted); --color-accent-foreground: var(--ink);
+  --color-muted-foreground: var(--subtle); --color-ring: var(--ring);
+  --color-border: var(--line); --color-input: var(--line);
+}

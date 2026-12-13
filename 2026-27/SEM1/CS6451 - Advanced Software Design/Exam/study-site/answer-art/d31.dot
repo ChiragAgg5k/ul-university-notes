@@ -1,0 +1,3 @@
+digraph {
+"Producer: 250 ms" -> "duration: number" -> "Consumer: seconds";
+}

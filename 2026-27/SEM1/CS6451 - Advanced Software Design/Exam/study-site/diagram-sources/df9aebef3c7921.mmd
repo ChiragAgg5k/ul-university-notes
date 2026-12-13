@@ -1,0 +1,13 @@
+classDiagram
+  class Reader {
+    <<interface>>
+    +read() int
+  }
+  class Writer {
+    <<interface>>
+    +write(int)
+  }
+  Copier ..> Reader
+  Copier ..> Writer
+  Reader <|.. KeyboardReader
+  Writer <|.. PrinterWriter

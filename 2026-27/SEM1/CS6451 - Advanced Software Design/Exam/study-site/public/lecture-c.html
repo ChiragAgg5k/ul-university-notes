@@ -1,0 +1,345 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Analysis diagrams and LSP · Software Design</title><link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any"><link rel="apple-touch-icon" href="apple-touch-icon.png"><script src="study.js"></script><link rel="stylesheet" href="components.css"><link rel="stylesheet" href="style.css"></head><body><a class="skip" href="#main">Skip to content</a><header><div class="bar"><a class="brand" href="index.html"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-layers lucide-layers-3" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"></path><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"></path><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"></path></svg>Software Design</a><nav aria-label="Study sections"><a href="index.html#lectures" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Lectures</a><a href="revision.html" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Revision sheet</a><a href="topics.html" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Priorities</a><a href="index.html#mocks" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Mock exams</a></nav><button data-slot="button" data-variant="outline" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 theme-toggle" aria-pressed="false" aria-label="Dark mode"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg> <span>Dark mode</span></button></div></header><main id="main"><div class="title"><a class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 lecture-back" href="index.html#lectures" data-slot="button" data-variant="ghost" data-size="sm"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>Back to lecture library</a><div class="lecture-letter">Lecture C</div><h1>Analysis diagrams and LSP</h1><p><a target="_blank" rel="noopener" href="https://learn.ul.ie/d2l/le/content/91675/viewContent/1414384/View">Open original lecture on Brightspace ↗</a> · 66 slides</p>
+</div><div class="layout"><article><section class="lab"><h3 id="worked-example">Trace a guarded transition</h3><p>An event changes state only when the current state and guard both permit it.</p><div class="lecture-graph" data-lecture="C" role="img" aria-label="Trace a guarded transition"></div><dl class="trace-values"><div><dt>Current state</dt><dd><output>—</output></dd></div><div><dt>Guard</dt><dd><output>—</output></dd></div><div><dt>New state</dt><dd><output>—</output></dd></div></dl><div class="trace-counter"></div><p class="trace-caption" aria-live="polite"></p><div class="lab-controls"><button data-slot="button" data-variant="outline" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 prev-step" type="button">← Previous</button><button data-slot="button" data-variant="default" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 next-step" type="button">Next step →</button><button data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 play-steps" type="button" aria-pressed="false">Play</button></div><details class="code-editor"><summary>Edit and run JavaScript</summary><p>Set signed to false and compare the final state.</p><template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="cf">if</span> <span class="op">(</span>state <span class="op">==</span> COMMISSIONED <span class="op">&amp;&amp;</span> signed<span class="op">)</span> <span class="op">{</span></span>
+<span>    state <span class="op">=</span> <span class="bu">ACTIVE</span><span class="op">;</span></span>
+<span><span class="op">}</span></span></code></pre></template><div class="snippet"><pre class="snippet-colors" aria-hidden="true" hidden></pre><textarea aria-label="JavaScript example" spellcheck="false">const trace =
+  globalThis.trace ??
+  ((node, value, message) =&gt; {
+    console.log(message, value);
+  });
+
+let state = &quot;Commissioned&quot;;
+const signed = true;
+trace(0, state, &quot;The campaign receives the authorised event.&quot;);
+const allowed = state === &quot;Commissioned&quot; &amp;&amp; signed;
+trace(1, allowed, &quot;Test the source state and the signed-contract guard.&quot;);
+if (allowed) state = &quot;Active&quot;;
+trace(
+  2,
+  state,
+  allowed
+    ? &quot;The campaign entered Active.&quot;
+    : &quot;The event caused no transition.&quot;,
+);
+</textarea></div><div class="lab-controls"><button data-slot="button" data-variant="default" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 run-example" type="button">Run example</button><button data-slot="button" data-variant="outline" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 reset-example" type="button">Reset code</button></div></details></section><script defer src="prism-js.min.js"></script><script defer src="cytoscape.min.js"></script><script defer src="lecture-graph.js"></script><script defer src="lab.js"></script><h2>Lecture notes</h2><details class="reading-section"><summary><h3 id="overview">Lecture overview</h3></summary><p>Lecture B produced a first class diagram. This lecture gives you the rest of the UML vocabulary needed to describe a system precisely: richer class diagram notation, sequence diagrams (who calls whom, in what order) and statecharts (how one object's state changes over time). It then returns to contracts, asking when a subclass can safely stand in for its parent (the Liskov Substitution Principle). The sections run: class notation; qualified associations; sequence and communication diagrams; statecharts; programming to interfaces; contracts, behavioural subtyping and LSP; and a critique of UML.</p>
+</details><details class="reading-section"><summary><h3 id="class-diagram-notation-for-analysis">Class diagram notation for analysis</h3></summary>
+<p>A class diagram can say much more than "A is linked to B". This section lists the extra notation: how strongly parts belong to wholes, how many objects take part, who can see whom, and rules the objects must obey.</p>
+<p><strong>Aggregation</strong> (open diamond at the whole) is a loose part-whole link: the part can belong to other wholes too (a Module is part of several Honours Courses). <strong>Composition</strong> (filled diamond) is strong ownership: a part has exactly one whole, and if you delete or copy the whole its parts go with it. So the multiplicity at the whole end is 1 or 0..1 (each Square is part of one Board). In C++, aggregation holds a pointer, composition holds by value. Analogy: a playlist aggregates songs (delete the playlist, the songs remain); a book is composed of pages.</p>
+<figure class="diagram"><img src="fig/0db15f05d31043.svg" width="267" height="302" alt="Worked diagram for the section above"><a href="fig/0db15f05d31043.svg">Open full-size diagram ↗</a></figure>
+<ul>
+<li><strong>Roles and multiplicity</strong>: label each end with the part the object plays (Advisor <em>advises</em> / Student <em>advisee</em>) and how many take part. Here each Student takes 6 Modules and each Module has 1..* Students.</li>
+<li><strong>Navigability</strong>: an arrowhead says who can send messages to whom. If A knows B, A cannot be reused without B, so add navigability only when it is needed.</li>
+<li><strong>Derived association</strong>: <code>/teaches student</code> between Student and Lecturer can be worked out from <em>is taking</em> + <em>teaches</em>; the <code>/</code> marks it as derived (not stored separately).</li>
+<li><strong>Constraints</strong> are rules in braces. A <strong>class invariant</strong> is a condition that must be true of every object of the class at all times. UML writes them in <strong>OCL</strong> (Object Constraint Language): <code>{ self.noOfStudents &gt; 50 implies (not (self.room = S205)) }</code>. 60 students in S205 violates it. <code>{xor}</code> between two associations means exactly one of them holds: a Copy is a copy of a Book or of a Journal, never both or neither.</li>
+<li><strong>Association class</strong>: some data belongs to the link, not to either end. A mark belongs to the Student–Module pair, so attach a class <code>IsTaking (mark: int)</code> to the association with a dashed line; it must share the association's name.</li>
+<li><strong>Abstract class</strong>: italic name or <code>{abstract}</code>; at least one operation unimplemented; if none are implemented it is effectively an interface.</li>
+<li><strong>Template</strong>: a class with a type parameter, <code>List&lt;T&gt;</code>, bound explicitly (<code>StudentList</code> with <code>&lt;&lt;bind&gt;&gt;(Student)</code>) or implicitly (<code>List&lt;Game&gt;</code>). Java generics are the same idea.</li>
+<li><strong>Syntax</strong>: attribute <code>- balance : Money [1] = 0 {readOnly}</code>; operation <code>+ debit(amount : Integer) : Boolean {query}</code>; visibility <code>+</code> public, <code>-</code> private, <code>#</code> protected, <code>~</code> package.</li>
+</ul>
+</details><details class="reading-section"><summary><h3 id="qualified-associations">Qualified associations</h3></summary>
+<p>Sometimes one object holds many others but looks each one up by a key, like a dictionary. A qualified association is UML's way of drawing that, and it maps directly to a <code>Map</code> in code.</p>
+<p>A <strong>qualifier</strong> is the key, drawn in a small box at the source end. Board <code>[row, col]</code> → exactly 1 Square: give a board a row and column and you get one square. Fowler: <code>Order [Product] → 0..1 OrderLine</code>, role <code>line item</code>, OrderLine has <code>amount: Number</code>. Given an Order and a Product there is at most one OrderLine.</p>
+<pre class="text"><code>+-------+---------+               0..1 +----------------+
+| Order | Product |-------------------&gt;|   Order Line   |
++-------+---------+        line item   | amount: Number |
+                                       +----------------+</code></pre>
+<div class="sourceCode"><template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">class</span> Order <span class="op">{</span></span>
+<span>    <span class="bu">Map</span><span class="op">&lt;</span>Product<span class="op">,</span> OrderLine<span class="op">&gt;</span> lines<span class="op">;</span></span>
+<span></span>
+<span>    <span class="dt">void</span> <span class="fu">addLineItem</span><span class="op">(</span><span class="bu">Number</span> quantity<span class="op">,</span> Product product<span class="op">)</span> <span class="op">{</span></span>
+<span>        lines<span class="op">.</span><span class="fu">put</span><span class="op">(</span>product<span class="op">,</span> <span class="kw">new</span> <span class="fu">OrderLine</span><span class="op">(</span>quantity<span class="op">,</span> product<span class="op">));</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    OrderLine <span class="fu">getLineItem</span><span class="op">(</span>Product product<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> lines<span class="op">.</span><span class="fu">get</span><span class="op">(</span>product<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span></code></pre></template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">import</span> <span class="im">java</span><span class="op">.</span><span class="im">util</span><span class="op">.*;</span></span>
+<span></span>
+<span><span class="kw">public</span> <span class="kw">class</span> Main <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">static</span> <span class="dt">void</span> <span class="fu">main</span><span class="op">(</span><span class="bu">String</span><span class="op">[]</span> args<span class="op">)</span> <span class="kw">throws</span> <span class="bu">Exception</span> <span class="op">{</span></span>
+<span>        Order order <span class="op">=</span> <span class="kw">new</span> <span class="fu">Order</span><span class="op">();</span></span>
+<span>        Product book <span class="op">=</span> <span class="kw">new</span> <span class="fu">Product</span><span class="op">();</span></span>
+<span>        order<span class="op">.</span><span class="fu">addLineItem</span><span class="op">(</span><span class="dv">2</span><span class="op">,</span> book<span class="op">);</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span><span class="st">&quot;Quantity = &quot;</span> <span class="op">+</span> order<span class="op">.</span><span class="fu">getLineItem</span><span class="op">(</span>book<span class="op">).</span><span class="fu">amount</span><span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> Order <span class="op">{</span></span>
+<span>    <span class="kw">private</span> <span class="bu">Map</span><span class="op">&lt;</span>Product<span class="op">,</span> OrderLine<span class="op">&gt;</span> lineItems <span class="op">=</span> <span class="kw">new</span> <span class="bu">HashMap</span><span class="op">&lt;&gt;();</span></span>
+<span></span>
+<span>    <span class="kw">public</span> OrderLine <span class="fu">getLineItem</span><span class="op">(</span>Product aProduct<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> lineItems<span class="op">.</span><span class="fu">get</span><span class="op">(</span>aProduct<span class="op">);</span> <span class="co">// 0..1: may be null</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">addLineItem</span><span class="op">(</span><span class="bu">Number</span> amount<span class="op">,</span> Product forProduct<span class="op">)</span> <span class="op">{</span></span>
+<span>        lineItems<span class="op">.</span><span class="fu">put</span><span class="op">(</span>forProduct<span class="op">,</span> <span class="kw">new</span> <span class="fu">OrderLine</span><span class="op">(</span>amount<span class="op">,</span> forProduct<span class="op">));</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> OrderLine <span class="op">{</span></span>
+<span>    <span class="dt">final</span> <span class="bu">Number</span> amount<span class="op">;</span></span>
+<span>    <span class="kw">private</span> Product product<span class="op">;</span></span>
+<span></span>
+<span>    <span class="fu">OrderLine</span><span class="op">(</span><span class="bu">Number</span> amount<span class="op">,</span> Product product<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="kw">this</span><span class="op">.</span><span class="fu">amount</span> <span class="op">=</span> amount<span class="op">;</span></span>
+<span>        <span class="kw">this</span><span class="op">.</span><span class="fu">product</span> <span class="op">=</span> product<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> Product <span class="op">{}</span></span></code></pre></div>
+<p>Takeaway: qualifier = map key; the multiplicity after the qualifier (0..1) is how many objects one key can return.</p>
+</details><details class="reading-section"><summary><h3 id="sequence-diagrams-and-interaction-operators">Sequence diagrams and interaction operators</h3></summary>
+<p>Class diagrams show structure but not behaviour. A <strong>sequence diagram</strong> shows one scenario as messages between objects in time order, top to bottom. It is the diagram you draw to show "what happens when the user does X".</p>
+<p>Notation: each object has a <strong>lifeline</strong> (vertical dashed line); an <strong>activation</strong> (thin rectangle on the lifeline) shows when it is busy; an arrow ending at a box partway down means the object is created at that point. <em>Add a new advert to a campaign</em> (22/23 Q4c):</p>
+<figure class="diagram"><img src="fig/73da1e9de160e2.svg" width="1161" height="650" alt="Worked diagram for the section above"><a href="fig/73da1e9de160e2.svg">Open full-size diagram ↗</a></figure>
+<p>The whole diagram sits in a frame labelled <code>sd Name</code>. To show loops and branches, a <strong>combined fragment</strong> wraps some messages in a frame labelled with an operator. A <strong>guard</strong> is a condition in square brackets that must be true for that part to run (<code>[For all client's campaigns]</code>). A message an object sends to itself (<code>getOverheads()</code>) is a reflexive message, drawn with a nested activation.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Operator</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>loop</code></td>
+<td>repeat while the guard holds</td>
+</tr>
+<tr>
+<td><code>alt</code></td>
+<td>guarded alternatives separated by dashed lines; the true one runs (if/else)</td>
+</tr>
+<tr>
+<td><code>opt</code></td>
+<td>run only if the condition is true (alt with one operand)</td>
+</tr>
+<tr>
+<td><code>par</code></td>
+<td>operands run in parallel</td>
+</tr>
+<tr>
+<td><code>region</code></td>
+<td>critical region: one thread at a time</td>
+</tr>
+<tr>
+<td><code>neg</code></td>
+<td>an invalid interaction</td>
+</tr>
+<tr>
+<td><code>ref</code></td>
+<td>refers to an interaction drawn elsewhere</td>
+</tr>
+<tr>
+<td><code>sd</code></td>
+<td>names the sequence diagram (frame label)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Takeaway: the operators are just programming constructs in picture form: <code>loop</code> is a loop, <code>alt</code> is if/else, <code>opt</code> is if, <code>ref</code> is a function call to another diagram.</p>
+<p>Variant <em>add advert if within budget</em>: <code>ref</code> boxes for "List client campaigns" and "Get campaign budget", then <code>alt [totalCost within budget]</code> creates an <code>Advert</code>, <code>[else]</code> creates a <code>Request</code>.</p>
+<p><strong>Communication diagrams</strong> carry the same messages but lay the objects out freely and write the messages along the links. Order is given by nested numbers instead of vertical position: <code>4: m1()</code>, <code>4.1: m2()</code>, <code>4.2: m3()</code> means m2 then m3 are sent while handling m1. Other forms:</p>
+<ul>
+<li><code>3.1.2: name := getName()</code>: the result is stored;</li>
+<li><code>[balance &gt; 0] 5: debit(amount)</code>: sent only if the guard holds;</li>
+<li><code>*[For all ...] 3.1.1: getCampaignDetails()</code>: <code>*</code> means repeated;</li>
+<li><code>3.1a, 3.1b / 4: playVideo()</code>: waits for both threads a and b before sending 4.</li>
+</ul>
+</details><details class="reading-section"><summary><h3 id="statecharts">Statecharts</h3></summary>
+<p>A sequence diagram follows many objects through one scenario. A statechart does the opposite: it follows <strong>one object</strong> through <strong>all</strong> the scenarios (use cases) it takes part in, i.e. its whole life cycle. Use one when an object behaves differently depending on what state it is in, e.g. a campaign cannot take payments until it is completed. They come from Harel (1987).</p>
+<p>Each arrow is a transition labelled <code>event(args) [guard] / action</code>: when the event happens and the guard is true, do the action and move to the new state. The initial state is a filled circle, the final state a bullseye.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Trigger</th>
+<th>Fires when</th>
+<th>Notation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Change</td>
+<td>a condition becomes true</td>
+<td><code>when(balance &lt; 0)</code></td>
+</tr>
+<tr>
+<td>Call</td>
+<td>the object receives an operation call</td>
+<td><code>authorised(code)</code></td>
+</tr>
+<tr>
+<td>Signal</td>
+<td>the object receives a signal</td>
+<td>signature</td>
+</tr>
+<tr>
+<td>Relative time</td>
+<td>a period passes</td>
+<td><code>after(30 days)</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>A change trigger is watched continuously; a guard is checked only when its event fires. Transitions out of a state must be mutually exclusive, otherwise the object would not know which to take. With paymentDue 500: a payment of 300 stays Completed (<code>&gt; 0</code>), 500 goes to Paid (<code>= 0</code>), 600 goes to Paid with <code>/generateRefund</code> (<code>&lt; 0</code>).</p>
+<p>Small example for "a statechart other than Campaign" (26/27 Q7):</p>
+<figure class="diagram"><img src="fig/a911e80e43b6e2.svg" width="294" height="410" alt="Worked diagram for the section above"><a href="fig/a911e80e43b6e2.svg">Open full-size diagram ↗</a></figure>
+<p><strong>Composite and concurrent states.</strong> A <strong>composite state</strong> contains its own little statechart inside. <strong>Concurrent regions</strong> are parts of it, split by a dashed line, that are all active at the same time. In the Campaign below, Active has two regions: Monitoring (Survey ⇄ Evaluation) and Running (Advert Preparation → Scheduling → Running Adverts → back). <strong>Shallow history</strong> <code>(H)</code> remembers the last active substate in a region, so when Active is re-entered from Suspended each region resumes where it left off instead of starting over. On paper <code>resumeCampaign</code> goes to a fork bar splitting into the two H circles. This is the full answer to 22/23 Q3c:</p>
+<figure class="diagram"><img src="fig/3b129563e2e936.svg" width="1378" height="872" alt="Worked diagram for the section above"><a href="fig/3b129563e2e936.svg">Open full-size diagram ↗</a></figure>
+<p>Mermaid cannot draw history: add <code>(H)</code> by hand in each region.</p>
+<p><strong>Implementing a call trigger</strong> (24/25 Q6). A call trigger becomes a method. Inside it, check the current state and the guard, do the action, then change state; if the check fails, the event is ignored.</p>
+<div class="sourceCode"><template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="dt">void</span> <span class="fu">authorised</span><span class="op">(</span><span class="bu">String</span> code<span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="cf">if</span> <span class="op">(</span>state <span class="op">==</span> COMMISSIONED <span class="op">&amp;&amp;</span> contractSigned<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="fu">setCampaignActive</span><span class="op">();</span></span>
+<span>        state <span class="op">=</span> <span class="bu">ACTIVE</span><span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span></code></pre></template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">public</span> <span class="kw">class</span> Main <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">static</span> <span class="dt">void</span> <span class="fu">main</span><span class="op">(</span><span class="bu">String</span><span class="op">[]</span> args<span class="op">)</span> <span class="kw">throws</span> <span class="bu">Exception</span> <span class="op">{</span></span>
+<span>        Campaign campaign <span class="op">=</span> <span class="kw">new</span> <span class="fu">Campaign</span><span class="op">();</span></span>
+<span>        campaign<span class="op">.</span><span class="fu">authorised</span><span class="op">(</span><span class="st">&quot;ABC&quot;</span><span class="op">);</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span>campaign<span class="op">.</span><span class="fu">state</span><span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">enum</span> CampaignState <span class="op">{</span> COMMISSIONED<span class="op">,</span> <span class="bu">ACTIVE</span><span class="op">,</span> SUSPENDED<span class="op">,</span> COMPLETED<span class="op">,</span> PAID <span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> Campaign <span class="op">{</span></span>
+<span>    CampaignState state <span class="op">=</span> CampaignState<span class="op">.</span><span class="fu">COMMISSIONED</span><span class="op">;</span></span>
+<span>    <span class="dt">boolean</span> contractSigned <span class="op">=</span> <span class="kw">true</span><span class="op">;</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">authorised</span><span class="op">(</span><span class="bu">String</span> authorisationCode<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="cf">if</span> <span class="op">(</span>state <span class="op">==</span> CampaignState<span class="op">.</span><span class="fu">COMMISSIONED</span></span>
+<span>            <span class="op">&amp;&amp;</span> contractSigned<span class="op">)</span> <span class="op">{</span> <span class="co">// guard, checked on the event</span></span>
+<span>            <span class="fu">setCampaignActive</span><span class="op">();</span> <span class="co">// action</span></span>
+<span>            state <span class="op">=</span> CampaignState<span class="op">.</span><span class="fu">ACTIVE</span><span class="op">;</span> <span class="co">// transition</span></span>
+<span>        <span class="op">}</span> <span class="co">// otherwise ignored</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">private</span> <span class="dt">void</span> <span class="fu">setCampaignActive</span><span class="op">()</span> <span class="op">{</span> <span class="co">/* start running and monitoring */</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+</details><details class="reading-section"><summary><h3 id="program-to-interfaces-not-implementation">Program to interfaces, not implementation</h3></summary>
+<p>This is the first of the design principles that recur in every pattern lecture. The idea: let clients depend on an interface, so the class behind it can change without the client noticing. It links back to lecture A: interfaces document what a client may depend on. Signatures are enforced by the compiler; semantics (pre/postconditions) must be written down.</p>
+<p>Fowler's Order: typing the field as <code>List</code> rather than <code>ArrayList</code> means no other part of Order depends on ArrayList. Swapping in <code>LinkedList</code> changes only the one <code>new</code> (and Factory Method, lecture E, removes even that).</p>
+<figure class="diagram"><img src="fig/c4c2160b171c1b.svg" width="219" height="408" alt="Worked diagram for the section above"><a href="fig/c4c2160b171c1b.svg">Open full-size diagram ↗</a></figure>
+<p><strong>Separated Interface</strong> goes one step further: put the interface in the <em>client's</em> package and the implementations in other packages. Example: package <code>Control</code> holds <code>Button</code> and <code>&lt;&lt;interface&gt;&gt; OnOff</code>; <code>Furnace::Heater</code> and <code>Lighting::Light</code> implement OnOff. Now the client package depends on nothing outside itself; the dependency arrows point inwards. Notation: UML 1.x draws a lollipop on the provider with a dashed dependency from the client; UML 2 draws a ball (provided interface) and socket (required interface).</p>
+</details><details class="reading-section"><summary><h3 id="design-by-contract-behavioural-subtyping-and-lsp">Design by Contract, behavioural subtyping and LSP</h3></summary>
+<p>Polymorphism lets a client use a subclass wherever the parent is expected. That is only safe if the subclass keeps the parent's contract. This section gives the rule for that, and the name for breaking it.</p>
+<p>Meyer's rule for subclasses: <strong>demand no more, promise no less</strong>. An overriding method's <strong>precondition may not be stronger</strong> (it must accept at least what the parent accepted) and its <strong>postcondition may not be weaker</strong> (it must deliver at least what the parent delivered). Why: the client wrote its code against the parent's contract and does not know a subclass is there.</p>
+<p>Worked example. <code>Account.withdraw(amount)</code>: pre <code>amount &lt;= balance + 500</code>; post <code>balance' = balance - amount</code> (<code>balance'</code> means the balance after the call).</p>
+<ul>
+<li><code>StudentAccount</code> with pre <code>amount &lt;= balance + 1000</code> accepts more: weaker, allowed.</li>
+<li><code>JuniorAccount</code> with pre <code>amount &lt;= balance</code> accepts less: stronger, not allowed. A client withdrawing 300 from balance 0 is fine for an Account but breaks on a JuniorAccount.</li>
+<li>A subclass that sometimes does not deduct weakens the postcondition: not allowed.</li>
+</ul>
+<p><strong>LSP (Liskov Substitution Principle)</strong>: a client must be able to treat a derived class as its base class without noticing. Violation: <code>MortgageAccount extends ChequeAccount</code>, but a mortgage must not allow <code>debit()</code>, so it hides or throws; a client holding a ChequeAccount calls <code>debit()</code> and breaks. Fix: a common <code>Account</code> with only <code>credit()</code>; <code>ChequeAccount</code> adds <code>debit()</code>, <code>MortgageAccount</code> adds <code>interestRate</code> and <code>calculateInterest()</code>. Every subclass then uses all it inherits (maximal inheritance coupling).</p>
+<figure class="diagram"><img src="fig/4d625372392328.svg" width="355" height="284" alt="Worked diagram for the section above"><a href="fig/4d625372392328.svg">Open full-size diagram ↗</a></figure>
+<p>Three related ideas, subtly different:</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Idea</th>
+<th>What it is about</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>DbC rule</strong></td>
+<td>pre/postconditions of overridden methods</td>
+</tr>
+<tr>
+<td><strong>LSP</strong></td>
+<td>substitutability for clients</td>
+</tr>
+<tr>
+<td><strong>Behavioural subtyping</strong> (Liskov and Wing)</td>
+<td>the formal property: the contract rule, plus preserving the supertype's invariants and <strong>history constraint</strong> (rules about how the object's state may change over time)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Example: <code>Square extends Rectangle</code>. <code>setWidth(w)</code> promises "height unchanged"; Square changes height too, a weaker postcondition. <code>r.setWidth(5); r.setHeight(4);</code> expects area 20 but a Square gives 16. Square is a Java subtype (it compiles) but not a behavioural subtype (it breaks clients).</p>
+</details><details class="reading-section"><summary><h3 id="uml-critique-and-extensibility">UML critique and extensibility</h3></summary>
+<p>Having used a lot of UML, the lecture ends by asking where it falls short. These four criticisms are a standard short-answer question (23/24 Q1b):</p>
+<ol type="1">
+<li><strong>Weak extensibility.</strong> A <strong>stereotype</strong> is one label, such as <code>«persistent»</code>. A <strong>profile</strong> groups related stereotypes and their rules. For example, a team’s <strong>Persistence</strong> profile could define both <code>«persistent»</code> and <code>«transient»</code>.</li>
+<li><strong>Bloat</strong>: too many diagrams and notations (three ways to draw a boundary class).</li>
+<li><strong>Linguistic incoherence</strong>: overlapping, inconsistent concepts.</li>
+<li><strong>Poorly defined semantics</strong>: diagrams can be read different ways, which blocks code generation and verification.</li>
+</ol>
+<p><strong>Example · Persistence profile</strong></p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Class in the diagram</th>
+<th>Meaning in this profile</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>«persistent» Order</code></td>
+<td>Save each order to the database so it survives a restart.</td>
+</tr>
+<tr>
+<td><code>«transient» SearchPreview</code></td>
+<td>Keep this temporary result in memory and discard it after use.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Why is extensibility weak?</strong> Another tool may display the label without understanding the storage rules. Teams need the same profile to interpret the model consistently.</p>
+<p><strong>Exam tip.</strong> <code>«extend»</code> looks similar, but it labels a built-in UML use-case relationship. For example, Refuse loan extends Borrow copy when another reader has reserved the book. <a href="lecture-b.html#include-extend-and-generalisation">See the use-case diagram</a>.</p>
+<p>Dependencies (dashed arrows) can link any two model elements. Show them explicitly.</p>
+</details><h3 id="check-yourself">Check yourself</h3>
+<div data-slot="card" class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm practice-card"><div data-slot="card-content" class="px-6 practice-prompt"><span class="question-number">Question 1</span><p>An OrderLine is for a Product, and an Order consists of OrderLines. Draw the qualified association and write <code>addLineItem()</code> and <code>getLineItem()</code> in Order. (Midterm 24/25 Q3, 26/27 Q6)</p></div><details class="practice-answer"><summary>Answer</summary><div class="answer-body"><figure class="diagram answer-figure"><img src="answer-fig/c1.svg" width="109" height="229" alt="Within one order, a product key selects at most one order line." loading="lazy"><figcaption>Within one order, a product key selects at most one order line.</figcaption><a href="answer-fig/c1.svg">Open full-size diagram ↗</a></figure><ul>
+<li>Draw <code>Order</code> with a qualifier box <code>Product</code> on its right edge, a navigable line to <code>OrderLine (amount: Number)</code>, multiplicity <code>0..1</code> and role <code>line item</code> at the OrderLine end.</li>
+</ul>
+<p><strong>Java implementation</strong></p>
+<div class="sourceCode"><template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">class</span> Order <span class="op">{</span></span>
+<span>    <span class="bu">Map</span><span class="op">&lt;</span>Product<span class="op">,</span> OrderLine<span class="op">&gt;</span> lines<span class="op">;</span></span>
+<span></span>
+<span>    <span class="dt">void</span> <span class="fu">addLineItem</span><span class="op">(</span><span class="bu">Number</span> quantity<span class="op">,</span> Product product<span class="op">)</span> <span class="op">{</span></span>
+<span>        lines<span class="op">.</span><span class="fu">put</span><span class="op">(</span>product<span class="op">,</span> <span class="kw">new</span> <span class="fu">OrderLine</span><span class="op">(</span>quantity<span class="op">,</span> product<span class="op">));</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    OrderLine <span class="fu">getLineItem</span><span class="op">(</span>Product product<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> lines<span class="op">.</span><span class="fu">get</span><span class="op">(</span>product<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span></code></pre></template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">import</span> <span class="im">java</span><span class="op">.</span><span class="im">util</span><span class="op">.*;</span></span>
+<span></span>
+<span><span class="kw">public</span> <span class="kw">class</span> Main <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">static</span> <span class="dt">void</span> <span class="fu">main</span><span class="op">(</span><span class="bu">String</span><span class="op">[]</span> args<span class="op">)</span> <span class="kw">throws</span> <span class="bu">Exception</span> <span class="op">{</span></span>
+<span>        Order order <span class="op">=</span> <span class="kw">new</span> <span class="fu">Order</span><span class="op">();</span></span>
+<span>        Product book <span class="op">=</span> <span class="kw">new</span> <span class="fu">Product</span><span class="op">();</span></span>
+<span>        order<span class="op">.</span><span class="fu">addLineItem</span><span class="op">(</span><span class="dv">2</span><span class="op">,</span> book<span class="op">);</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span><span class="st">&quot;Quantity = &quot;</span> <span class="op">+</span> order<span class="op">.</span><span class="fu">getLineItem</span><span class="op">(</span>book<span class="op">).</span><span class="fu">amount</span><span class="op">());</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> Order <span class="op">{</span></span>
+<span>    <span class="kw">private</span> <span class="bu">Map</span><span class="op">&lt;</span>Product<span class="op">,</span> OrderLine<span class="op">&gt;</span> lineItems <span class="op">=</span> <span class="kw">new</span> <span class="bu">HashMap</span><span class="op">&lt;&gt;();</span></span>
+<span></span>
+<span>    <span class="kw">public</span> OrderLine <span class="fu">getLineItem</span><span class="op">(</span>Product product<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> lineItems<span class="op">.</span><span class="fu">get</span><span class="op">(</span>product<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">addLineItem</span><span class="op">(</span><span class="bu">Number</span> amount<span class="op">,</span> Product product<span class="op">)</span> <span class="op">{</span></span>
+<span>        lineItems<span class="op">.</span><span class="fu">put</span><span class="op">(</span>product<span class="op">,</span> <span class="kw">new</span> <span class="fu">OrderLine</span><span class="op">(</span>amount<span class="op">,</span> product<span class="op">));</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> Product <span class="op">{}</span></span>
+<span></span>
+<span><span class="kw">record</span> <span class="fu">OrderLine</span><span class="op">(</span><span class="bu">Number</span> amount<span class="op">,</span> Product product<span class="op">)</span> <span class="op">{}</span></span></code></pre></div>
+<ul>
+<li>The qualifier is the map key; at most one line per product.</li>
+</ul>
+</div></details></div><div data-slot="card" class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm practice-card"><div data-slot="card-content" class="px-6 practice-prompt"><span class="question-number">Question 2</span><p>Modify the Campaign statechart so Active has concurrent Monitoring (Survey, Evaluation) and Running (Advert Preparation, Scheduling, Running Adverts) regions, with suspend/resume and shallow history. Then write <code>authorised(authorisationCode)</code>. (Final 22/23 Q3c, Midterm 24/25 Q6)</p></div><details class="practice-answer"><summary>Answer</summary><div class="answer-body"><figure class="diagram answer-figure"><img src="fig/3b129563e2e936.svg" width="1378" height="872" alt="Active contains two concurrent regions. Resume restores the remembered state in each region." loading="lazy"><figcaption>Active contains two concurrent regions. Resume restores the remembered state in each region.</figcaption><a href="fig/3b129563e2e936.svg">Open full-size diagram ↗</a></figure><ul>
+<li>Draw Active as a composite state split by a dashed line.</li>
+<li><strong>Monitoring.</strong> initial → Survey, <code>surveyComplete</code> → Evaluation, <code>runSurvey</code> → Survey.</li>
+<li><strong>Running.</strong> initial → Advert Preparation, <code>advertApproved / authorise()</code> → Scheduling, <code>confirmSchedule</code> → Running Adverts, <code>extendCampaign / modifyBudget()</code> → Advert Preparation.</li>
+<li>Put an <code>(H)</code> in each region.</li>
+<li>Active → Suspended on <code>suspendCampaign / stopAdverts()</code>; Suspended → fork bar → both H circles on <code>resumeCampaign</code>.</li>
+<li><strong>Code.</strong> <code>if (state == COMMISSIONED &amp;&amp; contractSigned) { setCampaignActive(); state = ACTIVE; }</code>; otherwise the event is ignored.</li>
+</ul>
+</div></details></div><div data-slot="card" class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm practice-card"><div data-slot="card-content" class="px-6 practice-prompt"><span class="question-number">Question 3</span><p>Meyer discusses behavioural subtyping as "demand no more, promise no less". What is behavioural subtyping? Give an example. (Midterm 24/25 Q4)</p></div><details class="practice-answer"><summary>Answer</summary><div class="answer-body"><figure class="diagram answer-figure"><img src="answer-fig/c3.svg" width="252" height="289" alt="Changing width alone must preserve height. A Square breaks that Rectangle postcondition." loading="lazy"><figcaption>Changing width alone must preserve height. A Square breaks that Rectangle postcondition.</figcaption><a href="answer-fig/c3.svg">Open full-size diagram ↗</a></figure><ul>
+<li>A subtype whose objects can replace supertype objects without any client noticing: overriding methods have preconditions no stronger and postconditions no weaker, and the supertype's invariants and history constraints hold.</li>
+<li><strong>Example.</strong> Square extends Rectangle; <code>setWidth(w)</code> on Rectangle promises the height is unchanged, but Square must change both, weakening the postcondition.</li>
+<li>A client that sets width 5 and height 4 expects area 20 and gets 16.</li>
+<li>The fix is to not make Square a subclass of Rectangle, as with Account/ChequeAccount/MortgageAccount for LSP.</li>
+</ul>
+</div></details></div></article><aside><small>On this page</small><a href="#worked-example">Trace a guarded transition</a><a href="#overview">Lecture overview</a><a href="#class-diagram-notation-for-analysis">Class diagram notation for analysis</a><a href="#qualified-associations">Qualified associations</a><a href="#sequence-diagrams-and-interaction-operators">Sequence diagrams and interaction operators</a><a href="#statecharts">Statecharts</a><a href="#program-to-interfaces-not-implementation">Program to interfaces, not implementation</a><a href="#design-by-contract-behavioural-subtyping-and-lsp">Design by Contract, behavioural subtyping and LSP</a><a href="#uml-critique-and-extensibility">UML critique and extensibility</a><a href="#check-yourself">Check yourself</a></aside></div></main><footer><span>Software Design · Autumn 2026 &nbsp; / &nbsp; Personal study guide · Original slides require UL sign-in.</span><span class="byline">Made by <a href="https://chiragaggarwal.tech/" target="_blank" rel="noopener">Chirag Aggarwal</a></span></footer></body></html>

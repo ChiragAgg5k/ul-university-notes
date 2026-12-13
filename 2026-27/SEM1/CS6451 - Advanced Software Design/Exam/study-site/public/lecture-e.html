@@ -1,0 +1,370 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Factory Method · Software Design</title><link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any"><link rel="apple-touch-icon" href="apple-touch-icon.png"><script src="study.js"></script><link rel="stylesheet" href="components.css"><link rel="stylesheet" href="style.css"></head><body><a class="skip" href="#main">Skip to content</a><header><div class="bar"><a class="brand" href="index.html"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-layers lucide-layers-3" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"></path><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"></path><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"></path></svg>Software Design</a><nav aria-label="Study sections"><a href="index.html#lectures" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Lectures</a><a href="revision.html" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Revision sheet</a><a href="topics.html" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Priorities</a><a href="index.html#mocks" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Mock exams</a></nav><button data-slot="button" data-variant="outline" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 theme-toggle" aria-pressed="false" aria-label="Dark mode"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg> <span>Dark mode</span></button></div></header><main id="main"><div class="title"><a class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 lecture-back" href="index.html#lectures" data-slot="button" data-variant="ghost" data-size="sm"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>Back to lecture library</a><div class="lecture-letter">Lecture E</div><h1>Factory Method</h1><p><a target="_blank" rel="noopener" href="https://learn.ul.ie/d2l/le/content/91675/viewContent/1430702/View">Open original lecture on Brightspace ↗</a> · 41 slides</p>
+</div><div class="layout"><article><section class="lab"><h3 id="worked-example">Build a maze through a factory method</h3><p>The inherited build algorithm calls a creation method that a subclass can override.</p><div class="lecture-graph" data-lecture="E" role="img" aria-label="Build a maze through a factory method"></div><dl class="trace-values"><div><dt>Game</dt><dd><output>—</output></dd></div><div><dt>Creation method</dt><dd><output>—</output></dd></div><div><dt>Product</dt><dd><output>—</output></dd></div></dl><div class="trace-counter"></div><p class="trace-caption" aria-live="polite"></p><div class="lab-controls"><button data-slot="button" data-variant="outline" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 prev-step" type="button">← Previous</button><button data-slot="button" data-variant="default" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 next-step" type="button">Next step →</button><button data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 play-steps" type="button" aria-pressed="false">Play</button></div><details class="code-editor"><summary>Edit and run JavaScript</summary><p>Replace BombedMazeGame with MazeGame at the final call.</p><template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">class</span> BombedMazeGame <span class="kw">extends</span> MazeGame <span class="op">{</span></span>
+<span>    Room <span class="fu">makeRoom</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> <span class="kw">new</span> <span class="fu">BombedRoom</span><span class="op">();</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">new</span> <span class="fu">BombedMazeGame</span><span class="op">().</span><span class="fu">build</span><span class="op">();</span></span></code></pre></template><div class="snippet"><pre class="snippet-colors" aria-hidden="true" hidden></pre><textarea aria-label="JavaScript example" spellcheck="false">const trace =
+  globalThis.trace ??
+  ((node, value, message) =&gt; {
+    console.log(message, value);
+  });
+
+class MazeGame {
+  makeRoom() {
+    return &quot;Room&quot;;
+  }
+  build() {
+    trace(0, this.constructor.name, &quot;The shared build algorithm starts.&quot;);
+    const room = this.makeRoom();
+    trace(
+      1,
+      &quot;makeRoom()&quot;,
+      &quot;Dynamic dispatch selects the object&#x27;s implementation.&quot;,
+    );
+    trace(
+      2,
+      room,
+      &quot;The maze receives the product returned by the factory method.&quot;,
+    );
+  }
+}
+class BombedMazeGame extends MazeGame {
+  makeRoom() {
+    return &quot;BombedRoom&quot;;
+  }
+}
+new BombedMazeGame().build();
+</textarea></div><div class="lab-controls"><button data-slot="button" data-variant="default" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 run-example" type="button">Run example</button><button data-slot="button" data-variant="outline" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 reset-example" type="button">Reset code</button></div></details></section><script defer src="prism-js.min.js"></script><script defer src="cytoscape.min.js"></script><script defer src="lecture-graph.js"></script><script defer src="lab.js"></script><h2>Lecture notes</h2><details class="reading-section"><summary><h3 id="overview">Lecture overview</h3></summary><p>Every <code>new SomeClass()</code> in your code is a hard-wired dependency on that exact class. Factory Method is a <strong>creational</strong> pattern (a pattern about how objects get made) that removes that dependency, so the class being created can change without editing the code that uses it. The sections cover: the problem and intent; the structure; the exam's maze game example; how the pattern acts as a "dependency firewall"; and Kerievsky's distinction between creation methods and factory methods.</p>
+</details><details class="reading-section"><summary><h3 id="the-problem-and-intent">The problem and intent</h3></summary>
+<p><strong>The problem.</strong> A framework (or any class) knows <strong>when</strong> an object must be created, but it only knows abstract classes or interfaces, which cannot be instantiated. So it cannot know <strong>which</strong> concrete class to create (s.5–7). And code that writes <code>new ConcreteClass()</code> everywhere must be edited everywhere when that class changes. <strong>Analogy:</strong> a restaurant menu says "soup of the day". The menu (framework) knows a soup will be served; each night's chef (subclass) decides which soup.</p>
+<p>Factory Method puts <code>new</code> behind a method that subclasses can override. That:</p>
+<ul>
+<li>defers instantiation to subclasses;</li>
+<li>hides concrete classes from clients;</li>
+<li>localises creation in one place;</li>
+<li>cuts the cost of change on the client side (s.8).</li>
+</ul>
+<p>Use one wherever <code>new</code> names a class that may vary.</p>
+<p>GoF intent: <em>Define an interface for creating an object, but let subclasses decide which class to instantiate. Factory Method lets a class defer instantiation to subclasses.</em> Also known as <strong>Virtual Constructor</strong> (a constructor can't be overridden, but a factory method can).</p>
+<p><strong>Trace example</strong> (s.9–18). <code>Trace</code> is an interface for logging, with two implementations: <code>SystemTrace</code> (prints to the console) and <code>FileTrace</code> (writes to a file). Clients that write <code>Trace log = new SystemTrace();</code> must all be edited to switch to file logging. With <code>TraceFactory.getTrace()</code> returning a <code>Trace</code>, the switch to <code>new FileTrace()</code> (falling back to <code>SystemTrace</code> on <code>IOException</code>) is one line in one class. Strictly, a static <code>getTrace()</code> is a <strong>creation method</strong>, not a GoF factory method (see the last section).</p>
+</details><details class="reading-section"><summary><h3 id="structure-participants-consequences">Structure, participants, consequences</h3></summary>
+<p>The GoF structure has two parallel hierarchies: products (what gets made) and creators (who makes it). The Creator's own code calls <code>factoryMethod()</code> and works with whatever Product comes back; a subclass decides which product that is.</p>
+<figure class="diagram"><img src="fig/a94bef60548396.svg" width="361" height="386" alt="Worked diagram for the section above"><a href="fig/a94bef60548396.svg">Open full-size diagram ↗</a></figure>
+<p><code>anOperation()</code> does <code>product = factoryMethod()</code>; <code>ConcreteCreator.factoryMethod()</code> does <code>return new ConcreteProduct()</code>.</p>
+<ul>
+<li><strong>Product</strong>: interface of the objects created. <strong>ConcreteProduct</strong>: implements it.</li>
+<li><strong>Creator</strong>: declares the factory method (abstract, or concrete with a default product) and calls it in its own operations.</li>
+<li><strong>ConcreteCreator</strong>: overrides it to return a ConcreteProduct.</li>
+<li><strong>Collaboration</strong>: the Creator relies on its subclasses to return the right product.</li>
+<li><strong>Consequences</strong>: gives subclasses a hook (an extended product can be swapped in); connects parallel class hierarchies.</li>
+<li><strong>Why use it</strong> (s.25): weak coupling between the application and a family of classes; customisation hooks. The catch: the products must share a base class or interface, otherwise the Creator can't use them.</li>
+</ul>
+<p><strong>Parameterised factory method</strong> (s.22–24): one method creates several kinds of product, chosen by an identifier, e.g. <code>createProduct(ProductId id)</code> with a <code>switch</code>. A subclass can override it, handle new ids and call <code>super.createProduct(id)</code> for the rest.</p>
+<p><strong>Abstract Factory</strong> (s.21), in brief: an interface for creating <strong>families</strong> of related products that must match (<code>WidgetFactory.createWindow()</code>, <code>createScrollBar()</code>, with Motif and PM factories, so all widgets share one look). The difference:</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Factory Method</th>
+<th>Abstract Factory</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Creates</td>
+<td>one product</td>
+<td>a family of products</td>
+</tr>
+<tr>
+<td>Mechanism</td>
+<td>inheritance: a subclass overrides</td>
+<td>composition: the client is given a factory object</td>
+</tr>
+</tbody>
+</table></div>
+<p>Abstract Factory's <code>createX()</code> methods are usually factory methods.</p>
+</details><details class="reading-section"><summary><h3 id="the-maze-game-refactored-to-factory-method">The maze game refactored to Factory Method</h3></summary>
+<p>This is the exam's standard Factory Method question. The exam supplies the C++ "before" code: <code>MazeGame::CreateMaze()</code> calls <code>new Maze</code>, <code>new Room(111)</code>, <code>new Door(r1, r2)</code> and <code>new Wall</code> directly. So a new kind of maze (say, with bombs) means rewriting <code>CreateMaze()</code>. The refactoring changes only <code>MazeGame</code> and adds subclasses; <code>MapSite</code>, <code>Room</code>, <code>Wall</code>, <code>Door</code> and <code>Maze</code> are untouched (s.34–38). <code>MapSite</code> is the common base class of everything that can be part of a maze.</p>
+<p>The move: replace each <code>new</code> in <code>CreateMaze()</code> with a call to a virtual <code>Make...()</code> method that returns the default product. A subclass then overrides only the ones it wants to change.</p>
+<div class="sourceCode"><template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">class</span> MazeGame <span class="op">{</span></span>
+<span>    Maze <span class="fu">createMaze</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        Room a <span class="op">=</span> <span class="fu">makeRoom</span><span class="op">(</span><span class="dv">111</span><span class="op">);</span></span>
+<span>        Room b <span class="op">=</span> <span class="fu">makeRoom</span><span class="op">(</span><span class="dv">222</span><span class="op">);</span></span>
+<span>        Door door <span class="op">=</span> <span class="fu">makeDoor</span><span class="op">(</span>a<span class="op">,</span> b<span class="op">);</span></span>
+<span>        <span class="cf">return</span> <span class="fu">assemble</span><span class="op">(</span>a<span class="op">,</span> b<span class="op">,</span> door<span class="op">,</span> <span class="fu">makeWalls</span><span class="op">());</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> BombedMazeGame <span class="kw">extends</span> MazeGame <span class="op">{</span></span>
+<span>    Room <span class="fu">makeRoom</span><span class="op">(</span><span class="dt">int</span> id<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> <span class="kw">new</span> <span class="fu">RoomWithABomb</span><span class="op">(</span>id<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    Wall <span class="fu">makeWall</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> <span class="kw">new</span> <span class="fu">BombedWall</span><span class="op">();</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span></code></pre></template><pre class="sourceCode cpp"><code class="sourceCode cpp"><span><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
+<span><span class="pp">#include </span><span class="im">&lt;memory&gt;</span></span>
+<span><span class="pp">#include </span><span class="im">&lt;vector&gt;</span></span>
+<span><span class="pp">#include </span><span class="im">&lt;unordered_set&gt;</span></span>
+<span></span>
+<span><span class="kw">enum</span> Direction <span class="op">{</span> North<span class="op">,</span> South<span class="op">,</span> East<span class="op">,</span> West <span class="op">};</span></span>
+<span></span>
+<span><span class="kw">struct</span> Site <span class="op">{</span></span>
+<span>    <span class="kw">virtual</span> <span class="op">~</span>Site<span class="op">()</span> <span class="op">=</span> <span class="cf">default</span><span class="op">;</span></span>
+<span><span class="op">};</span></span>
+<span></span>
+<span><span class="kw">struct</span> Wall <span class="op">:</span> Site <span class="op">{};</span></span>
+<span></span>
+<span><span class="kw">struct</span> Room <span class="op">{</span></span>
+<span>    <span class="dt">int</span> number<span class="op">;</span></span>
+<span>    Site<span class="op">*</span> sides<span class="op">[</span><span class="dv">4</span><span class="op">]{};</span></span>
+<span></span>
+<span>    Room<span class="op">(</span><span class="dt">int</span> n<span class="op">)</span> <span class="op">:</span> number<span class="op">(</span>n<span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">virtual</span> <span class="op">~</span>Room<span class="op">()</span> <span class="op">=</span> <span class="cf">default</span><span class="op">;</span></span>
+<span></span>
+<span>    <span class="dt">void</span> SetSide<span class="op">(</span>Direction side<span class="op">,</span> Site<span class="op">*</span> site<span class="op">)</span> <span class="op">{</span></span>
+<span>        sides<span class="op">[</span>side<span class="op">]</span> <span class="op">=</span> site<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">};</span></span>
+<span></span>
+<span><span class="kw">struct</span> Door <span class="op">:</span> Site <span class="op">{</span></span>
+<span>    Room <span class="op">*</span>a<span class="op">,</span> <span class="op">*</span>b<span class="op">;</span></span>
+<span></span>
+<span>    Door<span class="op">(</span>Room<span class="op">*</span> first<span class="op">,</span> Room<span class="op">*</span> second<span class="op">)</span> <span class="op">:</span> a<span class="op">(</span>first<span class="op">),</span> b<span class="op">(</span>second<span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">};</span></span>
+<span></span>
+<span><span class="kw">struct</span> Maze <span class="op">{</span></span>
+<span>    <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>unique_ptr<span class="op">&lt;</span>Room<span class="op">&gt;&gt;</span> rooms<span class="op">;</span></span>
+<span></span>
+<span>    <span class="dt">void</span> AddRoom<span class="op">(</span>Room<span class="op">*</span> r<span class="op">)</span> <span class="op">{</span></span>
+<span>        rooms<span class="op">.</span>emplace_back<span class="op">(</span>r<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="op">~</span>Maze<span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="co">// Rooms share a door. Release each distinct site only once.</span></span>
+<span>        <span class="bu">std::</span>unordered_set<span class="op">&lt;</span>Site<span class="op">*&gt;</span> sites<span class="op">;</span></span>
+<span>        <span class="cf">for</span> <span class="op">(</span><span class="kw">auto</span><span class="op">&amp;</span> room <span class="op">:</span> rooms<span class="op">)</span> <span class="op">{</span></span>
+<span>            <span class="cf">for</span> <span class="op">(</span><span class="kw">auto</span> site <span class="op">:</span> room<span class="op">-&gt;</span>sides<span class="op">)</span> <span class="op">{</span></span>
+<span>                sites<span class="op">.</span>insert<span class="op">(</span>site<span class="op">);</span></span>
+<span>            <span class="op">}</span></span>
+<span>        <span class="op">}</span></span>
+<span>        <span class="cf">for</span> <span class="op">(</span><span class="kw">auto</span> site <span class="op">:</span> sites<span class="op">)</span> <span class="op">{</span></span>
+<span>            <span class="kw">delete</span> site<span class="op">;</span></span>
+<span>        <span class="op">}</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">};</span></span>
+<span></span>
+<span><span class="kw">class</span> MazeGame <span class="op">{</span>  <span class="co">// Creator</span></span>
+<span>   <span class="kw">public</span><span class="op">:</span></span>
+<span>    Maze<span class="op">*</span> CreateMaze<span class="op">();</span>  <span class="co">// anOperation()</span></span>
+<span></span>
+<span>    <span class="kw">virtual</span> Maze<span class="op">*</span> MakeMaze<span class="op">()</span> <span class="at">const</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> <span class="kw">new</span> Maze<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">virtual</span> Room<span class="op">*</span> MakeRoom<span class="op">(</span><span class="dt">int</span> n<span class="op">)</span> <span class="at">const</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> <span class="kw">new</span> Room<span class="op">(</span>n<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">virtual</span> Wall<span class="op">*</span> MakeWall<span class="op">()</span> <span class="at">const</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> <span class="kw">new</span> Wall<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">virtual</span> Door<span class="op">*</span> MakeDoor<span class="op">(</span>Room<span class="op">*</span> r1<span class="op">,</span> Room<span class="op">*</span> r2<span class="op">)</span> <span class="at">const</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> <span class="kw">new</span> Door<span class="op">(</span>r1<span class="op">,</span> r2<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">};</span></span>
+<span></span>
+<span>Maze<span class="op">*</span> MazeGame<span class="op">::</span>CreateMaze<span class="op">()</span> <span class="op">{</span></span>
+<span>    Maze<span class="op">*</span> aMaze <span class="op">=</span> MakeMaze<span class="op">();</span></span>
+<span>    Room<span class="op">*</span> r1 <span class="op">=</span> MakeRoom<span class="op">(</span><span class="dv">111</span><span class="op">);</span></span>
+<span>    Room<span class="op">*</span> r2 <span class="op">=</span> MakeRoom<span class="op">(</span><span class="dv">222</span><span class="op">);</span></span>
+<span>    Door<span class="op">*</span> d <span class="op">=</span> MakeDoor<span class="op">(</span>r1<span class="op">,</span> r2<span class="op">);</span></span>
+<span>    aMaze<span class="op">-&gt;</span>AddRoom<span class="op">(</span>r1<span class="op">);</span></span>
+<span>    aMaze<span class="op">-&gt;</span>AddRoom<span class="op">(</span>r2<span class="op">);</span></span>
+<span>    r1<span class="op">-&gt;</span>SetSide<span class="op">(</span>North<span class="op">,</span> MakeWall<span class="op">());</span></span>
+<span>    r1<span class="op">-&gt;</span>SetSide<span class="op">(</span>South<span class="op">,</span> MakeWall<span class="op">());</span></span>
+<span>    r1<span class="op">-&gt;</span>SetSide<span class="op">(</span>East<span class="op">,</span> d<span class="op">);</span></span>
+<span>    r1<span class="op">-&gt;</span>SetSide<span class="op">(</span>West<span class="op">,</span> MakeWall<span class="op">());</span></span>
+<span>    r2<span class="op">-&gt;</span>SetSide<span class="op">(</span>North<span class="op">,</span> MakeWall<span class="op">());</span></span>
+<span>    r2<span class="op">-&gt;</span>SetSide<span class="op">(</span>South<span class="op">,</span> MakeWall<span class="op">());</span></span>
+<span>    r2<span class="op">-&gt;</span>SetSide<span class="op">(</span>East<span class="op">,</span> MakeWall<span class="op">());</span></span>
+<span>    r2<span class="op">-&gt;</span>SetSide<span class="op">(</span>West<span class="op">,</span> d<span class="op">);</span></span>
+<span>    <span class="cf">return</span> aMaze<span class="op">;</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> BombedWall <span class="op">:</span> <span class="kw">public</span> Wall <span class="op">{</span> <span class="co">/* Enter() prints &quot;Boom&quot; */</span></span>
+<span><span class="op">};</span></span>
+<span></span>
+<span><span class="kw">class</span> RoomWithABomb <span class="op">:</span> <span class="kw">public</span> Room <span class="op">{</span></span>
+<span>   <span class="kw">public</span><span class="op">:</span></span>
+<span>    RoomWithABomb<span class="op">(</span><span class="dt">int</span> n<span class="op">)</span> <span class="op">:</span> Room<span class="op">(</span>n<span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">};</span></span>
+<span></span>
+<span><span class="kw">class</span> BombedMazeGame <span class="op">:</span> <span class="kw">public</span> MazeGame <span class="op">{</span>  <span class="co">// ConcreteCreator</span></span>
+<span>   <span class="kw">public</span><span class="op">:</span></span>
+<span>    <span class="kw">virtual</span> Wall<span class="op">*</span> MakeWall<span class="op">()</span> <span class="at">const</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> <span class="kw">new</span> BombedWall<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">virtual</span> Room<span class="op">*</span> MakeRoom<span class="op">(</span><span class="dt">int</span> n<span class="op">)</span> <span class="at">const</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> <span class="kw">new</span> RoomWithABomb<span class="op">(</span>n<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">};</span></span>
+<span></span>
+<span><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span>    BombedMazeGame game<span class="op">;</span></span>
+<span>    <span class="bu">std::</span>unique_ptr<span class="op">&lt;</span>Maze<span class="op">&gt;</span> maze<span class="op">(</span>game<span class="op">.</span>CreateMaze<span class="op">());</span></span>
+<span>    <span class="cf">for</span> <span class="op">(</span><span class="kw">auto</span><span class="op">&amp;</span> room <span class="op">:</span> maze<span class="op">-&gt;</span>rooms<span class="op">)</span></span>
+<span>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> room<span class="op">-&gt;</span>number</span>
+<span>                  <span class="op">&lt;&lt;</span> <span class="op">(</span><span class="kw">dynamic_cast</span><span class="op">&lt;</span>BombedWall<span class="op">*&gt;(</span>room<span class="op">-&gt;</span>sides<span class="op">[</span>North<span class="op">])</span></span>
+<span>                          <span class="op">?</span> <span class="st">&quot; has a bombed wall&quot;</span></span>
+<span>                          <span class="op">:</span> <span class="st">&quot; has a plain wall&quot;</span><span class="op">)</span></span>
+<span>                  <span class="op">&lt;&lt;</span> <span class="bu">std::</span>endl<span class="op">;</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<p>(The slide declares every factory method as returning <code>Maze*</code>; each should return its own product.) In Java the same shape: <code>Wall makeWall() { return new Wall(); }</code> in <code>MazeGame</code>, overridden with <code>@Override Wall makeWall() { return new BombedWall(); }</code>.</p>
+<p>Mapping to the participants: Creator <code>MazeGame</code>, ConcreteCreator <code>BombedMazeGame</code>, Products <code>MapSite</code>/<code>Room</code>/<code>Wall</code>/<code>Door</code>/<code>Maze</code>, ConcreteProducts <code>BombedWall</code>, <code>RoomWithABomb</code>.</p>
+<figure class="diagram"><img src="fig/a8ed1171fd567e.svg" width="468" height="451" alt="Worked diagram for the section above"><a href="fig/a8ed1171fd567e.svg">Open full-size diagram ↗</a></figure>
+</details><details class="reading-section"><summary><h3 id="dependency-firewall-and-supporting-change">Dependency firewall and supporting change</h3></summary>
+<p>The refactoring above pays off when requirements change again. This section shows why: the factory methods form a wall that dependencies on new classes cannot cross. A <strong>firewall</strong> in a building stops fire spreading from one section to the next; here it stops a change spreading into existing code.</p>
+<p><code>CreateMaze()</code> and the code that plays the game depend only on <code>MapSite</code>, <code>Room</code>, <code>Wall</code>, <code>Door</code>, never on <code>BombedWall</code> (s.39). New concrete classes are added behind the factory methods, and the change does not cross into the code that uses them: a <strong>dependency firewall</strong>. <code>MazeGame</code> is closed for modification and open for extension. That is the <strong>Open Closed Principle (OCP)</strong>: you extend behaviour by adding new code, not by editing working code.</p>
+<p>Scenario (23/24 Q5b, 22/23 Q5c): a mined maze is required. Add <code>MinedRoom extends Room</code>, <code>BoobyTrappedDoor extends Door</code> and <code>MinedMazeGame</code> overriding <code>makeRoom</code> and <code>makeDoor</code>. Nothing existing is edited.</p>
+<p>One gap remains: the client still names the concrete game (<code>new BombedMazeGame</code>). Close it with a <strong>GameFactory</strong> holding a parameterised factory method:</p>
+<div class="sourceCode"><template><pre class="sourceCode java"><code class="sourceCode java"><span>MazeGame <span class="fu">createGame</span><span class="op">(</span>GameType type<span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="cf">switch</span> <span class="op">(</span>type<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="cf">case</span> BOMBED<span class="op">:</span> <span class="cf">return</span> <span class="kw">new</span> <span class="fu">BombedMazeGame</span><span class="op">();</span></span>
+<span>        <span class="cf">case</span> MINED<span class="op">:</span>  <span class="cf">return</span> <span class="kw">new</span> <span class="fu">MinedMazeGame</span><span class="op">();</span></span>
+<span>        <span class="kw">default</span><span class="op">:</span>     <span class="cf">return</span> <span class="kw">new</span> <span class="fu">MazeGame</span><span class="op">();</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span></code></pre></template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">import</span> <span class="im">java</span><span class="op">.</span><span class="im">util</span><span class="op">.*;</span></span>
+<span></span>
+<span><span class="kw">public</span> <span class="kw">class</span> Main <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">static</span> <span class="dt">void</span> <span class="fu">main</span><span class="op">(</span><span class="bu">String</span><span class="op">[]</span> args<span class="op">)</span> <span class="kw">throws</span> <span class="bu">Exception</span> <span class="op">{</span></span>
+<span>        <span class="dt">var</span> config <span class="op">=</span> <span class="bu">Map</span><span class="op">.</span><span class="fu">of</span><span class="op">(</span><span class="st">&quot;game&quot;</span><span class="op">,</span> <span class="st">&quot;BOMBED&quot;</span><span class="op">);</span></span>
+<span>        MazeGame game <span class="op">=</span> GameFactory<span class="op">.</span><span class="fu">createGame</span><span class="op">(</span>GameType<span class="op">.</span><span class="fu">valueOf</span><span class="op">(</span>config<span class="op">.</span><span class="fu">get</span><span class="op">(</span><span class="st">&quot;game&quot;</span><span class="op">)));</span></span>
+<span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span>game<span class="op">.</span><span class="fu">getClass</span><span class="op">().</span><span class="fu">getSimpleName</span><span class="op">());</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> GameFactory <span class="op">{</span></span>
+<span>    <span class="dt">static</span> MazeGame <span class="fu">createGame</span><span class="op">(</span>GameType type<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="cf">switch</span> <span class="op">(</span>type<span class="op">)</span> <span class="op">{</span></span>
+<span>            <span class="cf">case</span> BOMBED<span class="op">:</span></span>
+<span>                <span class="cf">return</span> <span class="kw">new</span> <span class="fu">BombedMazeGame</span><span class="op">();</span></span>
+<span>            <span class="cf">case</span> MINED<span class="op">:</span></span>
+<span>                <span class="cf">return</span> <span class="kw">new</span> <span class="fu">MinedMazeGame</span><span class="op">();</span></span>
+<span>            <span class="kw">default</span><span class="op">:</span></span>
+<span>                <span class="cf">return</span> <span class="kw">new</span> <span class="fu">MazeGame</span><span class="op">();</span></span>
+<span>        <span class="op">}</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">enum</span> GameType <span class="op">{</span> BOMBED<span class="op">,</span> MINED<span class="op">,</span> PLAIN <span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> MazeGame <span class="op">{}</span></span>
+<span></span>
+<span><span class="kw">class</span> BombedMazeGame <span class="kw">extends</span> MazeGame <span class="op">{}</span></span>
+<span></span>
+<span><span class="kw">class</span> MinedMazeGame <span class="kw">extends</span> MazeGame <span class="op">{}</span></span></code></pre></div>
+<p>Now the dependency on new concrete classes stops at the factory, and the choice can come from configuration.</p>
+</details><details class="reading-section"><summary><h3 id="creation-methods-versus-factory-methods-kerievsky">Creation methods versus factory methods (Kerievsky)</h3></summary><figure class="book-source"><a href="https://uol.primo.exlibrisgroup.com/nde/fulldisplay?vid=353UOL_INST:353UOL_NDE1&amp;docid=alma991000443509703496&amp;context=L&amp;lang=en" target="_blank" rel="noopener"><img loading="lazy" src="books/kerievsky.jpg" alt="Open Refactoring to Patterns ↗"></a><figcaption><b><a href="https://uol.primo.exlibrisgroup.com/nde/fulldisplay?vid=353UOL_INST:353UOL_NDE1&amp;docid=alma991000443509703496&amp;context=L&amp;lang=en" target="_blank" rel="noopener">Refactoring to Patterns ↗</a></b><span>Joshua Kerievsky</span>Replace each branch of a long conditional with a command, or give each way of creating an object a clear name.<small>UL Library · Print · 005.16 KER </small></figcaption></figure>
+<p>People call many things "factory methods". Kerievsky's <em>Refactoring to Patterns</em> draws a precise line, and both finals ask about it (22/23 Q5a, 23/24 Q5c).</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Creation method</th>
+<th>Factory method</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What it is</td>
+<td>any method, static or not, that creates and returns an object</td>
+<td>a non-static creation method returning an abstract type, overridden in a hierarchy</td>
+</tr>
+<tr>
+<td>Can a subclass change what it creates?</td>
+<td>not if static</td>
+<td>yes: creation is polymorphic</td>
+</tr>
+<tr>
+<td>Example</td>
+<td><code>Loan.createTermLoan()</code>, <code>TraceFactory.getTrace()</code></td>
+<td><code>MazeGame.makeWall()</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>So <strong>all factory methods are creation methods, but not all creation methods are factory methods</strong>: a static method cannot be overridden.</p>
+<p><strong>Replace Constructors with Creation Methods.</strong> This refactoring fixes a different creational problem. <code>Loan</code> has five overloaded constructors whose parameter lists do not say which kind of loan you get (term loan, revolver, RCTL). One constructor picks the <code>CapitalStrategy</code> (the object that calculates capital for that loan type) with <code>if (expiry == null) ... else if (maturity == null) ...</code>. A reader can't tell from <code>new Loan(...)</code> what they will get. Fix: one private full constructor plus intention-revealing static methods, each passing its strategy explicitly. When they crowd <code>Loan</code>, move them to a simple <strong><code>LoanFactory</code></strong>.</p>
+<div class="sourceCode"><template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="dt">static</span> Loan <span class="fu">createTermLoan</span><span class="op">(</span>amount<span class="op">,</span> risk<span class="op">,</span> maturity<span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="cf">return</span> <span class="kw">new</span> <span class="fu">Loan</span><span class="op">(</span><span class="kw">new</span> <span class="fu">TermStrategy</span><span class="op">(),</span> amount<span class="op">,</span> risk<span class="op">,</span> maturity<span class="op">);</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="dt">static</span> Loan <span class="fu">createRevolver</span><span class="op">(</span>amount<span class="op">,</span> balance<span class="op">,</span> risk<span class="op">,</span> expiry<span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="cf">return</span> <span class="kw">new</span> <span class="fu">Loan</span><span class="op">(</span><span class="kw">new</span> <span class="fu">RevolverStrategy</span><span class="op">(),</span> amount<span class="op">,</span> balance<span class="op">,</span> risk<span class="op">,</span> expiry<span class="op">);</span></span>
+<span><span class="op">}</span></span></code></pre></template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">import</span> <span class="im">java</span><span class="op">.</span><span class="im">util</span><span class="op">.*;</span></span>
+<span></span>
+<span><span class="kw">public</span> <span class="kw">class</span> Main <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">static</span> <span class="dt">void</span> <span class="fu">main</span><span class="op">(</span><span class="bu">String</span><span class="op">[]</span> args<span class="op">)</span> <span class="kw">throws</span> <span class="bu">Exception</span> <span class="op">{</span></span>
+<span>        Loan<span class="op">.</span><span class="fu">createTermLoan</span><span class="op">(</span><span class="dv">1000</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="kw">new</span> <span class="bu">Date</span><span class="op">());</span></span>
+<span>        Loan<span class="op">.</span><span class="fu">createRevolver</span><span class="op">(</span><span class="dv">500</span><span class="op">,</span> <span class="dv">200</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="kw">new</span> <span class="bu">Date</span><span class="op">());</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> Loan <span class="op">{</span></span>
+<span>    <span class="kw">private</span> <span class="fu">Loan</span><span class="op">(</span>CapitalStrategy s<span class="op">,</span> <span class="dt">double</span> commitment<span class="op">,</span> <span class="dt">double</span> outstanding<span class="op">,</span></span>
+<span>        <span class="dt">int</span> riskRating<span class="op">,</span> <span class="bu">Date</span> maturity<span class="op">,</span> <span class="bu">Date</span> expiry<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span>s<span class="op">.</span><span class="fu">getClass</span><span class="op">().</span><span class="fu">getSimpleName</span><span class="op">());</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">static</span> Loan <span class="fu">createTermLoan</span><span class="op">(</span></span>
+<span>        <span class="dt">double</span> commitment<span class="op">,</span> <span class="dt">int</span> riskRating<span class="op">,</span> <span class="bu">Date</span> maturity<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> <span class="kw">new</span> <span class="fu">Loan</span><span class="op">(</span><span class="kw">new</span> <span class="fu">CapitalStrategyTermLoan</span><span class="op">(),</span> commitment<span class="op">,</span> <span class="fl">0.00</span><span class="op">,</span> riskRating<span class="op">,</span></span>
+<span>            maturity<span class="op">,</span> <span class="kw">null</span><span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">static</span> Loan <span class="fu">createRevolver</span><span class="op">(</span></span>
+<span>        <span class="dt">double</span> commitment<span class="op">,</span> <span class="dt">double</span> outstanding<span class="op">,</span> <span class="dt">int</span> riskRating<span class="op">,</span> <span class="bu">Date</span> expiry<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> <span class="kw">new</span> <span class="fu">Loan</span><span class="op">(</span><span class="kw">new</span> <span class="fu">CapitalStrategyRevolver</span><span class="op">(),</span> commitment<span class="op">,</span> outstanding<span class="op">,</span></span>
+<span>            riskRating<span class="op">,</span> <span class="kw">null</span><span class="op">,</span> expiry<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">interface</span> CapitalStrategy <span class="op">{}</span></span>
+<span></span>
+<span><span class="kw">class</span> CapitalStrategyTermLoan <span class="kw">implements</span> CapitalStrategy <span class="op">{}</span></span>
+<span></span>
+<span><span class="kw">class</span> CapitalStrategyRevolver <span class="kw">implements</span> CapitalStrategy <span class="op">{}</span></span></code></pre></div>
+<figure class="diagram"><img src="fig/3a23aeeb4811fc.svg" width="700" height="515" alt="Worked diagram for the section above"><a href="fig/3a23aeeb4811fc.svg">Open full-size diagram ↗</a></figure>
+<p>Takeaway: <code>$</code> marks static methods; these are creation methods, not factory methods, because nothing overrides them.</p>
+</details><h3 id="check-yourself">Check yourself</h3>
+<div data-slot="card" class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm practice-card"><div data-slot="card-content" class="px-6 practice-prompt"><span class="question-number">Question 1</span><p>Refactor the maze game's <code>CreateMaze()</code> to use Factory Method, reproducing only the modified and new classes. (22/23 Q5b, 23/24 Q5a)</p></div><details class="practice-answer"><summary>Answer</summary><div class="answer-body"><figure class="diagram answer-figure"><img src="fig/a8ed1171fd567e.svg" width="468" height="451" alt="BombedMazeGame overrides the creation methods used by the inherited maze-building algorithm." loading="lazy"><figcaption>BombedMazeGame overrides the creation methods used by the inherited maze-building algorithm.</figcaption><a href="fig/a8ed1171fd567e.svg">Open full-size diagram ↗</a></figure><ul>
+<li>Only <code>MazeGame</code> changes. Add virtual factory methods with defaults: <code>MakeMaze()</code>, <code>MakeRoom(int n)</code>, <code>MakeWall()</code>, <code>MakeDoor(Room*, Room*)</code>, each returning <code>new</code> of its product.</li>
+<li>Rewrite <code>CreateMaze()</code> to call them instead of <code>new</code>.</li>
+<li>Add <code>BombedMazeGame : public MazeGame</code> overriding <code>MakeWall()</code> to return <code>new BombedWall</code> and <code>MakeRoom(n)</code> to return <code>new RoomWithABomb(n)</code>, plus those two product subclasses.</li>
+<li>In <code>main</code>, <code>MazeGame* game = new BombedMazeGame;</code> is the only change.</li>
+</ul>
+</div></details></div><div data-slot="card" class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm practice-card"><div data-slot="card-content" class="px-6 practice-prompt"><span class="question-number">Question 2</span><p>Using part (a), describe a scenario with any extra code that shows Factory Method acting as a dependency firewall. (23/24 Q5b)</p></div><details class="practice-answer"><summary>Answer</summary><div class="answer-body"><figure class="diagram answer-figure"><img src="answer-fig/e2.svg" width="372" height="274" alt="Both games run the same assembly code. The game object determines which room and door factories run." loading="lazy"><figcaption>Both games run the same assembly code. The game object determines which room and door factories run.</figcaption><a href="answer-fig/e2.svg">Open full-size diagram ↗</a></figure><p>A <strong>dependency firewall</strong> limits how far a change spreads. Imagine adding a mined maze while keeping the layout identical.</p>
+<ul>
+<li><strong>Before.</strong> <code>new Room(111)</code> fixes the room type inside <code>CreateMaze()</code>. Adding a variant forces us to revisit the assembly code.</li>
+<li><strong>After.</strong> <code>MakeRoom(111)</code> promises a <code>Room</code>. On a <code>MinedMazeGame</code>, the override returns a <code>MinedRoom</code>. The algorithm connects it to the next room exactly as before.</li>
+<li><strong>What to add.</strong> Create <code>MinedRoom</code> and <code>BoobyTrappedDoor</code>. In <code>MinedMazeGame</code>, override <code>MakeRoom</code> and <code>MakeDoor</code> to construct them.</li>
+<li><strong>What stays unchanged.</strong> <code>CreateMaze()</code> and <code>Run()</code> can use the existing <code>Room</code> and <code>Door</code> interfaces. Only the overrides need to name the new products. This illustrates the <strong>Open/Closed Principle</strong>.</li>
+<li><strong>Game selection.</strong> Startup code still has to choose the game. A separate <code>GameFactory.createGame(type)</code> can centralise that decision for all clients.</li>
+</ul>
+</div></details></div><div data-slot="card" class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm practice-card"><div data-slot="card-content" class="px-6 practice-prompt"><span class="question-number">Question 3</span><p>"All factory methods are creation methods, but not all creation methods are factory methods." Explain, and show Replace Constructors with Creation Methods on <code>Loan</code>. (22/23 Q5a, 23/24 Q5c)</p></div><details class="practice-answer"><summary>Answer</summary><div class="answer-body"><figure class="diagram answer-figure"><img src="fig/3a23aeeb4811fc.svg" width="700" height="515" alt="Named loan creation methods select and supply the appropriate CapitalStrategy." loading="lazy"><figcaption>Named loan creation methods select and supply the appropriate CapitalStrategy.</figcaption><a href="fig/3a23aeeb4811fc.svg">Open full-size diagram ↗</a></figure><ul>
+<li>A creation method is any method that creates and returns an instance; a factory method is a non-static one declared to return an abstract type and overridden by subclasses, so the class created is chosen polymorphically.</li>
+<li><code>MazeGame.makeWall()</code> is both; static <code>Loan.createTermLoan()</code> is only a creation method because it cannot be overridden.</li>
+<li><code>Loan</code>'s overloaded constructors hide which loan is built and select the <code>CapitalStrategy</code> with conditionals.</li>
+<li>Make one private constructor and add <code>createTermLoan</code>, <code>createRevolver</code>, <code>createRCTL</code>, each passing its strategy; draw a <code>LoanFactory</code> with those three methods creating <code>Loan</code>, which uses abstract <code>CapitalStrategy</code> with three subclasses.</li>
+</ul>
+</div></details></div><h2>Related course materials</h2><ul><li><a target="_blank" rel="noopener" href="https://learn.ul.ie/d2l/le/content/91675/viewContent/1401854/View">Pizza factory tutorial ↗</a></li><li><a target="_blank" rel="noopener" href="https://learn.ul.ie/d2l/le/content/91675/viewContent/1401858/View">Replace Constructors with Creation Methods ↗</a></li></ul></article><aside><small>On this page</small><a href="#worked-example">Build a maze through a factory method</a><a href="#overview">Lecture overview</a><a href="#the-problem-and-intent">The problem and intent</a><a href="#structure-participants-consequences">Structure, participants, consequences</a><a href="#the-maze-game-refactored-to-factory-method">The maze game refactored to Factory Method</a><a href="#dependency-firewall-and-supporting-change">Dependency firewall and supporting change</a><a href="#creation-methods-versus-factory-methods-kerievsky">Creation methods versus factory methods (Kerievsky)</a><a href="#check-yourself">Check yourself</a></aside></div></main><footer><span>Software Design · Autumn 2026 &nbsp; / &nbsp; Personal study guide · Original slides require UL sign-in.</span><span class="byline">Made by <a href="https://chiragaggarwal.tech/" target="_blank" rel="noopener">Chirag Aggarwal</a></span></footer></body></html>

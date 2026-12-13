@@ -1,0 +1,3 @@
+digraph {
+Application -> Dispatcher [label="theInstance(): Singleton"]; Dispatcher -> "Invocation policy" [label="Strategy"]; Dispatcher -> "Registered callbacks" [label="notify: Observer"];
+}

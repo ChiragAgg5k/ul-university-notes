@@ -1,0 +1,29 @@
+classDiagram
+  class RemoteControl {
+    onCommands[]
+    offCommands[]
+    undoCommand
+    setCommand(slot, on, off)
+    onButtonPushed(slot)
+    offButtonPushed(slot)
+    undoButtonPushed()
+  }
+  class Command {
+    <<interface>>
+    execute()
+    undo()
+  }
+  class Light {
+    switchOn()
+    switchOff()
+  }
+  RemoteControl o-- "*" Command
+  Command <|.. LightOnCommand
+  Command <|.. LightOffCommand
+  Command <|.. TVOnCommand
+  Command <|.. TVOffCommand
+  Command <|.. NoCommand
+  LightOnCommand --> Light
+  LightOffCommand --> Light
+  TVOnCommand --> TV
+  TVOffCommand --> TV

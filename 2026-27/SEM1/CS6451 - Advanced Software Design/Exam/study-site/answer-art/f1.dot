@@ -1,0 +1,12 @@
+digraph {
+  node [shape=box,style=rounded]
+  {rank=same; C;O;P;E}
+  C [label="C\nComposition"]
+  O [label="O\nOpen/Closed"]
+  P [label="P\nProgram to interfaces"]
+  E [label="E\nEncapsulate variation"]
+  C -> Decorator
+  O -> "Factory Method"
+  P -> Observer
+  E -> Strategy
+}

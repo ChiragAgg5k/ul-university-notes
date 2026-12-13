@@ -1,0 +1,3 @@
+digraph {
+"Core component" -> "Assembly A" -> "Core + logging"; "Core component" -> "Assembly B" -> "Core + transactions"
+}

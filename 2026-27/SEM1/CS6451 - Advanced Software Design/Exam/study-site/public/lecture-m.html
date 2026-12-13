@@ -1,0 +1,200 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Coupling, components, deployment · Software Design</title><link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any"><link rel="apple-touch-icon" href="apple-touch-icon.png"><script src="study.js"></script><link rel="stylesheet" href="components.css"><link rel="stylesheet" href="style.css"></head><body><a class="skip" href="#main">Skip to content</a><header><div class="bar"><a class="brand" href="index.html"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-layers lucide-layers-3" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"></path><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"></path><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"></path></svg>Software Design</a><nav aria-label="Study sections"><a href="index.html#lectures" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Lectures</a><a href="revision.html" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Revision sheet</a><a href="topics.html" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Priorities</a><a href="index.html#mocks" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Mock exams</a></nav><button data-slot="button" data-variant="outline" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 theme-toggle" aria-pressed="false" aria-label="Dark mode"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg> <span>Dark mode</span></button></div></header><main id="main"><div class="title"><a class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 lecture-back" href="index.html#lectures" data-slot="button" data-variant="ghost" data-size="sm"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>Back to lecture library</a><div class="lecture-letter">Lecture M</div><h1>Coupling, components, deployment</h1><p><a target="_blank" rel="noopener" href="https://learn.ul.ie/d2l/le/content/91675/viewContent/1460165/View">Open original lecture on Brightspace ↗</a> · 31 slides</p>
+</div><div class="layout"><article><section class="lab"><h3 id="worked-example">Retry an invoice request</h3><p>A service may commit a write even when its reply is lost. A stable request ID lets a retry find the existing invoice.</p><div class="motion-stage"><div class="lecture-graph" data-lecture="M" role="img" aria-label="Retry an invoice request"></div><span class="motion-packet" aria-hidden="true" hidden></span></div><dl class="motion-memory"></dl><dl class="trace-values"><div><dt>Membership</dt><dd><output>—</output></dd></div><div><dt>Billing</dt><dd><output>—</output></dd></div><div><dt>Invoice store</dt><dd><output>—</output></dd></div></dl><div class="trace-counter"></div><p class="trace-caption" aria-live="polite"></p><div class="lab-controls"><button data-slot="button" data-variant="outline" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 prev-step" type="button">← Previous</button><button data-slot="button" data-variant="default" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 next-step" type="button">Next step →</button><button data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 play-steps" type="button" aria-pressed="false">Play</button></div><details class="code-editor"><summary>Edit and run JavaScript</summary><p>Give the retry a different request ID and count the writes.</p><template><pre class="sourceCode java"><code class="sourceCode java"><span>Invoice <span class="fu">issue</span><span class="op">(</span><span class="bu">String</span> id<span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="cf">if</span> <span class="op">(!</span>invoices<span class="op">.</span><span class="fu">containsKey</span><span class="op">(</span>id<span class="op">))</span> <span class="op">{</span></span>
+<span>        invoices<span class="op">.</span><span class="fu">put</span><span class="op">(</span>id<span class="op">,</span> <span class="kw">new</span> <span class="fu">Invoice</span><span class="op">(</span>id<span class="op">));</span></span>
+<span>    <span class="op">}</span></span>
+<span>    <span class="cf">return</span> invoices<span class="op">.</span><span class="fu">get</span><span class="op">(</span>id<span class="op">);</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="fu">issue</span><span class="op">(</span><span class="st">&quot;signup-7&quot;</span><span class="op">);</span></span>
+<span><span class="fu">issue</span><span class="op">(</span><span class="st">&quot;signup-7&quot;</span><span class="op">);</span> <span class="co">// Retry returns the same invoice</span></span></code></pre></template><div class="snippet"><pre class="snippet-colors" aria-hidden="true" hidden></pre><textarea aria-label="JavaScript example" spellcheck="false">const trace =
+  globalThis.trace ??
+  ((node, value, message) =&gt; {
+    console.log(message, value);
+  });
+
+const invoices = new Map();
+function issue(id) {
+  trace(1, id, &quot;Billing checks the request ID.&quot;, &quot;lookup&quot;);
+  const existing = invoices.has(id);
+  if (!existing) invoices.set(id, &quot;invoice-&quot; + (invoices.size + 1));
+  trace(
+    2,
+    invoices.size,
+    existing
+      ? &quot;The store reuses the invoice for this ID.&quot;
+      : &quot;The store writes a new invoice for this ID.&quot;,
+    existing ? &quot;reuse&quot; : &quot;insert&quot;,
+  );
+  const invoice = invoices.get(id);
+  trace(1, invoice, &quot;Billing receives the stored invoice reference.&quot;);
+  return invoice;
+}
+trace(0, &quot;Pending&quot;, &quot;Membership requests an invoice.&quot;);
+issue(&quot;signup-7&quot;);
+trace(0, &quot;Retry&quot;, &quot;The first reply was lost. Retry the request.&quot;, &quot;retry&quot;);
+const result = issue(&quot;signup-7&quot;);
+trace(0, result, &quot;Membership receives the invoice reference.&quot;);
+</textarea></div><div class="lab-controls"><button data-slot="button" data-variant="default" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 run-example" type="button">Run example</button><button data-slot="button" data-variant="outline" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 reset-example" type="button">Reset code</button></div></details></section><script defer src="prism-js.min.js"></script><script defer src="cytoscape.min.js"></script><script defer src="lecture-graph.js"></script><script defer src="trace-motion.js"></script><script defer src="lab.js"></script><h2>Lecture notes</h2><details class="reading-section"><summary><h3 id="overview">Lecture overview</h3></summary><p>The final lecture zooms out from classes to whole systems. It starts with the two oldest measures of good modular design, coupling and cohesion, and their OO versions. Then it shows three UML diagrams for the big picture: package diagrams (how classes are grouped and named), component diagrams (how replaceable parts connect through interfaces) and deployment diagrams (which software runs on which machine). It ends with the lecturer's checklist of everything the module covered.</p>
+</details><details class="reading-section"><summary><h3 id="coupling-and-cohesion">Coupling and cohesion</h3></summary>
+<p>Two questions about any module: how much does it lean on other modules (<strong>coupling</strong>), and how well do its own contents belong together (<strong>cohesion</strong>)? Low coupling means a change stays local; high cohesion means a module is easy to understand and name.</p>
+<p>Definitions from Yourdon and Constantine (1979): <strong>coupling</strong> is the degree of interconnection between modules (aim low); <strong>cohesion</strong> is "a measure of the degree to which an element contributes to a single purpose" (aim high).</p>
+<p><strong>Analogy:</strong> a well-organised kitchen drawer holds only cutlery (high cohesion) and you can use it without opening other drawers (low coupling). A junk drawer is the opposite.</p>
+<p>Kinds of poor cohesion, weakest first:</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Grouped because</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Coincidental</td>
+<td>no real reason</td>
+<td><code>Utils</code> with <code>formatDate()</code> and <code>sendEmail()</code></td>
+</tr>
+<tr>
+<td>Logical</td>
+<td>same kind of task, chosen by a flag</td>
+<td>one <code>print(type)</code> for every output</td>
+</tr>
+<tr>
+<td>Temporal</td>
+<td>happen at the same time</td>
+<td><code>initialise()</code> opens files, resets counters, shows a splash</td>
+</tr>
+<tr>
+<td>Sequential</td>
+<td>output of one feeds the next</td>
+<td>read, validate, format a record in one module</td>
+</tr>
+</tbody>
+</table></div>
+<p>Takeaway: <strong>functional cohesion</strong> (everything serves one task) is the goal; each kind above groups things for a weaker reason.</p>
+<p>Coad and Yourdon (1991) restated these ideas for objects, giving five OO criteria:</p>
+<ul>
+<li><strong>Interaction coupling</strong>: number of messages an object sends and parameters per message; minimise it. Order sending 4 messages of 3 parameters each to Customer is 12 parameter-passes; passing one <code>Address</code> object instead of street, town and postcode cuts each to 1.</li>
+<li><strong>Inheritance coupling</strong>: how far a subclass needs what it inherits; high is good. <code>LandVehicle extends Vehicle</code> inheriting <code>maximumAltitude</code>, <code>takeOffSpeed</code>, <code>takeOff()</code> is low; move those to an <code>AirVehicle</code> subclass.</li>
+<li><strong>Operation cohesion</strong>: an operation serves one functional requirement (<code>calculateRoomSpace()</code>).</li>
+<li><strong>Class cohesion</strong>: a class serves one requirement. <code>Lecturer</code> holding <code>roomLength</code>, <code>roomWidth</code> and <code>calculateRoomSpace()</code> has good operation but poor class cohesion; extract <code>Room</code> and associate it.</li>
+<li><strong>Specialisation cohesion</strong>: the hierarchy is semantically "is a kind of". <code>Person</code> and <code>Company</code> extending <code>Address</code> use every inherited feature (high inheritance coupling) but a person is not an address (low specialisation cohesion). Replace with associations: Person <em>lives at</em> Address, Company <em>is based at</em> Address.</li>
+</ul>
+<p>Applying LSP (lecture C) normally gives maximal inheritance coupling.</p>
+</details><details class="reading-section"><summary><h3 id="package-diagrams-namespaces-import-and-access">Package diagrams: namespaces, import and access</h3></summary>
+<p>A package diagram groups classes into packages, the way folders group files. The main exam point is naming: which classes can an element refer to, and how does a dependency between packages (<code>&lt;&lt;import&gt;&gt;</code> or <code>&lt;&lt;access&gt;&gt;</code>) change that.</p>
+<p>A package is a collection of model elements and gives <strong>namespace control</strong> (a <em>namespace</em> is a space in which every name is unique, like a folder where two files cannot share a name): names are unique inside it, fully qualified with <code>::</code>. Uses: hide detail, divide work between teams, specify a component. An ordinary package is not a classifier, so it cannot take part in an interaction.</p>
+<pre class="text"><code>+-- P ----------------------------+          +-- Q --------------------+
+|  +-- R -------+    +---------+  |   +---+  |  +-- S ---+   +-----+  |
+|  |  +-----+   |    | A       |  |   | D |  |  |        |   |  E  |  |
+|  |  |  C  |   |    | foo: ?? |  |   +---+  |  +--------+   +-----+  |
+|  |  +-----+   |    +---------+  |          +-------------------------+
+|  +------------+    +---------+  |
+|                    |    B    |  |
+|                    +---------+  |
++---------------------------------+</code></pre>
+<p>Read the figure: P holds A, B and a nested package R containing C; Q holds S and E; D sits outside both. A is <code>P::A</code>, C is <code>P::R::C</code>. An element can name elements in its own and surrounding packages: <code>foo : B</code> and <code>foo : D</code> are legal, <code>foo : C</code> is not (nested package R), and E needs a dependency from P to Q:</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Stereotype</th>
+<th>Effect</th>
+<th>foo's type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;&lt;import&gt;&gt;</code></td>
+<td>Q's elements usable unqualified</td>
+<td><code>E</code></td>
+</tr>
+<tr>
+<td><code>&lt;&lt;access&gt;&gt;</code></td>
+<td>the package name must be given</td>
+<td><code>Q::E</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Takeaway: both let P use Q's elements; <code>&lt;&lt;import&gt;&gt;</code> adds Q's names to P's namespace, <code>&lt;&lt;access&gt;&gt;</code> does not.</p>
+<p><strong>Removing dependencies with interfaces</strong>: a <code>database gateway</code> interface package realised by <code>Oracle gateway</code>, <code>SQL Server gateway</code> and <code>Test Stub gateway</code> lets <code>leasing presentation</code> swap databases or use a stub (DIP at package level).</p>
+<figure class="diagram"><img src="fig/5c2576f978e9e5.svg" width="758" height="131" alt="Worked diagram for the section above"><a href="fig/5c2576f978e9e5.svg">Open full-size diagram ↗</a></figure>
+</details><details class="reading-section"><summary><h3 id="component-and-deployment-diagrams">Component and deployment diagrams</h3></summary>
+<p>Package diagrams group code for developers. Component and deployment diagrams show the running system: component diagrams show replaceable parts and the interfaces they offer and need; deployment diagrams show the physical machines and what runs on each. A <strong>component</strong> is a replaceable, self-contained part of a system that you use only through its interfaces.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Component diagram</th>
+<th>Deployment diagram</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shows</td>
+<td>component <strong>types</strong> and their dependencies</td>
+<td><strong>nodes</strong> and the component <strong>instances</strong> (artefacts) on them</td>
+</tr>
+<tr>
+<td>View</td>
+<td>development (code) view, for designers and maintainers</td>
+<td>physical and process views</td>
+</tr>
+<tr>
+<td>Lines</td>
+<td>provided interface (lollipop), required interface (socket), ports</td>
+<td>physical connections (<code>&lt;&lt;LAN&gt;&gt;</code>, bandwidth), dashed run-time dependencies</td>
+</tr>
+</tbody>
+</table></div>
+<p>Takeaway: component diagram = what parts exist and how they plug together; deployment diagram = where they run.</p>
+<p>Components should realise interfaces and depend on other components' <strong>interfaces, not internals</strong>. Example: many <code>Till</code>s use the <code>sales message</code> interface of one <code>Message Queue</code>, delivered through a port to the <code>Sales Server</code>, whose <code>Transaction Processor</code> requires an interface of the <code>Accounting Driver</code>, which uses the <code>Receivables</code> interface of the external <code>Accounting System</code>.</p>
+<p>A <strong>node</strong> is a <strong>device</strong> (hardware, e.g. a PC) or an <strong>execution environment</strong> (software that hosts other software, e.g. a JVM); nodes have types; instances are written <code>name : Type</code> and underlined. Noughts and crosses example:</p>
+<pre class="text"><code>+--- oldcrescent : Workstation ------+            +------ csis : PC ----------+
+| &lt;&lt;artifact&gt;&gt; OXO : GameEngine      |&lt;- - - - - -| &lt;&lt;artifact&gt;&gt;              |
+|      ^                             |  &lt;&lt;LAN&gt;&gt;   | P2 : PlayerInterface      |
+|      : (run-time dependency)       |------------|                           |
+| &lt;&lt;artifact&gt;&gt; P1 : PlayerInterface  |            +---------------------------+
++------------------------------------+</code></pre>
+<p>A local and a remote player interface both depend at run time on one game engine on the workstation; the solid <code>&lt;&lt;LAN&gt;&gt;</code> line is the physical link.</p>
+</details><details class="reading-section"><summary><h3 id="module-summary-checklist">Module summary checklist</h3></summary>
+<p>Use this as a revision map: every line points to the lecture letter where the topic is covered.</p>
+<p>The lecturer's list of what was covered (s.26–27):</p>
+<ul>
+<li>Good software qualities; OO paradigm and lifecycles; interfaces with pre/postconditions (A, B).</li>
+<li>UML: use case, communication, sequence, state, package, component and deployment diagrams; UML benefits and critique; requirements and NFRs; use case realisation (B, C, M).</li>
+<li>SOLID and Martin's main-sequence metric (L).</li>
+<li>Architecture: open versus closed layering; MVC, Broker, Interceptor, Microservices (D1, I, J).</li>
+<li>Design patterns: Observer, Decorator, Factory Method, Singleton, Composite, State, Strategy, Command, Adapter.</li>
+<li>Four principles: program to interfaces; open-closed; find what varies and encapsulate it; favour composition over inheritance (F).</li>
+<li>Refactorings: Replace Conditional Dispatcher with Commands (G); Replace Constructors with Creation Methods (E); Replace switch with polymorphism (A, H, L).</li>
+</ul>
+</details><h3 id="check-yourself">Check yourself</h3>
+<div data-slot="card" class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm practice-card"><div data-slot="card-content" class="px-6 practice-prompt"><span class="question-number">Question 1</span><p>Define cohesion and name four kinds of poor cohesion. Explain interaction coupling and inheritance coupling with an example of each.</p></div><details class="practice-answer"><summary>Answer</summary><div class="answer-body"><figure class="diagram answer-figure"><img src="answer-fig/m1.svg" width="245" height="143" alt="Two different sources of coupling: messages between objects and responsibilities inherited from a superclass." loading="lazy"><figcaption>Two different sources of coupling: messages between objects and responsibilities inherited from a superclass.</figcaption><a href="answer-fig/m1.svg">Open full-size diagram ↗</a></figure><ul>
+<li>Cohesion is the degree to which an element contributes to a single purpose.</li>
+<li><strong>Poor kinds.</strong> coincidental (no relation), logical (same kind of task chosen by a flag), temporal (same time), sequential (one's output feeds the next).</li>
+<li>Interaction coupling is the number of messages an object sends and parameters per message; minimise it, e.g. pass an <code>Address</code> object rather than separate fields.</li>
+<li>Inheritance coupling is how far a subclass needs what it inherits; <code>LandVehicle</code> inheriting <code>maximumAltitude</code> and <code>takeOff()</code> from <code>Vehicle</code> is poor.</li>
+</ul>
+</div></details></div><div data-slot="card" class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm practice-card"><div data-slot="card-content" class="px-6 practice-prompt"><span class="question-number">Question 2</span><p>Draw a package diagram showing how attribute <code>foo</code> of class <code>P::A</code> can be given type <code>E</code> from package Q, and distinguish <code>&lt;&lt;import&gt;&gt;</code> from <code>&lt;&lt;access&gt;&gt;</code>.</p></div><details class="practice-answer"><summary>Answer</summary><div class="answer-body"><figure class="diagram answer-figure"><img src="answer-fig/m2.svg" width="260" height="261" alt="P depends on Q. Import permits E as an unqualified name; access requires Q::E." loading="lazy"><figcaption>P depends on Q. Import permits E as an unqualified name; access requires Q::E.</figcaption><a href="answer-fig/m2.svg">Open full-size diagram ↗</a></figure><ul>
+<li>Draw P (containing A, B and nested R with C) and Q (containing E), with a dashed dependency arrow from P to Q.</li>
+<li>Without it, <code>foo</code> may be B (same package) or D (surrounding namespace) but not C (inside nested R) or E.</li>
+<li>With <code>&lt;&lt;import&gt;&gt;</code>, Q's names are usable unqualified, <code>foo : E</code>; with <code>&lt;&lt;access&gt;&gt;</code>, they must be qualified, <code>foo : Q::E</code>.</li>
+</ul>
+</div></details></div><div data-slot="card" class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm practice-card"><div data-slot="card-content" class="px-6 practice-prompt"><span class="question-number">Question 3</span><p>Compare component and deployment diagrams and draw a small deployment diagram.</p></div><details class="practice-answer"><summary>Answer</summary><div class="answer-body"><figure class="diagram answer-figure"><img src="answer-fig/m3.svg" width="352" height="200" alt="Deployment places component instances on physical nodes and shows how they communicate." loading="lazy"><figcaption>Deployment places component instances on physical nodes and shows how they communicate.</figcaption><a href="answer-fig/m3.svg">Open full-size diagram ↗</a></figure><ul>
+<li>Component diagrams show component types and their dependencies through provided (lollipop) and required (socket) interfaces, in the development view.</li>
+<li>Deployment diagrams show typed nodes (devices or execution environments), physical connections between them and the artefact instances on each node with run-time dependencies, in the physical and process views.</li>
+<li><strong>Example.</strong> <code>oldcrescent : Workstation</code> holding <code>OXO : GameEngine</code> and <code>P1 : PlayerInterface</code>, linked by a solid <code>&lt;&lt;LAN&gt;&gt;</code> line to <code>csis : PC</code> holding <code>P2 : PlayerInterface</code>; dashed arrows from both player interfaces to the game engine.</li>
+</ul>
+</div></details></div><details class="reading-section"><summary><h3 id="activity-diagrams-and-state-machines">Activity diagrams and state machines</h3></summary>
+<p>An activity diagram follows work through a process. Start with a filled initial node, name actions with verbs and finish with an activity-final node. A decision chooses one outgoing edge by guard; a merge reunites alternatives without waiting. A fork starts concurrent flows and a join waits for the required incoming flows. Use swimlanes to assign responsibility.</p>
+<p>Sketch a membership application. Validate it, then reject it if incomplete. For an accepted application, start the welcome message and ID-card preparation independently. Finish onboarding only after both complete. In the sketch below the two bars stand for fork and join; draw them as solid bars on paper.</p>
+<figure class="diagram"><img src="fig/8dcbef0d69b475.svg" width="579" height="773" alt="Worked diagram for the section above"><a href="fig/8dcbef0d69b475.svg">Open full-size diagram ↗</a></figure>
+<p>A state machine answers a different question about the same domain. For a membership, label states Pending, Active and Cancelled. The transition Pending → Active might be labelled <code>paymentReceived [amountDue == 0] / enableAccess()</code>. That transition describes the lifetime of one object. The activity diagram describes the work of several participants.</p>
+</details><details class="reading-section"><summary><h3 id="choosing-architecture-boundaries">Choosing architecture boundaries</h3></summary>
+<p>In a <strong>closed layered architecture</strong>, a layer calls the layer immediately beneath it. For example, a controller calls an application service, which calls a repository. The extra hop gives the service one place to enforce application policy. In an <strong>open layered architecture</strong>, a layer may skip an intervening layer. A direct read of a reporting projection can simplify a query, but a direct write that bypasses validation can violate an invariant. State which dependency is permitted and trace how a change would propagate.</p>
+<p>A <strong>microservice</strong> owns a business capability and exposes a contract across a process boundary. Independent deployment is valuable when a capability changes at its own pace. The boundary also introduces network failure, latency and the problem of coordinating updates across data owners. Splitting classes into separate processes alone establishes none of the ownership or consistency rules.</p>
+<p>Worked design exercise: route sign-up through a gateway to Membership. Membership asks Billing to issue an invoice. Suppose Billing commits the invoice and the reply is lost. A blind retry can charge twice. Give the operation a stable request ID, let Billing return the existing outcome on a retry, and keep Membership pending until the outcome is known. A definite rejection can trigger compensation; a timeout alone leaves the outcome uncertain.</p>
+<figure class="diagram"><img src="fig/39284fdd3f501e.svg" width="1056" height="600" alt="Worked diagram for the section above"><a href="fig/39284fdd3f501e.svg">Open full-size diagram ↗</a></figure>
+<p>For an exam answer, draw the data owner on each side, identify the call that can fail and explain what the caller can safely conclude. Compare this with one local transaction in the monolith.</p>
+</details></article><aside><small>On this page</small><a href="#worked-example">Retry an invoice request</a><a href="#overview">Lecture overview</a><a href="#coupling-and-cohesion">Coupling and cohesion</a><a href="#package-diagrams-namespaces-import-and-access">Package diagrams: namespaces, import and access</a><a href="#component-and-deployment-diagrams">Component and deployment diagrams</a><a href="#module-summary-checklist">Module summary checklist</a><a href="#check-yourself">Check yourself</a><a href="#activity-diagrams-and-state-machines">Activity diagrams and state machines</a><a href="#choosing-architecture-boundaries">Choosing architecture boundaries</a></aside></div></main><footer><span>Software Design · Autumn 2026 &nbsp; / &nbsp; Personal study guide · Original slides require UL sign-in.</span><span class="byline">Made by <a href="https://chiragaggarwal.tech/" target="_blank" rel="noopener">Chirag Aggarwal</a></span></footer></body></html>

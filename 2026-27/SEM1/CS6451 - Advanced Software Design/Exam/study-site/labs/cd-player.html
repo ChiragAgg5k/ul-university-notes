@@ -1,0 +1,38 @@
+<figure class="cd-demo">
+  <div class="cd-deck">
+    <div class="cd-tray" aria-hidden="true">
+      <div class="cd-disc"><span>STEREO</span></div>
+    </div>
+    <div class="cd-panel">
+      <div class="cd-display" aria-hidden="true">
+        <div>TRACK 01 <span class="cd-state">STOP</span></div>
+        <div class="cd-clock">00:00</div>
+        <div class="cd-meter"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="cd-keys">
+        <button type="button" data-action="play" aria-label="Play CD">▶</button>
+        <button type="button" data-action="stop" aria-label="Stop CD">■</button>
+      </div>
+    </div>
+  </div>
+  <div class="cd-path">
+    <div><small>Button</small><code>press()</code></div>
+    <div><small class="cd-command">Command</small><code>execute()</code></div>
+    <div><small>CDPlayer</small><code class="cd-method">—</code></div>
+  </div>
+  <div class="cd-trace">
+    <code class="cd-line"></code>
+    <p class="cd-explain"></p>
+  </div>
+  <div class="cd-options">
+    <button type="button" class="cd-auto">Pause demo</button>
+    <label>Reassign the same button
+      <select aria-label="Command for the programmable button">
+        <option value="play">PlayCommand</option>
+        <option value="stop">StopCommand</option>
+      </select>
+    </label>
+    <button type="button" class="cd-test">Press</button>
+  </div>
+  <figcaption>Change the command, then press the same button again. Its <code>press()</code> method always calls <code>command.execute()</code>.</figcaption>
+</figure>

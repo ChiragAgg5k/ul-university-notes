@@ -1,0 +1,3 @@
+flowchart LR
+  BB(["BookBorrower"]) --- B(["Borrow copy of book. Extension point: status validation, after confirming identity"])
+  R(["Refuse loan"]) -. "extend [too many books on loan]" .-> B

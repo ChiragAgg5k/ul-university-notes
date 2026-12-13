@@ -1,0 +1,3 @@
+digraph {
+Dashboard -> "Display adapter" [label="show(50)"]; "Display adapter" -> "Vendor dial" [label="setAngle(135°)"]
+}

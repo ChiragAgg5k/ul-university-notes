@@ -1,0 +1,19 @@
+sequenceDiagram
+  participant C as :Client
+  participant CP as :ClientSideProxy
+  participant B as :Broker
+  participant SP as :ServerSideProxy
+  participant S as :Server
+  C->>CP: sendRequest()
+  CP->>CP: packData()
+  CP->>B: sendRequest()
+  B->>B: findServer()
+  B->>SP: requestService()
+  SP->>SP: unpackData()
+  SP->>S: service()
+  S-->>SP: result
+  SP->>SP: packData()
+  SP->>B: sendResponse()
+  B->>CP: sendResponse()
+  CP->>CP: unpackData()
+  CP-->>C: result

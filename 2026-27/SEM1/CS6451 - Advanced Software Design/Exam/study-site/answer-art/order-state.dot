@@ -1,0 +1,8 @@
+digraph {
+ start [shape=point]
+ start -> Unpaid
+ Unpaid -> Paid [label=" pay [approved] / issue receipt"]
+ Unpaid -> Cancelled [label=" cancel"]
+ Paid -> Dispatched [label=" ship / send tracking"]
+ Dispatched -> Delivered [label=" confirm delivery"]
+}

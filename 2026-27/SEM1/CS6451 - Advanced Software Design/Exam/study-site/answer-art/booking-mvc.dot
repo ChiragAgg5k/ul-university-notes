@@ -1,0 +1,14 @@
+digraph Booking {
+  graph [nodesep=0.28, ranksep=0.42]
+  node [margin="0.16,0.10"]
+  client [label="Client · View\nShows booking ID or waitlist position"]
+  controller [label="Controller\nBookingController.book()"]
+  model [label="Model · BookingService + GymClass\nIs there a place left?"]
+  booked [label="BookingRepository\nSave booking"]
+  waiting [label="GymClassRepository\nSave updated waitlist"]
+  client -> controller [label=" POST booking"]
+  controller -> client [label=" JSON response", style=dashed, constraint=false]
+  controller -> model [label=" commands.book() via BookClassCommand"]
+  model -> booked [label=" Yes"]
+  model -> waiting [label=" No"]
+}

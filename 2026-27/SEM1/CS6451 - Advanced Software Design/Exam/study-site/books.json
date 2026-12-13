@@ -1,0 +1,58 @@
+{
+  "kerievsky": [
+    "Refactoring to Patterns",
+    "Joshua Kerievsky",
+    "Replace each branch of a long conditional with a command, or give each way of creating an object a clear name.",
+    "https://uol.primo.exlibrisgroup.com/nde/fulldisplay?vid=353UOL_INST:353UOL_NDE1&docid=alma991000443509703496&context=L&lang=en",
+    "UL Library · Print · 005.16 KER"
+  ],
+  "gof": [
+    "Design Patterns: Elements of Reusable Object-Oriented Software",
+    "Erich Gamma, Richard Helm, Ralph Johnson and John Vlissides",
+    "The Gang of Four (GoF) catalogued 23 patterns, including Observer, Command and Factory Method.",
+    "https://uol.primo.exlibrisgroup.com/nde/fulldisplay?vid=353UOL_INST:353UOL_NDE1&docid=alma991001642029703496&context=L&lang=en",
+    "UL Library · Print · 005.12 GAM"
+  ],
+  "fowler": [
+    "Refactoring: Improving the Design of Existing Code",
+    "Martin Fowler",
+    "In the movie rental example, each price category takes responsibility for calculating its own charge.",
+    "https://uol.primo.exlibrisgroup.com/nde/fulldisplay?vid=353UOL_INST:353UOL_NDE1&docid=alma991002797039703496&context=L&lang=en",
+    "UL Library · Print · 005.14 FOW"
+  ],
+  "posa1": [
+    "Pattern-Oriented Software Architecture, Vol. 1 · A System of Patterns",
+    "Frank Buschmann, Regine Meunier, Hans Rohnert, Peter Sommerlad and Michael Stal",
+    "POSA1 describes how MVC separates input, display and data, and how Broker connects distributed components.",
+    "https://uol.primo.exlibrisgroup.com/nde/fulldisplay?vid=353UOL_INST:353UOL_NDE1&docid=alma991004120435003496&context=L&lang=en",
+    "UL Library · Online"
+  ],
+  "posa2": [
+    "Pattern-Oriented Software Architecture, Vol. 2 · Patterns for Concurrent and Networked Objects",
+    "Douglas Schmidt, Michael Stal, Hans Rohnert and Frank Buschmann",
+    "POSA2 describes Interceptor. A framework calls registered services at defined points in its processing.",
+    "https://uol.primo.exlibrisgroup.com/nde/fulldisplay?vid=353UOL_INST:353UOL_NDE1&docid=alma991004120535003496&context=L&lang=en",
+    "UL Library · Online"
+  ],
+  "factories": [
+    "Software Factories",
+    "Jack Greenfield and Keith Short, with Steve Cook, Stuart Kent and John Crupi",
+    "Weak packaging hides assumptions that can prevent two components from working together.",
+    "https://uol.primo.exlibrisgroup.com/nde/fulldisplay?vid=353UOL_INST:353UOL_NDE1&docid=alma991003678959703496&context=L&lang=en",
+    "UL Library · Print · 005.3 GRE"
+  ],
+  "bishop": [
+    "C# 3.0 Design Patterns",
+    "Judith Bishop",
+    "A pluggable adapter can use a delegate to select the method it forwards a request to.",
+    "https://www.oreilly.com/library/view/c-3-0-design/9780596527730/",
+    "O’Reilly · Subscription may be required"
+  ],
+  "martin": [
+    "Agile Software Development: Principles, Patterns, and Practices",
+    "Robert C. Martin",
+    "Think of dependency inversion when a high-level policy and a concrete device both depend on an interface.",
+    "https://uol.primo.exlibrisgroup.com/nde/fulldisplay?vid=353UOL_INST:353UOL_NDE1&docid=alma991003992948003496&context=L&lang=en",
+    "UL Library · Online"
+  ]
+}

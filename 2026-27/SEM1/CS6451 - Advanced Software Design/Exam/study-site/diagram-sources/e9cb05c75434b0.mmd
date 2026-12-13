@@ -1,0 +1,11 @@
+classDiagram
+  class ChangeManager {
+    -subjectObserverMapping
+    +register(Subject s, Observer o)
+    +unregister(Subject s, Observer o)
+    +notify()
+  }
+  Subject --> ChangeManager : chman
+  ChangeManager --> "0..*" Observer
+  ChangeManager <|-- SimpleChangeManager
+  ChangeManager <|-- DAGChangeManager

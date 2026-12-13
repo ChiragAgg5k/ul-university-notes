@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; worker-src blob:; connect-src 'none'"><title>JavaScript example runner</title>
+<script>
+addEventListener('message', event => {
+  if (event.source !== parent || typeof event.data !== 'string') return;
+  const program = `const steps = [];
+    function trace(node, value, message, phase = '', hook = -1) {
+      if (!Number.isInteger(node) || node < 0 || node > 2) throw Error("Use a node from 0 to 2.");
+      if (steps.length >= 100) throw Error("Limit the trace to 100 steps.");
+      steps.push({node, phase:String(phase).slice(0,24), hook:Number.isInteger(hook) ? hook : -1, value:String(value).slice(0,160), message:String(message).slice(0,400)});
+    }
+    try { (() => {\n` + event.data + `\n})(); postMessage({steps}); }
+    catch (error) { postMessage({error:error.message}); }`;
+  const url = URL.createObjectURL(new Blob([program], {type:'text/javascript'}));
+  const worker = new Worker(url);
+  const finish = result => {
+    clearTimeout(timer);
+    worker.terminate();
+    URL.revokeObjectURL(url);
+    parent.postMessage(result, '*');
+  };
+  const timer = setTimeout(() => finish({error:'Run timed out. Check for an unbounded loop.'}), 2000);
+  worker.onmessage = event => finish(event.data);
+  worker.onerror = event => { event.preventDefault(); finish({error:event.message || 'Check the JavaScript syntax.'}); };
+}, {once:true});
+</script>

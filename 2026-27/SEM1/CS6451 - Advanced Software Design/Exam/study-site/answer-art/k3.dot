@@ -1,0 +1,3 @@
+digraph {
+"TreeDisplay" -> "Replaceable delegate" [label="getChildren"]; "Target client" -> "Two-way adapter" [label="ITarget"]; "Adaptee client" -> "Two-way adapter" [label="IAdaptee"]
+}

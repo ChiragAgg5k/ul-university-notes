@@ -1,0 +1,3 @@
+digraph {
+"Web (I = 1)" -> "SQL (I = 0.5)" -> "Policy (I = 0)"; "Web (I = 1)" -> "Policy (I = 0)"
+}

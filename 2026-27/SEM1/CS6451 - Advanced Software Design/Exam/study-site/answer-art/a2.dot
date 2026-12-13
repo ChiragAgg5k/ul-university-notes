@@ -1,0 +1,4 @@
+digraph {
+Client -> "debit(account, amount)" [label="valid inputs"]; "debit(account, amount)" -> "Balance updated
+Debit logged" [label="guarantees"]
+}

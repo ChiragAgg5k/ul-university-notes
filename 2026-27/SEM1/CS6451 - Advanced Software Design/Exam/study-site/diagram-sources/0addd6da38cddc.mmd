@@ -1,0 +1,26 @@
+classDiagram
+  class MediaClip {
+    <<abstract>>
+    play()
+    addClip(MediaClip)
+    removeClip(MediaClip)
+    getChild(int)
+  }
+  class VideoClip {
+    play()
+  }
+  class SoundClip {
+    play()
+  }
+  class AdSequence {
+    clips
+    play()
+    addClip(MediaClip)
+    removeClip(MediaClip)
+    getChild(int)
+  }
+  Client --> MediaClip
+  MediaClip <|-- VideoClip
+  MediaClip <|-- SoundClip
+  MediaClip <|-- AdSequence
+  AdSequence o-- "*" MediaClip : clips

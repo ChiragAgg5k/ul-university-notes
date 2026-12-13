@@ -1,0 +1,495 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Interceptor part 1 · Software Design</title><link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any"><link rel="apple-touch-icon" href="apple-touch-icon.png"><script src="study.js"></script><link rel="stylesheet" href="components.css"><link rel="stylesheet" href="style.css"></head><body><a class="skip" href="#main">Skip to content</a><header><div class="bar"><a class="brand" href="index.html"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-layers lucide-layers-3" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"></path><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"></path><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"></path></svg>Software Design</a><nav aria-label="Study sections"><a href="index.html#lectures" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Lectures</a><a href="revision.html" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Revision sheet</a><a href="topics.html" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Priorities</a><a href="index.html#mocks" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Mock exams</a></nav><button data-slot="button" data-variant="outline" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 theme-toggle" aria-pressed="false" aria-label="Dark mode"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg> <span>Dark mode</span></button></div></header><main id="main"><div class="title"><a class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 lecture-back" href="index.html#lectures" data-slot="button" data-variant="ghost" data-size="sm"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>Back to lecture library</a><div class="lecture-letter">Lecture I</div><h1>Interceptor part 1</h1><p><a target="_blank" rel="noopener" href="https://learn.ul.ie/d2l/le/content/91675/viewContent/1442061/View">Open original lecture on Brightspace ↗</a> · 23 slides</p>
+</div><div class="layout"><article><section class="lab"><h3 id="worked-example">Register and dispatch a hook</h3><p>The framework reaches an interception point. The dispatcher calls the registered hooks before the request continues.</p><div class="motion-stage"><div class="lecture-graph hook-graph" data-lecture="I" role="img" aria-label="Register and dispatch a hook"></div><span class="motion-packet" aria-hidden="true" hidden></span></div><dl class="motion-memory"></dl><div class="hook-detail"></div><div class="trace-counter"></div><p class="trace-caption" aria-live="polite"></p><div class="lab-controls"><button data-slot="button" data-variant="outline" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 prev-step" type="button">← Previous</button><button data-slot="button" data-variant="default" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 next-step" type="button">Next step →</button><button data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 play-steps" type="button" aria-pressed="false">Play</button></div><details class="code-editor"><summary>Edit and run JavaScript</summary><p>Register a second hook and step through both callbacks.</p><template><pre class="sourceCode java"><code class="sourceCode java"><span>dispatcher<span class="op">.</span><span class="fu">register</span><span class="op">(</span>audit<span class="op">);</span></span>
+<span><span class="bu">Context</span> context <span class="op">=</span> <span class="kw">new</span> <span class="bu">Context</span><span class="op">(</span><span class="st">&quot;/members&quot;</span><span class="op">,</span> <span class="st">&quot;GET&quot;</span><span class="op">);</span></span>
+<span></span>
+<span><span class="cf">for</span> <span class="op">(</span>Hook hook <span class="op">:</span> hooks<span class="op">)</span> <span class="op">{</span></span>
+<span>    hook<span class="op">.</span><span class="fu">handle</span><span class="op">(</span>context<span class="op">);</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="fu">resumeRequest</span><span class="op">();</span></span></code></pre></template><div class="snippet"><pre class="snippet-colors" aria-hidden="true" hidden></pre><textarea aria-label="JavaScript example" spellcheck="false">const trace =
+  globalThis.trace ??
+  ((node, value, message) =&gt; {
+    console.log(message, value);
+  });
+
+const hooks = [];
+
+function register(hook) {
+  hooks.push(hook);
+  trace(
+    1,
+    hook.name,
+    `The dispatcher registers ${hook.name}.`,
+    &quot;register&quot;,
+    hooks.length - 1,
+  );
+}
+
+function audit(ctx) {
+  return ctx.route;
+}
+function readMethod(ctx) {
+  return ctx.method;
+}
+register(audit);
+// register(readMethod);
+
+const context = { route: &quot;/members&quot;, method: &quot;GET&quot; };
+trace(
+  0,
+  context.route,
+  &quot;The framework reaches the request hook.&quot;,
+  &quot;request&quot;,
+);
+trace(
+  1,
+  context.route,
+  &quot;The framework hands the request context to the dispatcher.&quot;,
+  &quot;dispatch&quot;,
+);
+
+for (const [index, hook] of hooks.entries()) {
+  trace(
+    2,
+    hook.name,
+    `The dispatcher calls ${hook.name}(context).`,
+    &quot;invoke&quot;,
+    index,
+  );
+  const result = hook(context);
+  trace(
+    1,
+    result,
+    `${hook.name} returns ${result} to the dispatcher.`,
+    &quot;return&quot;,
+    index,
+  );
+}
+
+trace(
+  0,
+  &quot;Continue&quot;,
+  &quot;The dispatcher finishes. The framework resumes the request.&quot;,
+  &quot;resume&quot;,
+);
+</textarea></div><div class="lab-controls"><button data-slot="button" data-variant="default" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 run-example" type="button">Run example</button><button data-slot="button" data-variant="outline" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 reset-example" type="button">Reset code</button></div></details></section><script defer src="prism-js.min.js"></script><script defer src="cytoscape.min.js"></script><script defer src="lecture-graph.js"></script><script defer src="trace-motion.js"></script><script defer src="hook-graph.js"></script><script defer src="lab.js"></script><figure class="pattern-illustration"><a href="illustrations/interceptor.png?v=sequence" aria-label="Open full-size interceptor sequence diagram"><img src="illustrations/interceptor.png?v=sequence" width="1200" height="550" alt="The framework calls the dispatcher, which invokes the registered interceptor and returns control to the framework."></a><figcaption>The application registers a hook before the request arrives. At the interception point, the dispatcher passes the event context to the hook.</figcaption></figure><h2>Lecture notes</h2><details class="reading-section"><summary><h3 id="overview">Lecture overview</h3></summary><figure class="book-source"><a href="https://uol.primo.exlibrisgroup.com/nde/fulldisplay?vid=353UOL_INST:353UOL_NDE1&amp;docid=alma991004120535003496&amp;context=L&amp;lang=en" target="_blank" rel="noopener"><img loading="lazy" src="books/posa2.jpg" alt="Open Pattern-Oriented Software Architecture, Vol. 2 · Patterns for Concurrent and Networked Objects ↗"></a><figcaption><b><a href="https://uol.primo.exlibrisgroup.com/nde/fulldisplay?vid=353UOL_INST:353UOL_NDE1&amp;docid=alma991004120535003496&amp;context=L&amp;lang=en" target="_blank" rel="noopener">Pattern-Oriented Software Architecture, Vol. 2 · Patterns for Concurrent and Networked Objects ↗</a></b><span>Douglas Schmidt, Michael Stal, Hans Rohnert and Frank Buschmann</span>POSA2 describes Interceptor. A framework calls registered services at defined points in its processing.<small>UL Library · Online </small></figcaption></figure><p>Interceptor is an <strong>architectural pattern</strong> (a pattern for the shape of a whole system or framework, bigger than a GoF class-level pattern) from the POSA2 book (Schmidt et al., <em>Pattern-Oriented Software Architecture</em> vol. 2). It answers one question: how do you let <em>other people</em> add new services to your framework after you have shipped it, without changing the framework's code? The answer is to open up "hooks" at chosen moments in the framework's processing and let outsiders plug code into them. This part covers the why and the what: the motivating ORB example, the options for extending a framework, the pattern's problem and solution, its six participants (as a class diagram and CRC cards), how they interact at run time, its links to patterns you know, its consequences, and the list of seven implementation steps that lecture J works through.</p>
+<h4 id="the-four-ideas-you-need-first">The four ideas you need first</h4>
+<p>Read this before anything else in I or J. Every later section uses these words.</p>
+<p><strong>Framework.</strong> A piece of reusable software that runs <em>your</em> code inside <em>its</em> flow. You do not call a framework the way you call a library; it calls you. Example: an ORB (below) takes your method call, turns it into bytes, sends it over the network and hands back the result. The order of those steps belongs to the framework, not to you.</p>
+<p><strong>Interception point.</strong> A specific moment in the framework's processing where outside code is allowed to run. "Just before the request is turned into bytes" is one. "Just after the reply arrives" is another. The framework designer chooses these moments in advance and promises to stop at each one and say "anyone want to do something here?".</p>
+<p><strong>Context object.</strong> When the framework stops at an interception point, it hands the outside code a small object describing <em>what is happening right now</em>: which host the request is going to, which method, its parameters. Through this object the outside code can <strong>read</strong> that state and, at some points, <strong>change</strong> it (for example, redirect the request to a different host). The outside code never touches the framework's internals directly; it only sees what the context object exposes.</p>
+<p><strong>Dispatcher.</strong> The object at each interception point that keeps a <strong>list of who signed up</strong> to run there, and calls each of them in turn when the moment comes. The framework does not know the list; it only tells the dispatcher "we are at this point, here is the context", and the dispatcher does the rest.</p>
+<p><strong>The outside code itself</strong> is called an <strong>interceptor</strong> (its interface) or <strong>concrete interceptor</strong> (a real implementation such as a logger). The service it provides is called an <strong>out-of-band service</strong>: extra work done <em>beside</em> the main job (logging, security, timing), not <em>as</em> the main job.</p>
+<p><strong>Analogy: a parcel conveyor in a sorting office.</strong> The conveyor is the framework: parcels move along a fixed route. At certain spots the office has built inspection stations: those are the interception points. Outside companies (customs, a tracking firm, a fraud checker) can sign up to work at a station: they are the concrete interceptors. Each station has a supervisor with a clipboard of who signed up; when a parcel arrives, the supervisor calls each signed-up inspector in turn: that is the dispatcher. Each inspector is handed a window onto the parcel's label. At some stations the window is read only (look, note it down); at others they may rewrite the address (send it to a different depot): that window is the context object. The conveyor itself never changes when a new inspector signs up.</p>
+<pre class="text"><code> framework&#39;s normal flow:  [call] --&gt; (point A) --&gt; [marshal] --&gt; (point B) --&gt; [send]
+                                         |                           |
+                                     dispatcher A                dispatcher B
+                                     calls each                  calls each
+                                     registered                  registered
+                                     interceptor,                interceptor,
+                                     passing a context           passing a context</code></pre>
+</details><details class="reading-section"><summary><h3 id="the-motivating-scenario-an-orb-s56">The motivating scenario: an ORB (s.5–6)</h3></summary>
+<p>The lecture's running example is an ORB, so first what that is. An <strong>Object Request Broker (ORB)</strong> is middleware (software that sits between a client and a server) that lets a program call a method on an object living on another machine as if it were local. It follows the <strong>Broker</strong> architecture from lecture D1. A software house is building one (s.5).</p>
+<p>What the ORB already does (its "kernel", the core services) (s.5–6):</p>
+<ul>
+<li><strong>marshalling and unmarshalling</strong> service requests (turning a method call and its arguments into bytes for the network, and back again),</li>
+<li><strong>connection management</strong>,</li>
+<li><strong>security</strong>.</li>
+</ul>
+<p>What applications using the ORB may also need (s.5): <strong>transaction support, load balancing, a trader</strong> (a service that finds servers by the properties of the service they offer), <strong>logging</strong>, and so on. These are called <strong>out-of-band services</strong>: they are not part of the request's normal ("in-band") path, they sit beside it.</p>
+<p>How middleware frameworks work (s.6):</p>
+<ul>
+<li>An <strong>Interface Definition Language (IDL)</strong> describes the remote interface. A compiler generates <strong>stubs</strong> (client-side proxies) and <strong>skeletons</strong> (server-side proxies), as long as a language binding exists (a mapping from the IDL to your programming language).</li>
+<li>The client makes what looks like a <strong>local</strong> call on the stub. Proxies, ORBs and the broker do the heavy lifting.</li>
+<li>The ORB is a <strong>kernel with core services</strong>.</li>
+<li>Question: <strong>how can additional, out-of-band services be supported?</strong></li>
+</ul>
+<figure class="diagram"><img src="fig/d2584926d98300.svg" width="1315" height="48" alt="Worked diagram for the section above"><a href="fig/d2584926d98300.svg">Open full-size diagram ↗</a></figure>
+<p>Takeaway: a call passes through several framework steps on each side. Each step is a possible place to plug in an extra service.</p>
+<p>The slide's picture (s.5) shows a CLIENT ORB and a SERVER ORB joined by the network, each with two "plug" points. On each side a <strong>Security Service</strong> and a <strong>Logging Service</strong> are plugged into those points (logging drawn dashed, as an optional add-on).</p>
+<pre class="text"><code>  Client                                         Remote Object
+     |                                                 ^
+ +--------------+        network           +--------------+
+ |  CLIENT ORB  | &lt;======================&gt; |  SERVER ORB  |
+ | [#]      [#] |                          | [#]      [#] |
+ +--^--------^--+                          +--^--------^--+
+    :        :                                :        :
+ Security  Logging                         Logging  Security
+ Service   Service                         Service  Service
+  [#] = interception point where a service plugs in</code></pre>
+</details><details class="reading-section"><summary><h3 id="it-need-not-be-middleware-s7">It need not be middleware (s.7)</h3></summary>
+<p>The ORB is only the textbook example. The same need shows up in any product you ship to customers. Say you release or sell an application, and one customer needs a bespoke <strong>logging</strong> service. Instead of writing it for them, build the Interceptor pattern into the application so the customer can write the logging as an out-of-band service and plug it in (s.7). The slide shows "Application without logging service" plus a separate "Logging Service" that plugs in.</p>
+<p>Explain how you demonstrated Interceptor in your module project (e.g., the gym membership project used logging as an out-of-band service). See J s.5.</p>
+</details><details class="reading-section"><summary><h3 id="three-options-for-extending-a-framework-s8">Three options for extending a framework (s.8)</h3></summary>
+<p>So a framework needs new services it did not ship with. Who adds them, and where? The lecture compares three answers. The first two fail, which is why the pattern exists.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Idea</th>
+<th>Problem</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Framework developers build in every possible service</td>
+<td>Infeasible: you cannot anticipate and integrate all services at design time; the framework also becomes bloated</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Client developers add the extra services inside their own applications, using the framework's public API</td>
+<td>The slide leaves this as "???". The answer: the public API hides the framework's internal events (e.g. the moment just before a request is marshalled), so the service cannot hook in where it needs to; every application re-implements the same service, so there is duplication and no reuse; and the service code is tangled with the application's functional code</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Make the framework a <strong>kernel</strong> of core services that also supports <strong>transparent extension</strong> by integrating services from third parties</td>
+<td>This is the Interceptor solution</td>
+</tr>
+</tbody>
+</table></div>
+<p>"Transparent" means the framework and existing applications do not change and do not need to know the new service exists.</p>
+<p>Takeaway: option 3 is a middle path. The framework does not contain every service (option 1) and does not leave applications helpless (option 2); it provides the plug points.</p>
+</details><details class="reading-section"><summary><h3 id="context-problem-and-forces-s9">Context, problem and forces (s.9)</h3></summary>
+<p>Patterns are written in a fixed form: the <strong>context</strong> (the situation you are in), the <strong>problem</strong>, and the <strong>forces</strong> (the competing requirements any good solution must balance). Here they are for Interceptor.</p>
+<p><strong>Context:</strong> developing frameworks that can be extended transparently.</p>
+<p><strong>Problem</strong> (the forces):</p>
+<ul>
+<li>A framework should allow additional services to be integrated <strong>without restructuring the system architecture</strong>.</li>
+<li>Integration should <strong>not affect existing services or applications</strong> that use the framework.</li>
+<li>Applications using a framework may need to <strong>monitor and control</strong> the framework's behaviour. Example: an application may use the <strong>Reflection</strong> pattern to monitor fault-tolerance strategies and the <strong>Strategy</strong> pattern to change them. (Reflection: a program inspecting its own structure or behaviour while running.)</li>
+</ul>
+</details><details class="reading-section"><summary><h3 id="solution-s1213">Solution (s.12–13)</h3></summary>
+<p>The solution in one sentence: <strong>the framework announces chosen events, outsiders register to hear them, and when an event happens the framework calls them back with a context object they can use to look at and steer the framework.</strong> The slide gives it in three headline points, then in detail.</p>
+<ol type="1">
+<li>Out-of-band services <strong>register with the framework through predefined interfaces</strong>.</li>
+<li>The framework <strong>triggers</strong> those services when certain events fire.</li>
+<li>The framework's implementation is <strong>opened</strong> so out-of-band services can access and control certain aspects of its behaviour.</li>
+</ol>
+<p>In detail:</p>
+<ul>
+<li>For a specified set of events that the framework processes, <strong>define and expose an interceptor callback interface</strong>. Applications derive <strong>concrete interceptors</strong> from it to implement out-of-band services that process those events (s.12). A <strong>callback</strong> is a method you hand to someone else so that <em>they</em> call it later, when something happens.</li>
+<li>Provide a <strong>dispatcher</strong> that lets applications register their concrete interceptors with the framework (s.12).</li>
+<li>When an event occurs, the framework notifies the appropriate dispatcher, which invokes the callback of each registered concrete interceptor (s.13).</li>
+<li>The <strong>Command</strong> design pattern is the OO pattern for callbacks (s.13): each interceptor is effectively a command object the framework holds and executes later without knowing its class.</li>
+<li>Define <strong>context objects</strong> that let a concrete interceptor <strong>introspect and control</strong> certain aspects of the framework (s.13). Context objects provide methods to <strong>access and modify</strong> the framework's internal state. They can be passed to concrete interceptors when the framework dispatches them. (<em>Introspect</em> = look inside and read the current state.)</li>
+</ul>
+</details><details class="reading-section"><summary><h3 id="structure-s14">Structure (s.14)</h3></summary>
+<p>The class diagram shows the six participants and how they connect. You should be able to draw it from memory. Before reading it, recall the four ideas above: the <strong>framework</strong> owns <strong>dispatchers</strong>, the <strong>application</strong> creates <strong>interceptors</strong> and registers them with a dispatcher, and interceptors talk to the framework only through a <strong>context</strong>.</p>
+<p>The POSA2 class diagram, as drawn on the slide:</p>
+<figure class="diagram"><img src="fig/f0fadbdd2eb21b.svg" width="456" height="872" alt="Worked diagram for the section above"><a href="fig/f0fadbdd2eb21b.svg">Open full-size diagram ↗</a></figure>
+<p>How to read it, relationship by relationship:</p>
+<ul>
+<li><strong>ConcreteFramework composes <code>*</code> Dispatchers</strong> (filled diamond on the framework). The framework owns its dispatchers; there can be one per interception group (a set of related interception points, defined in J step 2).</li>
+<li><strong>ConcreteFramework depends on Context</strong> (dashed arrow): it creates context objects when events fire and implements the operations the context exposes (<code>access_internals()</code>).</li>
+<li><strong>Dispatcher associates with <code>1..*</code> Interceptor</strong>: it keeps a list of registered interceptors, typed by the abstract interface, never by concrete class.</li>
+<li><strong>ConcreteInterceptor realises Interceptor</strong> (dashed line, hollow triangle).</li>
+<li><strong>ConcreteInterceptor <code>&lt;&lt;uses&gt;&gt;</code> Context</strong>: inside a callback it reads and changes framework state through the context.</li>
+<li><strong>Interceptor depends on Context</strong>: the callback signatures take a context parameter.</li>
+<li><strong>Application composes <code>*</code> ConcreteInterceptors</strong> and <strong><code>&lt;&lt;register&gt;&gt;</code> / <code>&lt;&lt;remove&gt;&gt;</code>s</strong> them with the Dispatcher.</li>
+</ul>
+<p>Takeaway: there is <strong>no arrow from the framework to any concrete interceptor</strong>. The framework knows only dispatchers and contexts. That missing arrow is the whole point: new services never change the framework.</p>
+<p>A simpler sketch for drawing by hand:</p>
+<pre class="text"><code>              &lt;&lt;register&gt;&gt;/&lt;&lt;remove&gt;&gt;
+ Application -------------------------------&gt; Dispatcher &lt;&gt;---- ConcreteFramework
+     |&lt;&gt;                                       | list      (1)   *   | service()
+     | *                                       | 1..*                | event()
+ ConcreteInterceptor - - - - -|&gt; &lt;&lt;interface&gt;&gt; Interceptor           | access_internals()
+     | event1_callback()             event1_callback()               |
+     | event2_callback()             event2_callback()               | creates
+     |                                                               v
+     +------------------- &lt;&lt;uses&gt;&gt; ---------------------------&gt; Context
+                                                                set_value()
+                                                                get_value()
+                                                                consume_service()</code></pre>
+</details><details class="reading-section"><summary><h3 id="participants-as-crc-cards-s1517">Participants as CRC cards (s.15–17)</h3></summary>
+<p>The slides give each participant as a <strong>CRC card</strong> (Class-Responsibility-Collaborator): a small card naming the class, what it is responsible for, and which other classes it works with. It is the "who does what" view of the same six classes you just saw in the diagram.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Responsibility</th>
+<th>Collaborator</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Concrete Framework</strong></td>
+<td>Defines application services. Integrates dispatchers that let applications intercept events. Delegates events to its associated dispatchers.</td>
+<td>Dispatcher</td>
+</tr>
+<tr>
+<td><strong>Interceptor</strong></td>
+<td>Defines an interface for out-of-band services.</td>
+<td>(none)</td>
+</tr>
+<tr>
+<td><strong>Concrete Interceptor</strong></td>
+<td>Implements a specific out-of-band service. Uses the context object to control the concrete framework.</td>
+<td>Context Object</td>
+</tr>
+<tr>
+<td><strong>Dispatcher</strong></td>
+<td>Lets applications register and remove concrete interceptors. Dispatches registered concrete interceptor callbacks when events occur.</td>
+<td>Interceptor, Application</td>
+</tr>
+<tr>
+<td><strong>Context Object</strong></td>
+<td>Lets services obtain state information from the concrete framework. Lets services control certain behaviours of the concrete framework.</td>
+<td>Concrete Framework</td>
+</tr>
+<tr>
+<td><strong>Application</strong></td>
+<td>Runs on top of the concrete framework. Instantiates concrete interceptors and registers them with dispatchers.</td>
+<td>Dispatcher, Concrete Interceptor</td>
+</tr>
+</tbody>
+</table></div>
+<p>(s.15–17)</p>
+<p>In the sorting-office analogy: the conveyor is the Concrete Framework, the job description for inspectors is the Interceptor, the customs company is a Concrete Interceptor, the station supervisor is the Dispatcher, the label window is the Context Object, and the business that hires customs and signs them up is the Application.</p>
+<p>A CRC card drawn in the exam:</p>
+<pre class="text"><code>+-----------------------------------------------+
+| Class: Dispatcher                             |
++--------------------------------+--------------+
+| Responsibility                 | Collaborator |
+| - allow applications to        | Interceptor  |
+|   register and remove concrete | Application  |
+|   interceptors                 |              |
+| - dispatch registered concrete |              |
+|   interceptor callbacks when   |              |
+|   events occur                 |              |
++--------------------------------+--------------+</code></pre>
+</details><details class="reading-section"><summary><h3 id="dynamics-s1011">Dynamics (s.10–11)</h3></summary>
+<p>"Dynamics" means how the participants behave over time: who calls whom, in what order. There are two phases. <strong>Set-up</strong>: dispatchers are created and interceptors are registered, once. <strong>Each event</strong>: the framework creates a context and the call goes framework → dispatcher → each interceptor → context → framework, then the framework carries on.</p>
+<p>The POSA2 sequence diagram (s.10), cut down to the eight messages worth drawing in the exam:</p>
+<figure class="diagram"><img src="fig/67df9701deb80c.svg" width="1184" height="671" alt="Worked diagram for the section above"><a href="fig/67df9701deb80c.svg">Open full-size diagram ↗</a></figure>
+<p><strong>How to remember it.</strong> The senders go <strong>F, A, A</strong>, then <strong>F, F, D, I, C</strong>.</p>
+<ul>
+<li><strong>Set-up (1–3):</strong> the framework creates its dispatcher; the application creates an interceptor and attaches it.</li>
+<li><strong>Event (4–5):</strong> the framework creates a context and hands it to the dispatcher.</li>
+<li><strong>Loop (6–8):</strong> the dispatcher calls each interceptor, the interceptor asks the context, and the context reaches into the framework.</li>
+</ul>
+<p><strong>What the slide has that you can leave out.</strong> The dashed return arrows (optional in UML), <code>iterate_list()</code> (the loop box says it), and a second pass where the interceptor calls <code>consume_service()</code> on the context to <em>change</em> the framework. Cover that last one with a sentence under the diagram: "the interceptor can also call <code>consume_service()</code> on the context to change the framework's behaviour."</p>
+<p>Two details markers check: the <strong>framework</strong> creates both the dispatcher and the context object, and the interceptor <strong>never calls the framework directly</strong>; it always goes through the context.</p>
+<p>The steps in words, with the slide's design questions answered (s.11):</p>
+<ol type="1">
+<li><strong>The framework creates its dispatcher(s).</strong> <em>One or many?</em> One dispatcher per interception group is typical (e.g. one for outgoing requests, one for incoming replies), so each has a small, focused interface. A single dispatcher is simpler but its interface grows with every event.</li>
+<li><strong>The application creates concrete interceptors (the out-of-band services) and registers them with the dispatcher</strong> (<code>attach()</code> / <code>register()</code>). <em>What is the interceptor interface?</em> One callback hook method per interception point, each taking a context object. (A <strong>hook method</strong> is a method the framework promises to call at a set moment, left for others to fill in.) <em>Who implements the interceptor?</em> The application developer (a third party), not the framework developer. The framework only defines the interface. The dispatcher also implements it (J s.27).</li>
+<li><strong>An event occurs. The framework creates a context object</strong>: a handle that lets the out-of-band service query and control the framework. <em>What is the context object's API?</em> Getters for the state relevant to that event and, for writer interception points (points where changes are allowed), setters and service methods (J s.19–22).</li>
+<li><strong>The framework calls back the dispatcher</strong>, passing a reference to the context object. <em>How is the callback implemented?</em> With the Observer pattern: the dispatcher is registered with the framework and the framework calls its hook method (J s.28). Command is the underlying callback idea (s.13).</li>
+<li><strong>The dispatcher calls back each registered concrete interceptor</strong> in turn (<code>iterate_list()</code>), passing the context object.</li>
+<li><strong>The concrete interceptor queries the framework and invokes framework services via the context object</strong> (<code>get_value()</code>, <code>consume_service()</code>), which internally calls <code>access_internals()</code> on the framework.</li>
+<li>Further callbacks follow for other interceptors; then control returns to the framework, which carries on with its normal processing.</li>
+</ol>
+<p>The two "calls back" are the heart of the pattern: framework to dispatcher, dispatcher to interceptors. The framework never knows which concrete interceptors exist.</p>
+</details><details class="reading-section"><summary><h3 id="how-interceptor-relates-to-patterns-you-already-know">How Interceptor relates to patterns you already know</h3></summary>
+<p>Interceptor is built out of smaller patterns from earlier lectures. Spotting them makes the design easier to remember and gives you extra marks in a "relate it to other patterns" question.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>Where it appears in Interceptor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Observer (D2)</td>
+<td>Interceptor = observer, hook method = <code>update()</code>, dispatcher = subject with attach/detach (J s.24, s.28)</td>
+</tr>
+<tr>
+<td>Command (G)</td>
+<td>The callback mechanism: an object the framework holds and invokes without knowing its class (s.13)</td>
+</tr>
+<tr>
+<td>Strategy (H)</td>
+<td>The dispatcher's order of calling interceptors (FIFO, LIFO, priority) can be a strategy (J s.28); applications can swap framework strategies (s.9)</td>
+</tr>
+<tr>
+<td>Singleton (H)</td>
+<td>The dispatcher is often reached via <code>theInstance()</code> (J s.30); a preallocated singleton context (J s.28)</td>
+</tr>
+<tr>
+<td>Proxy</td>
+<td>The dispatcher acts like a dynamic proxy between framework and interceptors (J s.32)</td>
+</tr>
+<tr>
+<td>Broker (D1)</td>
+<td>The framework being extended in the running example</td>
+</tr>
+</tbody>
+</table></div>
+<p>Takeaway: the closest relative is Observer. A dispatcher is a subject; interceptors are observers that also get a context object to act on.</p>
+</details><details class="reading-section"><summary><h3 id="consequences-s1820">Consequences (s.18–20)</h3></summary>
+<p>What you gain and what it costs. Each benefit follows from the plug-point design; each liability comes from letting outside code run inside the framework.</p>
+<p><strong>Benefits</strong> (s.18, repeated on s.20):</p>
+<ol type="1">
+<li><strong>Extensibility and flexibility.</strong> Interceptors let an application evolve without breaking existing APIs and components. New services are new classes registered at run time.</li>
+<li><strong>Separation of concerns.</strong> Interceptors decouple the <strong>"functional" path</strong> (what the application is for, e.g. sending a request) from the <strong>"meta" path</strong> (services about the processing, e.g. logging it, timing it, securing it).</li>
+<li><strong>Support for monitoring and control of frameworks.</strong> For example, generic logging can unobtrusively track application behaviour.</li>
+<li><strong>Layer symmetry.</strong> Interceptors can perform a transformation on the client side whose <strong>inverse</strong> is performed on the server side. Example: a client interceptor encrypts or compresses the request parameters; the matching server interceptor decrypts or decompresses them.</li>
+<li><strong>Reusability.</strong> Interceptors can be reused for various general-purpose behaviours (the same logging interceptor in many applications).</li>
+</ol>
+<p><strong>Liabilities</strong> (s.19):</p>
+<ol type="1">
+<li><strong>Complex design issues.</strong> Choosing the interceptor APIs and their semantics is non-trivial: which events to expose, what each context may read or change.</li>
+<li><strong>Malicious or erroneous interceptors.</strong> The framework calls third-party code in its own control flow. A buggy interceptor can corrupt framework state, block or crash the framework; a malicious one can read or alter sensitive data.</li>
+<li><strong>Potential interception cascades.</strong> If an interceptor's action triggers another intercepted event, which triggers another interceptor, and so on, interceptors can cause <strong>infinite recursion</strong>. Example: a logging interceptor that sends its log record through the same ORB triggers the outgoing-request interceptor again.</li>
+</ol>
+</details><details class="reading-section"><summary><h3 id="known-uses-s21">Known uses (s.21)</h3></summary>
+<p>Real systems that use the pattern, useful as one-line evidence in an answer:</p>
+<ul>
+<li>All middleware platforms.</li>
+<li>GlassFish (<code>javax.interceptor</code>).</li>
+<li>Apache Tomcat (cluster interceptors).</li>
+<li>Document Interceptor for SharePoint.</li>
+<li>Microsoft Internet Explorer, to register plug-ins for specific media types.</li>
+</ul>
+</details><details class="reading-section"><summary><h3 id="the-seven-implementation-steps-s22">The seven implementation steps (s.22)</h3></summary>
+<p>Knowing the participants is not enough; you also need a recipe for building the pattern into a real framework. POSA2 gives seven steps. Lecture J works through each in detail. Memorise the list in order:</p>
+<ol type="1">
+<li>Model the internal behaviour of the framework.</li>
+<li>Identify and model interception points.</li>
+<li>Specify the context objects.</li>
+<li>Specify the interceptors.</li>
+<li>Specify the dispatchers.</li>
+<li>Implement the callback mechanisms in the concrete framework.</li>
+<li>Implement the concrete interceptors.</li>
+</ol>
+<p>A way to remember the order: <strong>M</strong>odel, <strong>P</strong>oints, <strong>C</strong>ontext, <strong>I</strong>nterceptor, <strong>D</strong>ispatcher, <strong>C</strong>allbacks, <strong>C</strong>oncrete ("My Points Can Interest Dull Coders Considerably").</p>
+<p><strong>Why this order.</strong> Each step needs the one before it. You need the framework's behaviour before you can find points in it; you need the points before you can say what each point's context offers; you need the contexts before you can write the hook signatures that take them; you need the hooks before the dispatcher can call them; and only then can the framework call the dispatchers and the application write real interceptors.</p>
+</details><details class="reading-section"><summary><h3 id="the-pattern-in-java-interceptor-and-dispatcher">The pattern in Java: interceptor and dispatcher</h3></summary>
+<p>Lecture I has no code on its slides, but an exam answer needs some. This is the smallest program that has all six participants, using the names from the structure diagram. Lecture J builds the same thing with the ORB's names (<a href="lecture-j.html#step-4-specify-the-interceptors-s24">step 4</a> and <a href="lecture-j.html#step-5-specify-the-dispatchers-s2527">step 5</a>). The comment numbers match the eight messages in the sequence diagram above.</p>
+<p><strong>How to write it from memory.</strong> Work through the participants in dependency order:</p>
+<ol type="1">
+<li><strong>Interceptor</strong>: an interface with one hook method per event, taking the context object.</li>
+<li><strong>Context object</strong>: holds a reference to the framework and forwards each getter or setter to it.</li>
+<li><strong>Dispatcher</strong>: a list, <code>register</code> adds, <code>remove</code> removes, <code>dispatch</code> loops over the list calling the hook.</li>
+<li><strong>Concrete framework</strong>: owns a dispatcher; when an event occurs it creates a context and calls <code>dispatch</code>.</li>
+<li><strong>Concrete interceptor</strong>: implements the hook and uses only the context.</li>
+<li><strong>Application</strong> (<code>main</code>): creates the interceptor and registers it.</li>
+</ol>
+<div class="sourceCode"><template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">interface</span> <span class="bu">Interceptor</span> <span class="op">{</span></span>
+<span>    <span class="dt">void</span> <span class="fu">eventCallback</span><span class="op">(</span>ContextObject context<span class="op">);</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> Dispatcher <span class="op">{</span></span>
+<span>    <span class="bu">List</span><span class="op">&lt;</span><span class="bu">Interceptor</span><span class="op">&gt;</span> interceptors<span class="op">;</span></span>
+<span></span>
+<span>    <span class="dt">void</span> <span class="fu">register</span><span class="op">(</span><span class="bu">Interceptor</span> i<span class="op">)</span> <span class="op">{</span> interceptors<span class="op">.</span><span class="fu">add</span><span class="op">(</span>i<span class="op">);</span> <span class="op">}</span></span>
+<span>    <span class="dt">void</span> <span class="fu">remove</span><span class="op">(</span><span class="bu">Interceptor</span> i<span class="op">)</span>   <span class="op">{</span> interceptors<span class="op">.</span><span class="fu">remove</span><span class="op">(</span>i<span class="op">);</span> <span class="op">}</span></span>
+<span></span>
+<span>    <span class="dt">void</span> <span class="fu">dispatch</span><span class="op">(</span>ContextObject context<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="cf">for</span> <span class="op">(</span><span class="bu">Interceptor</span> i <span class="op">:</span> <span class="fu">copyOf</span><span class="op">(</span>interceptors<span class="op">))</span> <span class="op">{</span></span>
+<span>            i<span class="op">.</span><span class="fu">eventCallback</span><span class="op">(</span>context<span class="op">);</span></span>
+<span>        <span class="op">}</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="co">// framework, when an event occurs</span></span>
+<span>dispatcher<span class="op">.</span><span class="fu">dispatch</span><span class="op">(</span><span class="kw">new</span> <span class="fu">ContextObject</span><span class="op">(</span><span class="kw">this</span><span class="op">));</span></span></code></pre></template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">import</span> <span class="im">java</span><span class="op">.</span><span class="im">util</span><span class="op">.*;</span></span>
+<span></span>
+<span><span class="kw">public</span> <span class="kw">class</span> Main <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">static</span> <span class="dt">void</span> <span class="fu">main</span><span class="op">(</span><span class="bu">String</span><span class="op">[]</span> args<span class="op">)</span> <span class="kw">throws</span> <span class="bu">Exception</span> <span class="op">{</span></span>
+<span>        ConcreteFramework framework <span class="op">=</span> <span class="kw">new</span> <span class="fu">ConcreteFramework</span><span class="op">();</span></span>
+<span>        <span class="bu">Interceptor</span> logger <span class="op">=</span> <span class="kw">new</span> <span class="fu">LoggingInterceptor</span><span class="op">();</span> <span class="co">// 2 create</span></span>
+<span>        framework<span class="op">.</span><span class="fu">dispatcher</span><span class="op">.</span><span class="fu">register</span><span class="op">(</span>logger<span class="op">);</span> <span class="co">// 3 attach</span></span>
+<span>        framework<span class="op">.</span><span class="fu">event</span><span class="op">(</span><span class="st">&quot;credit(100)&quot;</span><span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">interface</span> <span class="bu">Interceptor</span> <span class="op">{</span></span>
+<span>    <span class="dt">void</span> <span class="fu">eventCallback</span><span class="op">(</span>ContextObject context<span class="op">);</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> ContextObject <span class="op">{</span></span>
+<span>    <span class="kw">private</span> <span class="dt">final</span> ConcreteFramework framework<span class="op">;</span></span>
+<span></span>
+<span>    <span class="fu">ContextObject</span><span class="op">(</span>ConcreteFramework framework<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="kw">this</span><span class="op">.</span><span class="fu">framework</span> <span class="op">=</span> framework<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="bu">String</span> <span class="fu">getValue</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> framework<span class="op">.</span><span class="fu">accessInternals</span><span class="op">();</span> <span class="co">// 8 access_internals</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> Dispatcher <span class="op">{</span></span>
+<span>    <span class="kw">private</span> <span class="dt">final</span> <span class="bu">List</span><span class="op">&lt;</span><span class="bu">Interceptor</span><span class="op">&gt;</span> interceptors <span class="op">=</span> <span class="kw">new</span> <span class="bu">ArrayList</span><span class="op">&lt;&gt;();</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="kw">synchronized</span> <span class="dt">void</span> <span class="fu">register</span><span class="op">(</span><span class="bu">Interceptor</span> i<span class="op">)</span> <span class="op">{</span></span>
+<span>        interceptors<span class="op">.</span><span class="fu">add</span><span class="op">(</span>i<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="kw">synchronized</span> <span class="dt">void</span> <span class="fu">remove</span><span class="op">(</span><span class="bu">Interceptor</span> i<span class="op">)</span> <span class="op">{</span></span>
+<span>        interceptors<span class="op">.</span><span class="fu">remove</span><span class="op">(</span>i<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">dispatch</span><span class="op">(</span>ContextObject context<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="bu">List</span><span class="op">&lt;</span><span class="bu">Interceptor</span><span class="op">&gt;</span> copy<span class="op">;</span></span>
+<span>        <span class="kw">synchronized</span> <span class="op">(</span><span class="kw">this</span><span class="op">)</span> <span class="op">{</span></span>
+<span>            copy <span class="op">=</span> <span class="kw">new</span> <span class="bu">ArrayList</span><span class="op">&lt;&gt;(</span>interceptors<span class="op">);</span></span>
+<span>        <span class="op">}</span></span>
+<span>        <span class="cf">for</span> <span class="op">(</span><span class="bu">Interceptor</span> i <span class="op">:</span> copy<span class="op">)</span> i<span class="op">.</span><span class="fu">eventCallback</span><span class="op">(</span>context<span class="op">);</span> <span class="co">// 6 event_callback</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> ConcreteFramework <span class="op">{</span></span>
+<span>    <span class="dt">final</span> Dispatcher dispatcher <span class="op">=</span> <span class="kw">new</span> <span class="fu">Dispatcher</span><span class="op">();</span> <span class="co">// 1 create</span></span>
+<span>    <span class="kw">private</span> <span class="bu">String</span> request<span class="op">;</span></span>
+<span></span>
+<span>    <span class="dt">void</span> <span class="fu">event</span><span class="op">(</span><span class="bu">String</span> request<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="kw">this</span><span class="op">.</span><span class="fu">request</span> <span class="op">=</span> request<span class="op">;</span></span>
+<span>        ContextObject context <span class="op">=</span> <span class="kw">new</span> <span class="fu">ContextObject</span><span class="op">(</span><span class="kw">this</span><span class="op">);</span> <span class="co">// 4 create</span></span>
+<span>        dispatcher<span class="op">.</span><span class="fu">dispatch</span><span class="op">(</span>context<span class="op">);</span> <span class="co">// 5 callback</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span><span class="st">&quot;framework carries on with &quot;</span> <span class="op">+</span> request<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="bu">String</span> <span class="fu">accessInternals</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> request<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> LoggingInterceptor <span class="kw">implements</span> <span class="bu">Interceptor</span> <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">eventCallback</span><span class="op">(</span>ContextObject context<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span><span class="st">&quot;log: &quot;</span> <span class="op">+</span> context<span class="op">.</span><span class="fu">getValue</span><span class="op">());</span> <span class="co">// 7 get_value</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<p><strong>Why <code>dispatch</code> loops over a copy.</strong> <code>register</code> and <code>remove</code> are <code>synchronized</code> because the application may call them on one thread while the framework dispatches on another. <code>dispatch</code> takes the lock only long enough to copy the list, then calls the interceptors outside the lock, for two reasons:</p>
+<ul>
+<li><strong>The list can change during the loop.</strong> An interceptor may remove itself, or another thread may register one. Looping over the live list would then throw <code>ConcurrentModificationException</code> or skip an entry. The copy is a fixed snapshot.</li>
+<li><strong>The lock is not held while third-party code runs.</strong> A slow or blocked interceptor would otherwise stop everyone else from registering or removing.</li>
+</ul>
+<p>The slides use <code>Vector</code>, <code>addElement</code> and <code>removeElement</code> (J s.26); <code>ArrayList</code> is the modern equivalent and either is accepted.</p>
+</details><h3 id="check-yourself">Check yourself</h3>
+<div data-slot="card" class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm practice-card"><div data-slot="card-content" class="px-6 practice-prompt"><span class="question-number">Question 1</span><p>Describe the Interceptor architectural pattern: context, problem, solution. Name the six participants and give each one's responsibilities.</p></div><details class="practice-answer"><summary>Answer</summary><div class="answer-body"><figure class="diagram answer-figure"><img src="answer-fig/i1.svg" width="353" height="229" alt="The application registers a service. When an event occurs, the framework supplies its context and the dispatcher invokes the service through the Interceptor interface." loading="lazy"><figcaption>The application registers a service. When an event occurs, the framework supplies its context and the dispatcher invokes the service through the Interceptor interface.</figcaption><a href="answer-fig/i1.svg">Open full-size diagram ↗</a></figure><p><strong>Context.</strong> Applications need to extend a framework while it is running.</p>
+<p><strong>Problem.</strong> A new service, such as auditing, needs to observe or influence the framework. Existing applications must keep working, and adding the service should require no restructuring.</p>
+<p><strong>Solution.</strong></p>
+<ol type="1">
+<li>The framework defines a callback interface for selected events.</li>
+<li>The application implements a service and registers it with the dispatcher.</li>
+<li>When an event occurs, the framework creates a context object and calls the dispatcher.</li>
+<li>The dispatcher calls each registered interceptor. Each uses the context to read or change the state the framework exposes.</li>
+</ol>
+<p><strong>Six participants and their responsibilities</strong></p>
+<ul>
+<li><strong>Concrete Framework</strong> provides the core services, detects events and hands them to its dispatcher.</li>
+<li><strong>Interceptor</strong> defines the callback interface for an out-of-band service.</li>
+<li><strong>Concrete Interceptor</strong> implements one such service and uses the context to inspect or influence the framework.</li>
+<li><strong>Dispatcher</strong> registers and removes interceptors, then invokes the registered callbacks when an event occurs.</li>
+<li><strong>Context Object</strong> exposes the state and operations a callback can use for this event.</li>
+<li><strong>Application</strong> runs on the framework, creates concrete interceptors and registers them.</li>
+</ul>
+</div></details></div><div data-slot="card" class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm practice-card"><div data-slot="card-content" class="px-6 practice-prompt"><span class="question-number">Question 2</span><p>Draw the structural (class) diagram of Interceptor.</p></div><details class="practice-answer"><summary>Answer</summary><div class="answer-body"><figure class="diagram answer-figure"><img src="fig/f0fadbdd2eb21b.svg" width="456" height="872" alt="The six Interceptor participants and the relationships to reproduce in a class diagram." loading="lazy"><figcaption>The six Interceptor participants and the relationships to reproduce in a class diagram.</figcaption><a href="fig/f0fadbdd2eb21b.svg">Open full-size diagram ↗</a></figure><ul>
+<li>Six classes. <code>ConcreteFramework</code> (<code>service()</code>, <code>event()</code>, <code>access_internals()</code>) composes <code>*</code> <code>Dispatcher</code>s and has a dependency to <code>Context</code> (it creates contexts).</li>
+<li><code>Dispatcher</code> (list of interceptors; <code>dispatch()</code>, <code>register()</code>, <code>remove()</code>, <code>iterate_list()</code>) has an association to <code>1..*</code> <code>Interceptor</code>.</li>
+<li><code>Interceptor</code> is an interface with abstract <code>event1_callback()</code>, <code>event2_callback()</code>, depending on <code>Context</code>.</li>
+<li><code>ConcreteInterceptor</code> realises <code>Interceptor</code> and has a <code>&lt;&lt;uses&gt;&gt;</code> association to <code>Context</code> (<code>set_value()</code>, <code>get_value()</code>, <code>consume_service()</code>).</li>
+<li><code>Application</code> (<code>do_work()</code>) composes <code>*</code> <code>ConcreteInterceptor</code>s and has <code>&lt;&lt;register&gt;&gt;</code>/<code>&lt;&lt;remove&gt;&gt;</code> associations to <code>Dispatcher</code>.</li>
+</ul>
+</div></details></div><div data-slot="card" class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm practice-card"><div data-slot="card-content" class="px-6 practice-prompt"><span class="question-number">Question 3</span><p>Give the benefits and liabilities of Interceptor, with an example of layer symmetry and of an interception cascade.</p></div><details class="practice-answer"><summary>Answer</summary><div class="answer-body"><figure class="diagram answer-figure"><img src="answer-fig/i3.svg" width="185" height="204" alt="A remote logger can trigger its own interception point indefinitely." loading="lazy"><figcaption>A remote logger can trigger its own interception point indefinitely.</figcaption><a href="answer-fig/i3.svg">Open full-size diagram ↗</a></figure><ul>
+<li><strong>Benefits.</strong> extensibility and flexibility (evolve without breaking APIs); separation of the functional path from the meta path; monitoring and control of the framework (unobtrusive logging); layer symmetry; reusability of general-purpose interceptors.</li>
+<li><strong>Liabilities.</strong> designing the interceptor APIs and their semantics is hard; malicious or erroneous interceptors run inside the framework; interception cascades can cause infinite recursion.</li>
+<li><strong>Layer symmetry.</strong> a client-side interceptor encrypts parameters at PreMarshalOutRequest and the server-side interceptor decrypts them at PostMarshalInRequest.</li>
+<li><strong>Cascade.</strong> a logging interceptor that sends each log entry as a remote call through the same ORB re-triggers the outgoing-request interception point, which logs again, without end.</li>
+</ul>
+</div></details></div></article><aside><small>On this page</small><a href="#worked-example">Register and dispatch a hook</a><a href="#overview">Lecture overview</a><a href="#the-motivating-scenario-an-orb-s56">The motivating scenario: an ORB (s.5–6)</a><a href="#it-need-not-be-middleware-s7">It need not be middleware (s.7)</a><a href="#three-options-for-extending-a-framework-s8">Three options for extending a framework (s.8)</a><a href="#context-problem-and-forces-s9">Context, problem and forces (s.9)</a><a href="#solution-s1213">Solution (s.12–13)</a><a href="#structure-s14">Structure (s.14)</a><a href="#participants-as-crc-cards-s1517">Participants as CRC cards (s.15–17)</a><a href="#dynamics-s1011">Dynamics (s.10–11)</a><a href="#how-interceptor-relates-to-patterns-you-already-know">How Interceptor relates to patterns you already know</a><a href="#consequences-s1820">Consequences (s.18–20)</a><a href="#known-uses-s21">Known uses (s.21)</a><a href="#the-seven-implementation-steps-s22">The seven implementation steps (s.22)</a><a href="#the-pattern-in-java-interceptor-and-dispatcher">The pattern in Java: interceptor and dispatcher</a><a href="#check-yourself">Check yourself</a></aside></div></main><footer><span>Software Design · Autumn 2026 &nbsp; / &nbsp; Personal study guide · Original slides require UL sign-in.</span><span class="byline">Made by <a href="https://chiragaggarwal.tech/" target="_blank" rel="noopener">Chirag Aggarwal</a></span></footer></body></html>

@@ -1,0 +1,3 @@
+digraph {
+"Root group" -> Line [label="draw"]; "Root group" -> "Nested group" [label="draw"]; "Nested group" -> "Child shape" [label="draw"]
+}

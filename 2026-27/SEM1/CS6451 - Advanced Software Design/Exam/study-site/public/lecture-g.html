@@ -1,0 +1,737 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Command · Software Design</title><link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any"><link rel="apple-touch-icon" href="apple-touch-icon.png"><script src="study.js"></script><link rel="stylesheet" href="components.css"><link rel="stylesheet" href="style.css"></head><body><a class="skip" href="#main">Skip to content</a><header><div class="bar"><a class="brand" href="index.html"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-layers lucide-layers-3" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"></path><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"></path><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"></path></svg>Software Design</a><nav aria-label="Study sections"><a href="index.html#lectures" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Lectures</a><a href="revision.html" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Revision sheet</a><a href="topics.html" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Priorities</a><a href="index.html#mocks" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Mock exams</a></nav><button data-slot="button" data-variant="outline" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 theme-toggle" aria-pressed="false" aria-label="Dark mode"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg> <span>Dark mode</span></button></div></header><main id="main"><div class="title"><a class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 lecture-back" href="index.html#lectures" data-slot="button" data-variant="ghost" data-size="sm"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>Back to lecture library</a><div class="lecture-letter">Lecture G</div><h1>Command</h1><p><a target="_blank" rel="noopener" href="https://learn.ul.ie/d2l/le/content/91675/viewContent/1437005/View">Open original lecture on Brightspace ↗</a> · 18 slides · Code: <a target="_blank" rel="noopener" href="https://learn.ul.ie/d2l/le/content/91675/viewContent/1437007/View">Brightspace</a> · 13 pages</p>
+</div><div class="layout"><article><section class="lab"><h3 id="worked-example">Execute and undo a command</h3><p>The invoker holds a command. The command records the receiver's old state so it can undo the operation.</p><div class="lecture-graph" data-lecture="G" role="img" aria-label="Execute and undo a command"></div><dl class="trace-values"><div><dt>Invoker</dt><dd><output>—</output></dd></div><div><dt>Command</dt><dd><output>—</output></dd></div><div><dt>Lamp</dt><dd><output>—</output></dd></div></dl><div class="trace-counter"></div><p class="trace-caption" aria-live="polite"></p><div class="lab-controls"><button data-slot="button" data-variant="outline" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 prev-step" type="button">← Previous</button><button data-slot="button" data-variant="default" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 next-step" type="button">Next step →</button><button data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 play-steps" type="button" aria-pressed="false">Play</button></div><details class="code-editor"><summary>Edit and run JavaScript</summary><p>Start the lamp in the on state and check what undo restores.</p><template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="dt">void</span> <span class="fu">execute</span><span class="op">()</span> <span class="op">{</span></span>
+<span>    before <span class="op">=</span> lamp<span class="op">.</span><span class="fu">on</span><span class="op">;</span></span>
+<span>    lamp<span class="op">.</span><span class="fu">on</span> <span class="op">=</span> <span class="kw">true</span><span class="op">;</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="dt">void</span> <span class="fu">undo</span><span class="op">()</span> <span class="op">{</span></span>
+<span>    lamp<span class="op">.</span><span class="fu">on</span> <span class="op">=</span> before<span class="op">;</span></span>
+<span><span class="op">}</span></span></code></pre></template><div class="snippet"><pre class="snippet-colors" aria-hidden="true" hidden></pre><textarea aria-label="JavaScript example" spellcheck="false">const trace =
+  globalThis.trace ??
+  ((node, value, message) =&gt; {
+    console.log(message, value);
+  });
+
+const lamp = { on: false };
+const command = {
+  execute() {
+    this.before = lamp.on;
+    trace(1, this.before, &quot;Remember the receiver&#x27;s previous state.&quot;);
+    lamp.on = true;
+    trace(2, lamp.on, &quot;The receiver is now on.&quot;);
+  },
+  undo() {
+    trace(1, this.before, &quot;The command retrieves the saved state.&quot;);
+    lamp.on = this.before;
+    trace(2, lamp.on, &quot;Restore the captured state.&quot;);
+  },
+};
+trace(0, &quot;execute()&quot;, &quot;The invoker sends the command.&quot;);
+command.execute();
+trace(0, &quot;undo()&quot;, &quot;The invoker calls the stored command again.&quot;);
+command.undo();
+</textarea></div><div class="lab-controls"><button data-slot="button" data-variant="default" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 run-example" type="button">Run example</button><button data-slot="button" data-variant="outline" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 reset-example" type="button">Reset code</button></div></details></section><script defer src="prism-js.min.js"></script><script defer src="cytoscape.min.js"></script><script defer src="lecture-graph.js"></script><script defer src="lab.js"></script><figure class="pattern-illustration"><a href="illustrations/command.png?v=sequence" aria-label="Open full-size command sequence diagram"><img src="illustrations/command.png?v=sequence" width="1200" height="370" alt="A switch invokes a command object, which calls light.on() on its lamp."></a><figcaption>The button holds the command. The command knows which lamp to turn on.</figcaption></figure><h2>Lecture notes</h2><details class="reading-section"><summary><h3 id="overview">Lecture overview</h3></summary><p>Command is a design pattern that turns "a request to do something" into an object you can hold, pass around and run later. It exists because the code that <em>triggers</em> an action (a button) often should not know <em>who</em> does the action or <em>how</em> (a light, a TV, a garage door). Once a request is an object, you also get undo, queues, logs and macros almost for free. Below: the pattern's intent and roles, the remote-control code with undo, a reusable CD-player button, the pattern's trade-offs, and a refactoring (Replace Conditional Dispatcher with Command) that uses the same idea to remove a long <code>if/else</code> chain.</p>
+</details><details class="reading-section"><summary><h3 id="intent-problem-and-participants-s48">Intent, problem and participants (s.4–8)</h3></summary><figure class="book-source"><a href="https://uol.primo.exlibrisgroup.com/nde/fulldisplay?vid=353UOL_INST:353UOL_NDE1&amp;docid=alma991001642029703496&amp;context=L&amp;lang=en" target="_blank" rel="noopener"><img loading="lazy" src="books/gof.jpg" alt="Open Design Patterns: Elements of Reusable Object-Oriented Software ↗"></a><figcaption><b><a href="https://uol.primo.exlibrisgroup.com/nde/fulldisplay?vid=353UOL_INST:353UOL_NDE1&amp;docid=alma991001642029703496&amp;context=L&amp;lang=en" target="_blank" rel="noopener">Design Patterns: Elements of Reusable Object-Oriented Software ↗</a></b><span>Erich Gamma, Richard Helm, Ralph Johnson and John Vlissides</span>The Gang of Four (GoF) catalogued 23 patterns, including Observer, Command and Factory Method.<small>UL Library · Print · 005.12 GAM </small></figcaption></figure>
+<p><strong>The problem in plain words.</strong> You are building a universal remote control before you know which devices it will drive. Each vendor's class has its own method names: <code>Light.switchOn()</code>, <code>GarageDoor.open()</code>, <code>TV.on()</code>. If the remote called them directly, it would need an <code>if</code> per vendor and a rebuild for every new device.</p>
+<p><strong>Analogy: an order slip in a restaurant.</strong> The waiter takes your order on a slip and hangs it on the kitchen rail. The waiter does not cook and does not need to know which chef makes the dish. The slip carries everything needed ("table 4, pasta, no cheese"). Slips can be queued, cancelled or kept as a record. In Command, the slip is the command object, the waiter is the invoker, the chef is the receiver.</p>
+<p>GoF intent (s.7): "Encapsulates a request as an object, thereby letting you parameterise clients with different requests, queue or log requests, and support undoable operations."</p>
+<p>"Parameterise clients with different requests" means you can hand the same button a different command object and it does something else, without changing the button's code.</p>
+<p><strong>The fix.</strong> Command puts an object with one uniform method, <code>execute()</code>, between the button and the device (s.4). The command is given everything it needs (the receiver, i.e. the device object that really does the work) when it is created (s.8). The button only ever calls <code>execute()</code>.</p>
+<p>The five roles:</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Participant</th>
+<th>Remote example</th>
+<th>Responsibility (s.6)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Command</td>
+<td><code>Command</code></td>
+<td>declares <code>execute()</code> (and <code>undo()</code>)</td>
+</tr>
+<tr>
+<td>ConcreteCommand</td>
+<td><code>LightOnCommand</code></td>
+<td>binds a receiver to an action; <code>execute()</code> calls the action</td>
+</tr>
+<tr>
+<td>Invoker</td>
+<td><code>RemoteControl</code></td>
+<td>asks the command to carry out the request when a button is pressed</td>
+</tr>
+<tr>
+<td>Client</td>
+<td><code>Main.main()</code></td>
+<td>creates receivers and concrete commands, registers them with the invoker</td>
+</tr>
+<tr>
+<td>Receiver</td>
+<td><code>Light</code>, <code>TV</code></td>
+<td>performs the real operation</td>
+</tr>
+</tbody>
+</table></div>
+<p>The sequence below shows the order of events: the client builds the command and gives it to the invoker once; later, every button press goes invoker → command → receiver.</p>
+<figure class="diagram"><img src="fig/2c1fcf543efa5d.svg" width="924" height="347" alt="Worked diagram for the section above"><a href="fig/2c1fcf543efa5d.svg">Open full-size diagram ↗</a></figure>
+<p>Takeaway: the invoker talks only to the <code>Command</code> interface, so it never needs to know the receiver's class or method names.</p>
+<p><strong>When to use it</strong> (s.12–13). Because a request is now an object, you can:</p>
+<ul>
+<li><strong>parameterise objects with an action.</strong> In procedural languages this is done with a <em>callback</em> (passing a function to be called later). Command is the OO version of a callback.</li>
+<li><strong>queue and execute requests at different times</strong>, even in another process, since the command lives on after the original request.</li>
+<li><strong>support undo</strong>: keep a history list of executed commands; walk it backwards to undo and forwards to redo.</li>
+<li><strong>log commands</strong> with <code>store()</code>/<code>load()</code> and re-execute them after a crash.</li>
+<li><strong>build transactions</strong> (a group of commands that succeed or fail together).</li>
+</ul>
+</details><details class="reading-section"><summary><h3 id="the-remote-with-two-columns-of-onoff-and-undo-code-p48">The remote with two columns of on/off and undo (code p.4–8)</h3></summary><figure class="remote-demo">
+  <div class="remote-scene">
+    <div class="remote-unit">
+      <small>RemoteControl</small>
+      <span>Lamp</span><button data-slot="0" data-mode="on" aria-label="Lamp on">On</button><button data-slot="0" data-mode="off" aria-label="Lamp off">Off</button>
+      <span>TV</span><button data-slot="1" data-mode="on" aria-label="TV on">On</button><button data-slot="1" data-mode="off" aria-label="TV off">Off</button>
+      <button class="remote-undo">↶ Undo</button>
+    </div>
+    <div class="remote-room">
+      <div class="remote-lamp"><i></i></div>
+      <div class="remote-tv"><i></i></div>
+    </div>
+  </div>
+  <div class="remote-status"><span>Invoker</span><code></code><span>Command</span><code></code><span>Receiver</span><code></code></div>
+  <div class="remote-memory">undoCommand = <code>NoCommand</code></div>
+  <p aria-live="off"></p>
+  <button class="remote-auto">Pause demo</button>
+  <figcaption>Try Lamp On twice, then Undo. This remote runs the inverse action, so the lamp turns off. The lamp lab above saves the previous state and would leave it on.</figcaption>
+</figure>
+
+<p>This is the past-paper version of the remote, and the code you should be able to write. The remote has rows LIGHT and TV, each with an ON and an OFF button, spare rows filled with <code>NoCommand</code>, and one UNDO button.</p>
+<p><code>NoCommand</code> is a <strong>null object</strong>: a command whose <code>execute()</code> does nothing. Putting it in empty slots means the remote never has to check for <code>null</code> before pressing a button.</p>
+<figure class="diagram"><img src="fig/955f959d7b1a3f.svg" width="958" height="751" alt="Worked diagram for the section above"><a href="fig/955f959d7b1a3f.svg">Open full-size diagram ↗</a></figure>
+<p><strong>Read the diagram.</strong> <code>RemoteControl</code> holds commands. Each concrete command implements <code>Command</code> and knows which device to call.</p>
+<p><strong>The client is <code>main()</code>.</strong> It creates the remote, light and TV, assigns the light to slot 0 and the TV to slot 1, then presses the buttons. Undo reverses the most recent command.</p>
+<div class="sourceCode"><template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="dt">void</span> <span class="fu">main</span><span class="op">()</span> <span class="op">{</span></span>
+<span>    RemoteControl remote <span class="op">=</span> <span class="kw">new</span> <span class="fu">RemoteControl</span><span class="op">();</span></span>
+<span>    Light light <span class="op">=</span> <span class="kw">new</span> <span class="fu">Light</span><span class="op">(</span><span class="st">&quot;Living Room&quot;</span><span class="op">);</span></span>
+<span>    TV tv <span class="op">=</span> <span class="kw">new</span> <span class="fu">TV</span><span class="op">();</span></span>
+<span></span>
+<span>    remote<span class="op">.</span><span class="fu">setCommand</span><span class="op">(</span><span class="dv">0</span><span class="op">,</span> <span class="kw">new</span> <span class="fu">LightOnCommand</span><span class="op">(</span>light<span class="op">),</span> <span class="kw">new</span> <span class="fu">LightOffCommand</span><span class="op">(</span>light<span class="op">));</span></span>
+<span>    remote<span class="op">.</span><span class="fu">setCommand</span><span class="op">(</span><span class="dv">1</span><span class="op">,</span> <span class="kw">new</span> <span class="fu">TVOnCommand</span><span class="op">(</span>tv<span class="op">),</span> <span class="kw">new</span> <span class="fu">TVOffCommand</span><span class="op">(</span>tv<span class="op">));</span></span>
+<span></span>
+<span>    remote<span class="op">.</span><span class="fu">onButtonPushed</span><span class="op">(</span><span class="dv">0</span><span class="op">);</span>  <span class="co">// Light on</span></span>
+<span>    remote<span class="op">.</span><span class="fu">offButtonPushed</span><span class="op">(</span><span class="dv">0</span><span class="op">);</span> <span class="co">// Light off</span></span>
+<span>    remote<span class="op">.</span><span class="fu">undoButtonPushed</span><span class="op">();</span> <span class="co">// Light on</span></span>
+<span></span>
+<span>    remote<span class="op">.</span><span class="fu">onButtonPushed</span><span class="op">(</span><span class="dv">1</span><span class="op">);</span>  <span class="co">// TV on</span></span>
+<span>    remote<span class="op">.</span><span class="fu">undoButtonPushed</span><span class="op">();</span> <span class="co">// TV off</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">interface</span> Command <span class="op">{</span></span>
+<span>    <span class="dt">void</span> <span class="fu">execute</span><span class="op">();</span></span>
+<span>    <span class="dt">void</span> <span class="fu">undo</span><span class="op">();</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> LightOnCommand <span class="kw">implements</span> Command <span class="op">{</span></span>
+<span>    <span class="dt">void</span> <span class="fu">execute</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        light<span class="op">.</span><span class="fu">switchOn</span><span class="op">();</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="dt">void</span> <span class="fu">undo</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        light<span class="op">.</span><span class="fu">switchOff</span><span class="op">();</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="dt">void</span> <span class="fu">onButtonPushed</span><span class="op">(</span><span class="dt">int</span> slot<span class="op">)</span> <span class="op">{</span></span>
+<span>    Command command <span class="op">=</span> onCommands<span class="op">[</span>slot<span class="op">];</span></span>
+<span>    command<span class="op">.</span><span class="fu">execute</span><span class="op">();</span></span>
+<span>    undoCommand <span class="op">=</span> command<span class="op">;</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="dt">void</span> <span class="fu">undoButtonPushed</span><span class="op">()</span> <span class="op">{</span></span>
+<span>    undoCommand<span class="op">.</span><span class="fu">undo</span><span class="op">();</span></span>
+<span><span class="op">}</span></span></code></pre></template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">public</span> <span class="kw">class</span> Main <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">static</span> <span class="dt">void</span> <span class="fu">main</span><span class="op">(</span><span class="bu">String</span><span class="op">[]</span> args<span class="op">)</span> <span class="op">{</span></span>
+<span>        RemoteControl remote <span class="op">=</span> <span class="kw">new</span> <span class="fu">RemoteControl</span><span class="op">();</span></span>
+<span>        Light light <span class="op">=</span> <span class="kw">new</span> <span class="fu">Light</span><span class="op">(</span><span class="st">&quot;Living Room&quot;</span><span class="op">);</span></span>
+<span>        TV tv <span class="op">=</span> <span class="kw">new</span> <span class="fu">TV</span><span class="op">();</span></span>
+<span></span>
+<span>        remote<span class="op">.</span><span class="fu">setCommand</span><span class="op">(</span><span class="dv">0</span><span class="op">,</span> <span class="kw">new</span> <span class="fu">LightOnCommand</span><span class="op">(</span>light<span class="op">),</span> <span class="kw">new</span> <span class="fu">LightOffCommand</span><span class="op">(</span>light<span class="op">));</span></span>
+<span>        remote<span class="op">.</span><span class="fu">setCommand</span><span class="op">(</span><span class="dv">1</span><span class="op">,</span> <span class="kw">new</span> <span class="fu">TVOnCommand</span><span class="op">(</span>tv<span class="op">),</span> <span class="kw">new</span> <span class="fu">TVOffCommand</span><span class="op">(</span>tv<span class="op">));</span></span>
+<span></span>
+<span>        remote<span class="op">.</span><span class="fu">onButtonPushed</span><span class="op">(</span><span class="dv">0</span><span class="op">);</span>  <span class="co">// Light on</span></span>
+<span>        remote<span class="op">.</span><span class="fu">offButtonPushed</span><span class="op">(</span><span class="dv">0</span><span class="op">);</span> <span class="co">// Light off</span></span>
+<span>        remote<span class="op">.</span><span class="fu">undoButtonPushed</span><span class="op">();</span> <span class="co">// Light on</span></span>
+<span></span>
+<span>        remote<span class="op">.</span><span class="fu">onButtonPushed</span><span class="op">(</span><span class="dv">1</span><span class="op">);</span>  <span class="co">// TV on</span></span>
+<span>        remote<span class="op">.</span><span class="fu">undoButtonPushed</span><span class="op">();</span> <span class="co">// TV off</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">interface</span> Command <span class="op">{</span></span>
+<span>    <span class="dt">void</span> <span class="fu">execute</span><span class="op">();</span></span>
+<span>    <span class="dt">void</span> <span class="fu">undo</span><span class="op">();</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> Light <span class="op">{</span> <span class="co">// receiver (vendor class)</span></span>
+<span>    <span class="kw">private</span> <span class="dt">final</span> <span class="bu">String</span> name<span class="op">;</span></span>
+<span></span>
+<span>    <span class="fu">Light</span><span class="op">(</span><span class="bu">String</span> name<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="kw">this</span><span class="op">.</span><span class="fu">name</span> <span class="op">=</span> name<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="dt">void</span> <span class="fu">switchOn</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span>name <span class="op">+</span> <span class="st">&quot; light is on&quot;</span><span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="dt">void</span> <span class="fu">switchOff</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span>name <span class="op">+</span> <span class="st">&quot; light is off&quot;</span><span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> LightOnCommand <span class="kw">implements</span> Command <span class="op">{</span> <span class="co">// concrete command</span></span>
+<span>    <span class="kw">private</span> <span class="dt">final</span> Light light<span class="op">;</span></span>
+<span></span>
+<span>    <span class="fu">LightOnCommand</span><span class="op">(</span>Light light<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="kw">this</span><span class="op">.</span><span class="fu">light</span> <span class="op">=</span> light<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">execute</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        light<span class="op">.</span><span class="fu">switchOn</span><span class="op">();</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">undo</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        light<span class="op">.</span><span class="fu">switchOff</span><span class="op">();</span></span>
+<span>    <span class="op">}</span> <span class="co">// the inverse action</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> NoCommand <span class="kw">implements</span> Command <span class="op">{</span> <span class="co">// null object: no null checks</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">execute</span><span class="op">()</span> <span class="op">{</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">undo</span><span class="op">()</span> <span class="op">{</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> RemoteControl <span class="op">{</span> <span class="co">// invoker: never names Light or TV</span></span>
+<span>    <span class="kw">private</span> <span class="dt">final</span> Command<span class="op">[]</span> onCommands <span class="op">=</span> <span class="kw">new</span> Command<span class="op">[</span><span class="dv">2</span><span class="op">],</span> offCommands <span class="op">=</span> <span class="kw">new</span> Command<span class="op">[</span><span class="dv">2</span><span class="op">];</span></span>
+<span>    <span class="kw">private</span> Command undoCommand <span class="op">=</span> <span class="kw">new</span> <span class="fu">NoCommand</span><span class="op">();</span></span>
+<span></span>
+<span>    <span class="fu">RemoteControl</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">2</span><span class="op">;</span> i<span class="op">++)</span> onCommands<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> offCommands<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> undoCommand<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="dt">void</span> <span class="fu">setCommand</span><span class="op">(</span><span class="dt">int</span> slot<span class="op">,</span> Command on<span class="op">,</span> Command off<span class="op">)</span> <span class="op">{</span></span>
+<span>        onCommands<span class="op">[</span>slot<span class="op">]</span> <span class="op">=</span> on<span class="op">;</span></span>
+<span>        offCommands<span class="op">[</span>slot<span class="op">]</span> <span class="op">=</span> off<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="dt">void</span> <span class="fu">onButtonPushed</span><span class="op">(</span><span class="dt">int</span> slot<span class="op">)</span> <span class="op">{</span></span>
+<span>        onCommands<span class="op">[</span>slot<span class="op">].</span><span class="fu">execute</span><span class="op">();</span></span>
+<span>        undoCommand <span class="op">=</span> onCommands<span class="op">[</span>slot<span class="op">];</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="dt">void</span> <span class="fu">offButtonPushed</span><span class="op">(</span><span class="dt">int</span> slot<span class="op">)</span> <span class="op">{</span></span>
+<span>        offCommands<span class="op">[</span>slot<span class="op">].</span><span class="fu">execute</span><span class="op">();</span></span>
+<span>        undoCommand <span class="op">=</span> offCommands<span class="op">[</span>slot<span class="op">];</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="dt">void</span> <span class="fu">undoButtonPushed</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        undoCommand<span class="op">.</span><span class="fu">undo</span><span class="op">();</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> LightOffCommand <span class="kw">implements</span> Command <span class="op">{</span> <span class="co">// concrete command</span></span>
+<span>    <span class="kw">private</span> <span class="dt">final</span> Light light<span class="op">;</span></span>
+<span></span>
+<span>    <span class="fu">LightOffCommand</span><span class="op">(</span>Light light<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="kw">this</span><span class="op">.</span><span class="fu">light</span> <span class="op">=</span> light<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">execute</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        light<span class="op">.</span><span class="fu">switchOff</span><span class="op">();</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">undo</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        light<span class="op">.</span><span class="fu">switchOn</span><span class="op">();</span></span>
+<span>    <span class="op">}</span> <span class="co">// the inverse action</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> TV <span class="op">{</span></span>
+<span>    <span class="dt">void</span> <span class="fu">switchOn</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span><span class="st">&quot;TV on&quot;</span><span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="dt">void</span> <span class="fu">switchOff</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span><span class="st">&quot;TV off&quot;</span><span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> TVOnCommand <span class="kw">implements</span> Command <span class="op">{</span> <span class="co">// concrete command</span></span>
+<span>    <span class="kw">private</span> <span class="dt">final</span> TV tv<span class="op">;</span></span>
+<span></span>
+<span>    <span class="fu">TVOnCommand</span><span class="op">(</span>TV tv<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="kw">this</span><span class="op">.</span><span class="fu">tv</span> <span class="op">=</span> tv<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">execute</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        tv<span class="op">.</span><span class="fu">switchOn</span><span class="op">();</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">undo</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        tv<span class="op">.</span><span class="fu">switchOff</span><span class="op">();</span></span>
+<span>    <span class="op">}</span> <span class="co">// the inverse action</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> TVOffCommand <span class="kw">implements</span> Command <span class="op">{</span> <span class="co">// concrete command</span></span>
+<span>    <span class="kw">private</span> <span class="dt">final</span> TV tv<span class="op">;</span></span>
+<span></span>
+<span>    <span class="fu">TVOffCommand</span><span class="op">(</span>TV tv<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="kw">this</span><span class="op">.</span><span class="fu">tv</span> <span class="op">=</span> tv<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">execute</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        tv<span class="op">.</span><span class="fu">switchOff</span><span class="op">();</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">undo</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        tv<span class="op">.</span><span class="fu">switchOn</span><span class="op">();</span></span>
+<span>    <span class="op">}</span> <span class="co">// the inverse action</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<p><code>LightOffCommand</code>, <code>TVOnCommand</code> and <code>TVOffCommand</code> follow the same shape. <strong>How undo works:</strong> each button press remembers the command it just ran in <code>undoCommand</code>; UNDO calls that command's <code>undo()</code>, which does the opposite action. This stores one <code>undoCommand</code>, so one level of undo; a stack of executed commands gives multi-level undo.</p>
+<p><strong>Undo that needs state</strong> (code p.6). Sometimes "the opposite" depends on what things were like before. A ceiling fan has speeds HIGH, MEDIUM and LOW; undoing "off" must restore the <em>previous</em> speed. So <code>CeilingFanOffCommand.execute()</code> saves <code>prevSpeed = fan.getSpeed()</code> before <code>fan.off()</code>, and <code>undo()</code> restores HIGH, MEDIUM or LOW from it. The general solution is <strong>Memento</strong>: an opaque snapshot of the receiver's state kept by the command ("opaque" means the command stores it but does not look inside).</p>
+<p><strong>Macro commands</strong> (code p.9–13). A macro is one button that runs several commands ("party mode": lights down, TV on). <code>MacroCommand implements Command</code> holds a <code>Command[]</code>; <code>execute()</code> runs them in order and <code>undo()</code> runs their <code>undo()</code> in reverse. A command made of commands is Composite (lecture H).</p>
+</details><details class="reading-section"><summary><h3 id="the-cd-player-a-reusable-button-s17">The CD player: a reusable Button (s.17)</h3></summary><figure class="cd-demo">
+  <div class="cd-deck">
+    <div class="cd-tray" aria-hidden="true">
+      <div class="cd-disc"><span>STEREO</span></div>
+    </div>
+    <div class="cd-panel">
+      <div class="cd-display" aria-hidden="true">
+        <div>TRACK 01 <span class="cd-state">STOP</span></div>
+        <div class="cd-clock">00:00</div>
+        <div class="cd-meter"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="cd-keys">
+        <button type="button" data-action="play" aria-label="Play CD">▶</button>
+        <button type="button" data-action="stop" aria-label="Stop CD">■</button>
+      </div>
+    </div>
+  </div>
+  <div class="cd-path">
+    <div><small>Button</small><code>press()</code></div>
+    <div><small class="cd-command">Command</small><code>execute()</code></div>
+    <div><small>CDPlayer</small><code class="cd-method">—</code></div>
+  </div>
+  <div class="cd-trace">
+    <code class="cd-line"></code>
+    <p class="cd-explain"></p>
+  </div>
+  <div class="cd-options">
+    <button type="button" class="cd-auto">Pause demo</button>
+    <label>Reassign the same button
+      <select aria-label="Command for the programmable button">
+        <option value="play">PlayCommand</option>
+        <option value="stop">StopCommand</option>
+      </select>
+    </label>
+    <button type="button" class="cd-test">Press</button>
+  </div>
+  <figcaption>Change the command, then press the same button again. Its <code>press()</code> method always calls <code>command.execute()</code>.</figcaption>
+</figure>
+
+<p>The remote showed Command for one device family. This section shows the payoff for <strong>reuse</strong>: a <code>Button</code> class that knows only the <code>Command</code> interface can be reused for any device, because what it does is decided by the command it is given. The same idea builds a UI toolkit: a menu item and a toolbar button can share one <code>PasteCommand</code>, so "paste" is written once.</p>
+<figure class="diagram"><img src="fig/e1b2659c3feda0.svg" width="471" height="676" alt="Worked diagram for the section above"><a href="fig/e1b2659c3feda0.svg">Open full-size diagram ↗</a></figure>
+<p><strong>Read the diagram.</strong> Each <code>Button</code> holds one <code>Command</code>. The dashed arrows show that <code>PlayCommand</code> and <code>StopCommand</code> implement that interface. Both refer to the same <code>CDPlayer</code> in this example. The button never needs to know which device it controls.</p>
+<div class="sourceCode"><template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">interface</span> Command <span class="op">{</span></span>
+<span>    <span class="dt">void</span> <span class="fu">execute</span><span class="op">();</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> <span class="bu">Button</span> <span class="op">{</span></span>
+<span>    Command command<span class="op">;</span></span>
+<span></span>
+<span>    <span class="dt">void</span> <span class="fu">press</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        command<span class="op">.</span><span class="fu">execute</span><span class="op">();</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span>CDPlayer player <span class="op">=</span> <span class="kw">new</span> <span class="fu">CDPlayer</span><span class="op">();</span></span>
+<span>Command play <span class="op">=</span> <span class="op">()</span> <span class="op">-&gt;</span> player<span class="op">.</span><span class="fu">play</span><span class="op">();</span></span>
+<span>Command stop <span class="op">=</span> <span class="op">()</span> <span class="op">-&gt;</span> player<span class="op">.</span><span class="fu">stop</span><span class="op">();</span></span>
+<span></span>
+<span><span class="kw">new</span> <span class="bu">Button</span><span class="op">(</span>play<span class="op">).</span><span class="fu">press</span><span class="op">();</span></span>
+<span><span class="kw">new</span> <span class="bu">Button</span><span class="op">(</span>stop<span class="op">).</span><span class="fu">press</span><span class="op">();</span></span></code></pre></template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">public</span> <span class="kw">class</span> Main <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">static</span> <span class="dt">void</span> <span class="fu">main</span><span class="op">(</span><span class="bu">String</span><span class="op">[]</span> args<span class="op">)</span> <span class="kw">throws</span> <span class="bu">Exception</span> <span class="op">{</span></span>
+<span>        CDPlayer player <span class="op">=</span> <span class="kw">new</span> <span class="fu">CDPlayer</span><span class="op">();</span></span>
+<span>        <span class="bu">Button</span> play <span class="op">=</span> <span class="kw">new</span> <span class="bu">Button</span><span class="op">(</span><span class="kw">new</span> <span class="fu">PlayCommand</span><span class="op">(</span>player<span class="op">));</span></span>
+<span>        <span class="bu">Button</span> stop <span class="op">=</span> <span class="kw">new</span> <span class="bu">Button</span><span class="op">(</span><span class="kw">new</span> <span class="fu">StopCommand</span><span class="op">(</span>player<span class="op">));</span></span>
+<span></span>
+<span>        play<span class="op">.</span><span class="fu">press</span><span class="op">();</span></span>
+<span>        stop<span class="op">.</span><span class="fu">press</span><span class="op">();</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">interface</span> Command <span class="op">{</span></span>
+<span>    <span class="dt">void</span> <span class="fu">execute</span><span class="op">();</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> CDPlayer <span class="op">{</span></span>
+<span>    <span class="dt">void</span> <span class="fu">play</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span><span class="st">&quot;Playing&quot;</span><span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="dt">void</span> <span class="fu">stop</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span><span class="st">&quot;Stopped&quot;</span><span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> PlayCommand <span class="kw">implements</span> Command <span class="op">{</span></span>
+<span>    <span class="kw">private</span> <span class="dt">final</span> CDPlayer player<span class="op">;</span></span>
+<span></span>
+<span>    <span class="fu">PlayCommand</span><span class="op">(</span>CDPlayer player<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="kw">this</span><span class="op">.</span><span class="fu">player</span> <span class="op">=</span> player<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">execute</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        player<span class="op">.</span><span class="fu">play</span><span class="op">();</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> StopCommand <span class="kw">implements</span> Command <span class="op">{</span> <span class="co">// same shape, calls player.stop()</span></span>
+<span>    <span class="kw">private</span> <span class="dt">final</span> CDPlayer player<span class="op">;</span></span>
+<span></span>
+<span>    <span class="fu">StopCommand</span><span class="op">(</span>CDPlayer player<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="kw">this</span><span class="op">.</span><span class="fu">player</span> <span class="op">=</span> player<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">execute</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        player<span class="op">.</span><span class="fu">stop</span><span class="op">();</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> <span class="bu">Button</span> <span class="op">{</span> <span class="co">// no reference to CDPlayer</span></span>
+<span>    <span class="kw">private</span> <span class="dt">final</span> Command command<span class="op">;</span></span>
+<span></span>
+<span>    <span class="bu">Button</span><span class="op">(</span>Command command<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="kw">this</span><span class="op">.</span><span class="fu">command</span> <span class="op">=</span> command<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="dt">void</span> <span class="fu">press</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        command<span class="op">.</span><span class="fu">execute</span><span class="op">();</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<p>Takeaway: one <code>Button</code> class, two behaviours. Without Command you would need <code>PlayButton</code> and <code>StopButton</code> subclasses, each tied to <code>CDPlayer</code>.</p>
+</details><details class="reading-section"><summary><h3 id="consequences-and-implementation-issues-s1516">Consequences and implementation issues (s.15–16)</h3></summary>
+<p>Every pattern trades something. Here is what Command gives you and what you must decide when you build it.</p>
+<p><strong>Consequences:</strong></p>
+<ol type="1">
+<li><strong>Decoupling</strong>: the invoker is decoupled from the object that performs the operation. The remote can be shipped before the devices exist.</li>
+<li><strong>Commands are first-class objects</strong>: they can be stored, passed, queued and logged like any other object.</li>
+<li><strong>Composite commands</strong>: commands can be grouped into macros.</li>
+<li><strong>Easy to add commands</strong>: a new command is a new class; no existing class changes (open-closed).</li>
+</ol>
+<p><strong>Implementation issues:</strong></p>
+<ul>
+<li><strong>How intelligent should a command be?</strong> A <em>dumb</em> command delegates fully to the receiver. A <em>smart</em> one does work itself, which risks duplicating domain logic that belongs in the receiver.</li>
+<li><strong>Error accumulation in undo/redo.</strong> Undoing and redoing many times can drift away from the true state if each step is slightly lossy. Undo must give back exactly the original state.</li>
+<li><strong>Undo may need the receiver's earlier state</strong> stored in the command (the fan example). Use Memento for this.</li>
+</ul>
+</details><details class="reading-section"><summary><h3 id="replace-conditional-dispatcher-with-command-kerievsky">Replace Conditional Dispatcher with Command (Kerievsky)</h3></summary><figure class="book-source"><a href="https://uol.primo.exlibrisgroup.com/nde/fulldisplay?vid=353UOL_INST:353UOL_NDE1&amp;docid=alma991000443509703496&amp;context=L&amp;lang=en" target="_blank" rel="noopener"><img loading="lazy" src="books/kerievsky.jpg" alt="Open Refactoring to Patterns ↗"></a><figcaption><b><a href="https://uol.primo.exlibrisgroup.com/nde/fulldisplay?vid=353UOL_INST:353UOL_NDE1&amp;docid=alma991000443509703496&amp;context=L&amp;lang=en" target="_blank" rel="noopener">Refactoring to Patterns ↗</a></b><span>Joshua Kerievsky</span>Replace each branch of a long conditional with a command, or give each way of creating an object a clear name.<small>UL Library · Print · 005.16 KER </small></figcaption></figure>
+<p>A <strong>conditional dispatcher</strong> is a method that decides what to do by checking a name in a long <code>if/else</code> chain. This refactoring (from Kerievsky's <em>Refactoring to Patterns</em>) replaces the chain with command objects. It is the same idea as the remote: the caller looks up an object and calls <code>execute()</code> instead of knowing every case.</p>
+<p><strong>Before · one method knows every action</strong></p>
+<p>Follow <code>NEW_WORKSHOP</code> through this simplified version of 23/24 Q3c. A list stands in for the repository, and strings stand in for XML responses. The extra actions show how the chain grows.</p>
+<div class="sourceCode"><template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="bu">String</span> <span class="fu">dispatch</span><span class="op">(</span><span class="bu">String</span> action<span class="op">,</span> <span class="bu">String</span> name<span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="cf">if</span> <span class="op">(</span>action<span class="op">.</span><span class="fu">equals</span><span class="op">(</span><span class="st">&quot;NEW_WORKSHOP&quot;</span><span class="op">))</span> <span class="op">{</span></span>
+<span>        catalog<span class="op">.</span><span class="fu">add</span><span class="op">(</span>name<span class="op">);</span></span>
+<span>        <span class="cf">return</span> catalog<span class="op">.</span><span class="fu">toString</span><span class="op">();</span></span>
+<span>    <span class="op">}</span> <span class="cf">else</span> <span class="cf">if</span> <span class="op">(</span>action<span class="op">.</span><span class="fu">equals</span><span class="op">(</span><span class="st">&quot;ALL_WORKSHOPS&quot;</span><span class="op">))</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> catalog<span class="op">.</span><span class="fu">toString</span><span class="op">();</span></span>
+<span>    <span class="op">}</span> <span class="cf">else</span> <span class="cf">if</span> <span class="op">(</span>action<span class="op">.</span><span class="fu">equals</span><span class="op">(</span><span class="st">&quot;FIND_WORKSHOP&quot;</span><span class="op">))</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> catalog<span class="op">.</span><span class="fu">contains</span><span class="op">(</span>name<span class="op">)</span> <span class="op">?</span> name <span class="op">:</span> <span class="st">&quot;Missing&quot;</span><span class="op">;</span></span>
+<span>    <span class="op">}</span> <span class="cf">else</span> <span class="cf">if</span> <span class="op">(</span>action<span class="op">.</span><span class="fu">equals</span><span class="op">(</span><span class="st">&quot;DELETE_WORKSHOP&quot;</span><span class="op">))</span> <span class="op">{</span></span>
+<span>        catalog<span class="op">.</span><span class="fu">remove</span><span class="op">(</span>name<span class="op">);</span></span>
+<span>        <span class="cf">return</span> catalog<span class="op">.</span><span class="fu">toString</span><span class="op">();</span></span>
+<span>    <span class="op">}</span> <span class="cf">else</span> <span class="cf">if</span> <span class="op">(</span>action<span class="op">.</span><span class="fu">equals</span><span class="op">(</span><span class="st">&quot;COUNT_WORKSHOPS&quot;</span><span class="op">))</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> <span class="st">&quot;Total: &quot;</span> <span class="op">+</span> catalog<span class="op">.</span><span class="fu">size</span><span class="op">();</span></span>
+<span>    <span class="op">}</span></span>
+<span>    <span class="cf">return</span> <span class="st">&quot;Unknown action&quot;</span><span class="op">;</span></span>
+<span><span class="op">}</span></span></code></pre></template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">import</span> <span class="im">java</span><span class="op">.</span><span class="im">util</span><span class="op">.*;</span></span>
+<span></span>
+<span><span class="kw">public</span> <span class="kw">class</span> Main <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">static</span> <span class="dt">void</span> <span class="fu">main</span><span class="op">(</span><span class="bu">String</span><span class="op">[]</span> args<span class="op">)</span> <span class="kw">throws</span> <span class="bu">Exception</span> <span class="op">{</span></span>
+<span>        CatalogApp app <span class="op">=</span> <span class="kw">new</span> <span class="fu">CatalogApp</span><span class="op">();</span></span>
+<span>        <span class="cf">for</span> <span class="op">(</span><span class="bu">String</span> action <span class="op">:</span> <span class="bu">List</span><span class="op">.</span><span class="fu">of</span><span class="op">(</span><span class="st">&quot;NEW_WORKSHOP&quot;</span><span class="op">,</span> <span class="st">&quot;ALL_WORKSHOPS&quot;</span><span class="op">,</span> <span class="st">&quot;FIND_WORKSHOP&quot;</span><span class="op">,</span></span>
+<span>                 <span class="st">&quot;COUNT_WORKSHOPS&quot;</span><span class="op">,</span> <span class="st">&quot;DELETE_WORKSHOP&quot;</span><span class="op">,</span> <span class="st">&quot;UNKNOWN&quot;</span><span class="op">))</span> <span class="op">{</span></span>
+<span>            <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span>action <span class="op">+</span> <span class="st">&quot; -&gt; &quot;</span></span>
+<span>                <span class="op">+</span> app<span class="op">.</span><span class="fu">executeActionAndGetResponse</span><span class="op">(</span>action<span class="op">,</span> <span class="bu">Map</span><span class="op">.</span><span class="fu">of</span><span class="op">(</span><span class="st">&quot;name&quot;</span><span class="op">,</span> <span class="st">&quot;Design&quot;</span><span class="op">)));</span></span>
+<span>        <span class="op">}</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> CatalogApp <span class="op">{</span></span>
+<span>    <span class="dt">final</span> <span class="bu">List</span><span class="op">&lt;</span><span class="bu">String</span><span class="op">&gt;</span> catalog <span class="op">=</span> <span class="kw">new</span> <span class="bu">ArrayList</span><span class="op">&lt;&gt;();</span></span>
+<span></span>
+<span>    <span class="bu">String</span> <span class="fu">executeActionAndGetResponse</span><span class="op">(</span></span>
+<span>        <span class="bu">String</span> actionName<span class="op">,</span> <span class="bu">Map</span><span class="op">&lt;</span><span class="bu">String</span><span class="op">,</span> <span class="bu">String</span><span class="op">&gt;</span> parameters<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="bu">String</span> name <span class="op">=</span> parameters<span class="op">.</span><span class="fu">get</span><span class="op">(</span><span class="st">&quot;name&quot;</span><span class="op">);</span></span>
+<span>        <span class="cf">if</span> <span class="op">(</span><span class="st">&quot;NEW_WORKSHOP&quot;</span><span class="op">.</span><span class="fu">equals</span><span class="op">(</span>actionName<span class="op">))</span> <span class="op">{</span></span>
+<span>            catalog<span class="op">.</span><span class="fu">add</span><span class="op">(</span>name<span class="op">);</span></span>
+<span>            <span class="cf">return</span> catalog<span class="op">.</span><span class="fu">toString</span><span class="op">();</span></span>
+<span>        <span class="op">}</span> <span class="cf">else</span> <span class="cf">if</span> <span class="op">(</span><span class="st">&quot;ALL_WORKSHOPS&quot;</span><span class="op">.</span><span class="fu">equals</span><span class="op">(</span>actionName<span class="op">))</span> <span class="op">{</span></span>
+<span>            <span class="cf">return</span> catalog<span class="op">.</span><span class="fu">toString</span><span class="op">();</span></span>
+<span>        <span class="op">}</span> <span class="cf">else</span> <span class="cf">if</span> <span class="op">(</span><span class="st">&quot;FIND_WORKSHOP&quot;</span><span class="op">.</span><span class="fu">equals</span><span class="op">(</span>actionName<span class="op">))</span> <span class="op">{</span></span>
+<span>            <span class="cf">return</span> catalog<span class="op">.</span><span class="fu">contains</span><span class="op">(</span>name<span class="op">)</span> <span class="op">?</span> name <span class="op">:</span> <span class="st">&quot;Missing&quot;</span><span class="op">;</span></span>
+<span>        <span class="op">}</span> <span class="cf">else</span> <span class="cf">if</span> <span class="op">(</span><span class="st">&quot;DELETE_WORKSHOP&quot;</span><span class="op">.</span><span class="fu">equals</span><span class="op">(</span>actionName<span class="op">))</span> <span class="op">{</span></span>
+<span>            catalog<span class="op">.</span><span class="fu">remove</span><span class="op">(</span>name<span class="op">);</span></span>
+<span>            <span class="cf">return</span> catalog<span class="op">.</span><span class="fu">toString</span><span class="op">();</span></span>
+<span>        <span class="op">}</span> <span class="cf">else</span> <span class="cf">if</span> <span class="op">(</span><span class="st">&quot;COUNT_WORKSHOPS&quot;</span><span class="op">.</span><span class="fu">equals</span><span class="op">(</span>actionName<span class="op">))</span> <span class="op">{</span></span>
+<span>            <span class="cf">return</span> <span class="st">&quot;Total: &quot;</span> <span class="op">+</span> catalog<span class="op">.</span><span class="fu">size</span><span class="op">();</span></span>
+<span>        <span class="op">}</span></span>
+<span>        <span class="cf">return</span> <span class="st">&quot;Unknown action&quot;</span><span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<p><strong>Why this hurts.</strong> Adding <code>RENAME_WORKSHOP</code> means editing the dispatcher again. Even a change to how we display the list touches the same method that deletes workshops.</p>
+<p><strong>After · one command per action</strong></p>
+<ol type="1">
+<li>Move each branch into its own handler’s <code>execute()</code>.</li>
+<li>Register each name once in the constructor.</li>
+<li>Look up the handler and run it. An unknown name still returns “Unknown action”.</li>
+</ol>
+<figure class="diagram"><img src="fig/55a85897daf0ac.svg" width="444" height="387" alt="Worked diagram for the section above"><a href="fig/55a85897daf0ac.svg">Open full-size diagram ↗</a></figure>
+<div class="sourceCode"><template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="co">// Register one command per action.</span></span>
+<span>handlers<span class="op">.</span><span class="fu">put</span><span class="op">(</span><span class="st">&quot;NEW_WORKSHOP&quot;</span><span class="op">,</span> <span class="kw">new</span> <span class="fu">NewWorkshopHandler</span><span class="op">(</span><span class="kw">this</span><span class="op">));</span></span>
+<span>handlers<span class="op">.</span><span class="fu">put</span><span class="op">(</span><span class="st">&quot;ALL_WORKSHOPS&quot;</span><span class="op">,</span> <span class="kw">new</span> <span class="fu">AllWorkshopsHandler</span><span class="op">(</span><span class="kw">this</span><span class="op">));</span></span>
+<span><span class="co">// Register Find, Delete and Count the same way.</span></span>
+<span></span>
+<span><span class="bu">String</span> <span class="fu">dispatch</span><span class="op">(</span><span class="bu">String</span> action<span class="op">,</span> <span class="bu">Map</span> parameters<span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="bu">Handler</span> handler <span class="op">=</span> handlers<span class="op">.</span><span class="fu">get</span><span class="op">(</span>action<span class="op">);</span></span>
+<span>    <span class="cf">if</span> <span class="op">(</span>handler <span class="op">==</span> <span class="kw">null</span><span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> <span class="st">&quot;Unknown action&quot;</span><span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span>    <span class="cf">return</span> handler<span class="op">.</span><span class="fu">execute</span><span class="op">(</span>parameters<span class="op">);</span></span>
+<span><span class="op">}</span></span></code></pre></template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">import</span> <span class="im">java</span><span class="op">.</span><span class="im">util</span><span class="op">.*;</span></span>
+<span></span>
+<span><span class="kw">public</span> <span class="kw">class</span> Main <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">static</span> <span class="dt">void</span> <span class="fu">main</span><span class="op">(</span><span class="bu">String</span><span class="op">[]</span> args<span class="op">)</span> <span class="kw">throws</span> <span class="bu">Exception</span> <span class="op">{</span></span>
+<span>        CatalogApp app <span class="op">=</span> <span class="kw">new</span> <span class="fu">CatalogApp</span><span class="op">();</span></span>
+<span>        <span class="cf">for</span> <span class="op">(</span><span class="bu">String</span> action <span class="op">:</span> <span class="bu">List</span><span class="op">.</span><span class="fu">of</span><span class="op">(</span><span class="st">&quot;NEW_WORKSHOP&quot;</span><span class="op">,</span> <span class="st">&quot;ALL_WORKSHOPS&quot;</span><span class="op">,</span> <span class="st">&quot;FIND_WORKSHOP&quot;</span><span class="op">,</span></span>
+<span>                 <span class="st">&quot;COUNT_WORKSHOPS&quot;</span><span class="op">,</span> <span class="st">&quot;DELETE_WORKSHOP&quot;</span><span class="op">,</span> <span class="st">&quot;UNKNOWN&quot;</span><span class="op">))</span> <span class="op">{</span></span>
+<span>            <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span>action <span class="op">+</span> <span class="st">&quot; -&gt; &quot;</span></span>
+<span>                <span class="op">+</span> app<span class="op">.</span><span class="fu">executeActionAndGetResponse</span><span class="op">(</span>action<span class="op">,</span> <span class="bu">Map</span><span class="op">.</span><span class="fu">of</span><span class="op">(</span><span class="st">&quot;name&quot;</span><span class="op">,</span> <span class="st">&quot;Design&quot;</span><span class="op">)));</span></span>
+<span>        <span class="op">}</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> CatalogApp <span class="op">{</span></span>
+<span>    <span class="dt">final</span> <span class="bu">List</span><span class="op">&lt;</span><span class="bu">String</span><span class="op">&gt;</span> catalog <span class="op">=</span> <span class="kw">new</span> <span class="bu">ArrayList</span><span class="op">&lt;&gt;();</span></span>
+<span>    <span class="kw">private</span> <span class="dt">final</span> <span class="bu">Map</span><span class="op">&lt;</span><span class="bu">String</span><span class="op">,</span> <span class="bu">Handler</span><span class="op">&gt;</span> handlers <span class="op">=</span> <span class="kw">new</span> <span class="bu">HashMap</span><span class="op">&lt;&gt;();</span></span>
+<span></span>
+<span>    <span class="fu">CatalogApp</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        handlers<span class="op">.</span><span class="fu">put</span><span class="op">(</span><span class="st">&quot;NEW_WORKSHOP&quot;</span><span class="op">,</span> <span class="kw">new</span> <span class="fu">NewWorkshopHandler</span><span class="op">(</span><span class="kw">this</span><span class="op">));</span></span>
+<span>        handlers<span class="op">.</span><span class="fu">put</span><span class="op">(</span><span class="st">&quot;ALL_WORKSHOPS&quot;</span><span class="op">,</span> <span class="kw">new</span> <span class="fu">AllWorkshopsHandler</span><span class="op">(</span><span class="kw">this</span><span class="op">));</span></span>
+<span>        handlers<span class="op">.</span><span class="fu">put</span><span class="op">(</span><span class="st">&quot;FIND_WORKSHOP&quot;</span><span class="op">,</span> <span class="kw">new</span> <span class="fu">FindWorkshopHandler</span><span class="op">(</span><span class="kw">this</span><span class="op">));</span></span>
+<span>        handlers<span class="op">.</span><span class="fu">put</span><span class="op">(</span><span class="st">&quot;DELETE_WORKSHOP&quot;</span><span class="op">,</span> <span class="kw">new</span> <span class="fu">DeleteWorkshopHandler</span><span class="op">(</span><span class="kw">this</span><span class="op">));</span></span>
+<span>        handlers<span class="op">.</span><span class="fu">put</span><span class="op">(</span><span class="st">&quot;COUNT_WORKSHOPS&quot;</span><span class="op">,</span> <span class="kw">new</span> <span class="fu">CountWorkshopsHandler</span><span class="op">(</span><span class="kw">this</span><span class="op">));</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="bu">String</span> <span class="fu">executeActionAndGetResponse</span><span class="op">(</span></span>
+<span>        <span class="bu">String</span> actionName<span class="op">,</span> <span class="bu">Map</span><span class="op">&lt;</span><span class="bu">String</span><span class="op">,</span> <span class="bu">String</span><span class="op">&gt;</span> parameters<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="bu">Handler</span> handler <span class="op">=</span> handlers<span class="op">.</span><span class="fu">get</span><span class="op">(</span>actionName<span class="op">);</span></span>
+<span>        <span class="cf">if</span> <span class="op">(</span>handler <span class="op">==</span> <span class="kw">null</span><span class="op">)</span> <span class="op">{</span></span>
+<span>            <span class="cf">return</span> <span class="st">&quot;Unknown action&quot;</span><span class="op">;</span></span>
+<span>        <span class="op">}</span></span>
+<span>        <span class="cf">return</span> handler<span class="op">.</span><span class="fu">execute</span><span class="op">(</span>parameters<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">abstract</span> <span class="kw">class</span> <span class="bu">Handler</span> <span class="op">{</span></span>
+<span>    <span class="kw">protected</span> <span class="dt">final</span> CatalogApp app<span class="op">;</span></span>
+<span></span>
+<span>    <span class="bu">Handler</span><span class="op">(</span>CatalogApp app<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="kw">this</span><span class="op">.</span><span class="fu">app</span> <span class="op">=</span> app<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">abstract</span> <span class="bu">String</span> <span class="fu">execute</span><span class="op">(</span><span class="bu">Map</span><span class="op">&lt;</span><span class="bu">String</span><span class="op">,</span> <span class="bu">String</span><span class="op">&gt;</span> parameters<span class="op">);</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> NewWorkshopHandler <span class="kw">extends</span> <span class="bu">Handler</span> <span class="op">{</span></span>
+<span>    <span class="fu">NewWorkshopHandler</span><span class="op">(</span>CatalogApp app<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="kw">super</span><span class="op">(</span>app<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="bu">String</span> <span class="fu">execute</span><span class="op">(</span><span class="bu">Map</span><span class="op">&lt;</span><span class="bu">String</span><span class="op">,</span> <span class="bu">String</span><span class="op">&gt;</span> parameters<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="bu">String</span> name <span class="op">=</span> parameters<span class="op">.</span><span class="fu">get</span><span class="op">(</span><span class="st">&quot;name&quot;</span><span class="op">);</span></span>
+<span>        app<span class="op">.</span><span class="fu">catalog</span><span class="op">.</span><span class="fu">add</span><span class="op">(</span>name<span class="op">);</span></span>
+<span>        <span class="cf">return</span> app<span class="op">.</span><span class="fu">catalog</span><span class="op">.</span><span class="fu">toString</span><span class="op">();</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> AllWorkshopsHandler <span class="kw">extends</span> <span class="bu">Handler</span> <span class="op">{</span></span>
+<span>    <span class="fu">AllWorkshopsHandler</span><span class="op">(</span>CatalogApp app<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="kw">super</span><span class="op">(</span>app<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="bu">String</span> <span class="fu">execute</span><span class="op">(</span><span class="bu">Map</span><span class="op">&lt;</span><span class="bu">String</span><span class="op">,</span> <span class="bu">String</span><span class="op">&gt;</span> parameters<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> app<span class="op">.</span><span class="fu">catalog</span><span class="op">.</span><span class="fu">toString</span><span class="op">();</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> FindWorkshopHandler <span class="kw">extends</span> <span class="bu">Handler</span> <span class="op">{</span></span>
+<span>    <span class="fu">FindWorkshopHandler</span><span class="op">(</span>CatalogApp app<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="kw">super</span><span class="op">(</span>app<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="bu">String</span> <span class="fu">execute</span><span class="op">(</span><span class="bu">Map</span><span class="op">&lt;</span><span class="bu">String</span><span class="op">,</span> <span class="bu">String</span><span class="op">&gt;</span> parameters<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="bu">String</span> name <span class="op">=</span> parameters<span class="op">.</span><span class="fu">get</span><span class="op">(</span><span class="st">&quot;name&quot;</span><span class="op">);</span></span>
+<span>        <span class="cf">return</span> app<span class="op">.</span><span class="fu">catalog</span><span class="op">.</span><span class="fu">contains</span><span class="op">(</span>name<span class="op">)</span> <span class="op">?</span> name <span class="op">:</span> <span class="st">&quot;Missing&quot;</span><span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> DeleteWorkshopHandler <span class="kw">extends</span> <span class="bu">Handler</span> <span class="op">{</span></span>
+<span>    <span class="fu">DeleteWorkshopHandler</span><span class="op">(</span>CatalogApp app<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="kw">super</span><span class="op">(</span>app<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="bu">String</span> <span class="fu">execute</span><span class="op">(</span><span class="bu">Map</span><span class="op">&lt;</span><span class="bu">String</span><span class="op">,</span> <span class="bu">String</span><span class="op">&gt;</span> parameters<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="bu">String</span> name <span class="op">=</span> parameters<span class="op">.</span><span class="fu">get</span><span class="op">(</span><span class="st">&quot;name&quot;</span><span class="op">);</span></span>
+<span>        app<span class="op">.</span><span class="fu">catalog</span><span class="op">.</span><span class="fu">remove</span><span class="op">(</span>name<span class="op">);</span></span>
+<span>        <span class="cf">return</span> app<span class="op">.</span><span class="fu">catalog</span><span class="op">.</span><span class="fu">toString</span><span class="op">();</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> CountWorkshopsHandler <span class="kw">extends</span> <span class="bu">Handler</span> <span class="op">{</span></span>
+<span>    <span class="fu">CountWorkshopsHandler</span><span class="op">(</span>CatalogApp app<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="kw">super</span><span class="op">(</span>app<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="bu">String</span> <span class="fu">execute</span><span class="op">(</span><span class="bu">Map</span><span class="op">&lt;</span><span class="bu">String</span><span class="op">,</span> <span class="bu">String</span><span class="op">&gt;</span> parameters<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> <span class="st">&quot;Total: &quot;</span> <span class="op">+</span> app<span class="op">.</span><span class="fu">catalog</span><span class="op">.</span><span class="fu">size</span><span class="op">();</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<p><strong>Compare the output.</strong> Both programs add Design, list it, find it, count one workshop, delete it and reject the unknown action. Only the routing changed.</p>
+<p><strong>Exam shortcut.</strong> Trace <code>NEW_WORKSHOP → handlers.get(actionName) → NewWorkshopHandler.execute(parameters)</code>. Adding Rename now needs a handler and a registration. The dispatch method stays unchanged. The exam uses <code>HandlerResponse</code> in place of the simplified string result.</p>
+</details><h3 id="check-yourself">Check yourself</h3>
+<div data-slot="card" class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm practice-card"><div data-slot="card-content" class="px-6 practice-prompt"><span class="question-number">Question 1</span><p>Design a remote with two columns of on/off buttons for a Light and a TV, plus an undo button, using Command. Draw the structure and write a receiver, the invoker, the Command, one concrete command and <code>main</code>. (Final 23/24 Q3a; 22/23 Q2b–c)</p></div><details class="practice-answer"><summary>Answer</summary><div class="answer-body"><figure class="diagram answer-figure"><img src="fig/955f959d7b1a3f.svg" width="958" height="751" alt="The remote stores commands in on/off slots and retains the last command for undo." loading="lazy"><figcaption>The remote stores commands in on/off slots and retains the last command for undo.</figcaption><a href="fig/955f959d7b1a3f.svg">Open full-size diagram ↗</a></figure><figure class="remote-demo">
+  <div class="remote-scene">
+    <div class="remote-unit">
+      <small>RemoteControl</small>
+      <span>Lamp</span><button data-slot="0" data-mode="on" aria-label="Lamp on">On</button><button data-slot="0" data-mode="off" aria-label="Lamp off">Off</button>
+      <span>TV</span><button data-slot="1" data-mode="on" aria-label="TV on">On</button><button data-slot="1" data-mode="off" aria-label="TV off">Off</button>
+      <button class="remote-undo">↶ Undo</button>
+    </div>
+    <div class="remote-room">
+      <div class="remote-lamp"><i></i></div>
+      <div class="remote-tv"><i></i></div>
+    </div>
+  </div>
+  <div class="remote-status"><span>Invoker</span><code></code><span>Command</span><code></code><span>Receiver</span><code></code></div>
+  <div class="remote-memory">undoCommand = <code>NoCommand</code></div>
+  <p aria-live="off"></p>
+  <button class="remote-auto">Pause demo</button>
+  <figcaption>Try Lamp On twice, then Undo. This remote runs the inverse action, so the lamp turns off. The lamp lab above saves the previous state and would leave it on.</figcaption>
+</figure>
+<ul>
+<li><strong>Diagram.</strong> <code>RemoteControl</code> (invoker) aggregates <code>Command</code>s in <code>onCommands[]</code>, <code>offCommands[]</code> and one <code>undoCommand</code>.</li>
+<li><code>Command</code> interface with <code>execute()</code> and <code>undo()</code>.</li>
+<li><code>LightOnCommand</code>, <code>LightOffCommand</code>, <code>TVOnCommand</code>, <code>TVOffCommand</code> and <code>NoCommand</code> realise it; light commands are associated with <code>Light</code>, TV commands with <code>TV</code>; <code>main()</code> creates the devices and binds each command pair to a slot.</li>
+<li><strong>Code as in the listing above.</strong> <code>onButtonPushed(i)</code> executes and remembers the command in <code>undoCommand</code>, <code>undoButtonPushed()</code> calls <code>undoCommand.undo()</code>, empty slots hold <code>NoCommand</code>.</li>
+<li>The remote never names <code>Light</code> or <code>TV</code>.</li>
+</ul>
+</div></details></div><div data-slot="card" class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm practice-card"><div data-slot="card-content" class="px-6 practice-prompt"><span class="question-number">Question 2</span><p>A CD player has a Play and a Stop button. Show how Command maximises the reuse of the Button class. (Final 22/23 Q3a; 23/24 Q3b)</p></div><details class="practice-answer"><summary>Answer</summary><div class="answer-body"><figure class="cd-demo">
+  <div class="cd-deck">
+    <div class="cd-tray" aria-hidden="true">
+      <div class="cd-disc"><span>STEREO</span></div>
+    </div>
+    <div class="cd-panel">
+      <div class="cd-display" aria-hidden="true">
+        <div>TRACK 01 <span class="cd-state">STOP</span></div>
+        <div class="cd-clock">00:00</div>
+        <div class="cd-meter"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="cd-keys">
+        <button type="button" data-action="play" aria-label="Play CD">▶</button>
+        <button type="button" data-action="stop" aria-label="Stop CD">■</button>
+      </div>
+    </div>
+  </div>
+  <div class="cd-path">
+    <div><small>Button</small><code>press()</code></div>
+    <div><small class="cd-command">Command</small><code>execute()</code></div>
+    <div><small>CDPlayer</small><code class="cd-method">—</code></div>
+  </div>
+  <div class="cd-trace">
+    <code class="cd-line"></code>
+    <p class="cd-explain"></p>
+  </div>
+  <div class="cd-options">
+    <button type="button" class="cd-auto">Pause demo</button>
+    <label>Reassign the same button
+      <select aria-label="Command for the programmable button">
+        <option value="play">PlayCommand</option>
+        <option value="stop">StopCommand</option>
+      </select>
+    </label>
+    <button type="button" class="cd-test">Press</button>
+  </div>
+  <figcaption>Change the command, then press the same button again. Its <code>press()</code> method always calls <code>command.execute()</code>.</figcaption>
+</figure>
+<ul>
+<li><code>Button</code> holds a <code>Command</code> and its <code>press()</code> calls <code>command.execute()</code>; it never references <code>CDPlayer</code>.</li>
+<li><code>PlayCommand</code> and <code>StopCommand</code> implement <code>Command</code>, each holding the <code>CDPlayer</code> receiver and calling <code>play()</code> or <code>stop()</code>.</li>
+<li>The client builds <code>new Button(new PlayCommand(player))</code> and <code>new Button(new StopCommand(player))</code>.</li>
+<li>The same Button class works for any device by giving it a different command.</li>
+</ul>
+</div></details></div><div data-slot="card" class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm practice-card"><div data-slot="card-content" class="px-6 practice-prompt"><span class="question-number">Question 3</span><p>Critique a method with a long <code>if/else if</code> chain on an action name, draw the result of Replace Conditional Dispatcher with Command, and write the abstract handler. (Final 23/24 Q3c)</p></div><details class="practice-answer"><summary>Answer</summary><div class="answer-body"><figure class="diagram answer-figure"><img src="fig/55a85897daf0ac.svg" width="444" height="387" alt="CatalogApp looks up a handler by action name and calls its common execute method." loading="lazy"><figcaption>CatalogApp looks up a handler by action name and calls its common execute method.</figcaption><a href="fig/55a85897daf0ac.svg">Open full-size diagram ↗</a></figure><ul>
+<li>The method breaks OCP (each new action edits it), is long and hard to read and test, and mixes the logic of every action.</li>
+<li>After refactoring, <code>CatalogApp</code> holds a <code>Map&lt;String, Handler&gt;</code>; abstract <code>Handler</code> declares <code>execute(Map parameters)</code>; <code>NewWorkshopHandler</code> and <code>AllWorkshopsHandler</code> extend it, each holding one old branch.</li>
+<li>Dispatch becomes <code>handlers.get(actionName).execute(parameters)</code>.</li>
+</ul>
+<p><strong>Abstract handler</strong></p>
+<div class="sourceCode"><template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">abstract</span> <span class="kw">class</span> <span class="bu">Handler</span> <span class="op">{</span></span>
+<span>    <span class="kw">protected</span> CatalogApp app<span class="op">;</span></span>
+<span></span>
+<span>    <span class="bu">Handler</span><span class="op">(</span>CatalogApp app<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="kw">this</span><span class="op">.</span><span class="fu">app</span> <span class="op">=</span> app<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">abstract</span> HandlerResponse <span class="fu">execute</span><span class="op">(</span><span class="bu">Map</span> parameters<span class="op">);</span></span>
+<span><span class="op">}</span></span></code></pre></template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">import</span> <span class="im">java</span><span class="op">.</span><span class="im">util</span><span class="op">.*;</span></span>
+<span></span>
+<span><span class="kw">public</span> <span class="kw">class</span> Main <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">static</span> <span class="dt">void</span> <span class="fu">main</span><span class="op">(</span><span class="bu">String</span><span class="op">[]</span> args<span class="op">)</span> <span class="kw">throws</span> <span class="bu">Exception</span> <span class="op">{</span></span>
+<span>        CatalogApp app <span class="op">=</span> <span class="kw">new</span> <span class="fu">CatalogApp</span><span class="op">();</span></span>
+<span>        <span class="bu">Handler</span> handler <span class="op">=</span> <span class="kw">new</span> <span class="fu">NewWorkshopHandler</span><span class="op">(</span>app<span class="op">);</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span>handler<span class="op">.</span><span class="fu">execute</span><span class="op">(</span><span class="bu">Map</span><span class="op">.</span><span class="fu">of</span><span class="op">(</span><span class="st">&quot;name&quot;</span><span class="op">,</span> <span class="st">&quot;Design&quot;</span><span class="op">)));</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">abstract</span> <span class="kw">class</span> <span class="bu">Handler</span> <span class="op">{</span></span>
+<span>    <span class="kw">protected</span> <span class="dt">final</span> CatalogApp catalogApp<span class="op">;</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="bu">Handler</span><span class="op">(</span>CatalogApp app<span class="op">)</span> <span class="op">{</span></span>
+<span>        catalogApp <span class="op">=</span> app<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="kw">abstract</span> HandlerResponse <span class="fu">execute</span><span class="op">(</span><span class="bu">Map</span><span class="op">&lt;</span><span class="bu">String</span><span class="op">,</span> <span class="bu">String</span><span class="op">&gt;</span> parameters<span class="op">)</span></span>
+<span>        <span class="kw">throws</span> <span class="bu">Exception</span><span class="op">;</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">record</span> <span class="fu">HandlerResponse</span><span class="op">(</span><span class="bu">String</span> title<span class="op">)</span> <span class="op">{}</span></span>
+<span></span>
+<span><span class="kw">class</span> CatalogApp <span class="op">{</span></span>
+<span>    <span class="bu">List</span><span class="op">&lt;</span><span class="bu">String</span><span class="op">&gt;</span> workshops <span class="op">=</span> <span class="kw">new</span> <span class="bu">ArrayList</span><span class="op">&lt;&gt;();</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> NewWorkshopHandler <span class="kw">extends</span> <span class="bu">Handler</span> <span class="op">{</span></span>
+<span>    <span class="fu">NewWorkshopHandler</span><span class="op">(</span>CatalogApp app<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="kw">super</span><span class="op">(</span>app<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> HandlerResponse <span class="fu">execute</span><span class="op">(</span><span class="bu">Map</span><span class="op">&lt;</span><span class="bu">String</span><span class="op">,</span> <span class="bu">String</span><span class="op">&gt;</span> parameters<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="bu">String</span> name <span class="op">=</span> parameters<span class="op">.</span><span class="fu">get</span><span class="op">(</span><span class="st">&quot;name&quot;</span><span class="op">);</span></span>
+<span>        catalogApp<span class="op">.</span><span class="fu">workshops</span><span class="op">.</span><span class="fu">add</span><span class="op">(</span>name<span class="op">);</span></span>
+<span>        <span class="cf">return</span> <span class="kw">new</span> <span class="fu">HandlerResponse</span><span class="op">(</span>name<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<p>A new action is a new class plus one <code>put</code>.</p>
+</div></details></div><script defer src="cd-player.js"></script><script defer src="remote.js"></script><h2>Related course materials</h2><ul><li><a target="_blank" rel="noopener" href="https://learn.ul.ie/d2l/le/content/91675/viewContent/1430740/View">CD player tutorial ↗</a></li><li><a target="_blank" rel="noopener" href="https://learn.ul.ie/d2l/le/content/91675/viewContent/1401856/View">Refactor a conditional dispatcher with Command ↗</a></li></ul></article><aside><small>On this page</small><a href="#worked-example">Execute and undo a command</a><a href="#overview">Lecture overview</a><a href="#intent-problem-and-participants-s48">Intent, problem and participants (s.4–8)</a><a href="#the-remote-with-two-columns-of-onoff-and-undo-code-p48">The remote with two columns of on/off and undo (code p.4–8)</a><a href="#the-cd-player-a-reusable-button-s17">The CD player: a reusable Button (s.17)</a><a href="#consequences-and-implementation-issues-s1516">Consequences and implementation issues (s.15–16)</a><a href="#replace-conditional-dispatcher-with-command-kerievsky">Replace Conditional Dispatcher with Command (Kerievsky)</a><a href="#check-yourself">Check yourself</a></aside></div></main><footer><span>Software Design · Autumn 2026 &nbsp; / &nbsp; Personal study guide · Original slides require UL sign-in.</span><span class="byline">Made by <a href="https://chiragaggarwal.tech/" target="_blank" rel="noopener">Chirag Aggarwal</a></span></footer></body></html>

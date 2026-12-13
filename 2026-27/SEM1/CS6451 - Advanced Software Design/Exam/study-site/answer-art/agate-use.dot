@@ -1,0 +1,12 @@
+graph {
+  node [shape=ellipse]
+  Accountant -- {"Add staff" "Add grade" "Change grade rate" "Regrade staff" "Record payment"}
+  Manager -- {"Add client" "Add campaign" "Assign staff" "Add advert" "Complete campaign" "Assign contact" "Change contact"}
+  "Creative staff" -- "Complete advert"
+  subgraph cluster_system {
+    label="Agate"
+    "Add staff" -- "Add grade" -- "Change grade rate" -- "Regrade staff" -- "Record payment" [style=invis]
+    "Add client" -- "Add campaign" -- "Assign staff" -- "Add advert" -- "Complete campaign" -- "Assign contact" -- "Change contact" [style=invis]
+    "Complete advert"
+  }
+}

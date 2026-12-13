@@ -1,0 +1,30 @@
+classDiagram
+  class AddAdvertUI {
+    <<boundary>>
+    startInterface()
+    selectClient()
+    selectCampaign()
+  }
+  class AddAdvert {
+    <<control>>
+    showClientCampaigns()
+    showCampaignAdverts()
+    createNewAdvert()
+  }
+  class Client {
+    <<entity>>
+    companyName
+    getClientCampaigns()
+  }
+  class Campaign {
+    <<entity>>
+    title
+    campaignStartDate
+    addNewAdvert()
+  }
+  class Advert {
+    <<entity>>
+    setCompleted()
+  }
+  Client "1" -- "0..*" Campaign : places
+  Campaign "1" -- "0..*" Advert : conducted by

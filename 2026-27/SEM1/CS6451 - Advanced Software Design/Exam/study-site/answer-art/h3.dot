@@ -1,0 +1,3 @@
+digraph {
+Customer -> Rental -> Movie -> Price; RegularPrice -> Price [arrowhead=empty]; ChildrensPrice -> Price [arrowhead=empty]; NewReleasePrice -> Price [arrowhead=empty]
+}

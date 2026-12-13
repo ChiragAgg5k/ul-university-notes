@@ -33,12 +33,37 @@ Post: balance decremented, persisted, logged
 ```
 
 ```java
-// s.52 without polymorphism: client edits per new shape, McCabe up
-for (Object o : list)
-    if (o instanceof Circle) Circle.draw();
-    else if (o instanceof Square) Square.draw();
-// s.48 with polymorphism: add Triangle, client unchanged
-for (IDraw s : list) s.draw();
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) throws Exception {
+        List<IDraw> list = List.of(new Circle(), new Square());
+        // s.52 without polymorphism: client edits per new shape, McCabe up
+        for (Object o : list)
+            if (o instanceof Circle)
+                ((Circle) o).draw();
+            else if (o instanceof Square)
+                ((Square) o).draw();
+        // s.48 with polymorphism: add Triangle, client unchanged
+        for (IDraw s : list) s.draw();
+    }
+}
+
+interface IDraw {
+    void draw();
+}
+
+class Circle implements IDraw {
+    public void draw() {
+        System.out.println("circle");
+    }
+}
+
+class Square implements IDraw {
+    public void draw() {
+        System.out.println("square");
+    }
+}
 ```
 
 ### B · Requirements and analysis
@@ -95,13 +120,32 @@ Analysis-level UML: richer associations, sequence frames, statecharts. Then "pro
 - UML critique: bloat, incoherence, weak extensibility, semantics (s.64)
 
 ```java
-class Order {                      // Order [Product] -> 0..1 OrderLine (s.11)
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) throws Exception {
+        Order order = new Order();
+        Product book = new Product();
+        order.addLineItem(2, book);
+        System.out.println("Quantity = " + order.getLineItem(book).amount());
+    }
+}
+
+class Order { // Order [Product] -> 0..1 OrderLine (s.11)
     private Map<Product, OrderLine> lineItems = new HashMap<>();
-    public OrderLine getLineItem(Product aProduct) { return lineItems.get(aProduct); }
+
+    public OrderLine getLineItem(Product aProduct) {
+        return lineItems.get(aProduct);
+    }
+
     public void addLineItem(Number amount, Product forProduct) {
         lineItems.put(forProduct, new OrderLine(amount, forProduct));
     }
 }
+
+class Product {}
+
+record OrderLine(Number amount, Product product) {}
 ```
 
 Campaign, final statechart (s.48):
@@ -199,8 +243,26 @@ classDiagram
 ```
 
 ```java
-public void notifyObservers() {                 // ConcreteSubject (s.17)
-    for (Object o : observers) ((Observer) o).update(this);
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) throws Exception {
+        Subject subject = new Subject();
+        subject.observers.add(s -> System.out.println("Update received"));
+        subject.notifyObservers();
+    }
+}
+
+interface Observer {
+    void update(Subject s);
+}
+
+class Subject {
+    List<Observer> observers = new ArrayList<>();
+
+    public void notifyObservers() { // ConcreteSubject (s.17)
+        for (Object o : observers) ((Observer) o).update(this);
+    }
 }
 ```
 
@@ -245,18 +307,81 @@ A framework knows *when* to create, not *which* class. Put `new` behind an overr
 - Factory method: polymorphic creation method (Kerievsky, not in slides)
 
 ```java
-class MazeGame {                                   // Creator (s.34-35)
-    Maze createMaze() { Room r1 = makeRoom(111); r1.setSide(NORTH, makeWall()); /* … */ }
-    Maze makeMaze()               { return new Maze(); }
-    Room makeRoom(int n)          { return new Room(n); }
-    Wall makeWall()               { return new Wall(); }
-    Door makeDoor(Room a, Room b) { return new Door(a, b); }
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) throws Exception {
+        MazeGame game = new BombedMazeGame();
+        System.out.println(game.createMaze().room.getClass().getSimpleName());
+    }
 }
-class BombedMazeGame extends MazeGame {            // ConcreteCreator (s.37)
-    Wall makeWall()      { return new BombedWall(); }
-    Room makeRoom(int n) { return new RoomWithABomb(n); }
+
+class MazeGame { // Creator (s.34-35)
+
+    Maze createMaze() {
+        Room r1 = makeRoom(111);
+        r1.setSide("North", makeWall());
+        Maze maze = makeMaze();
+        maze.room = r1;
+        return maze;
+    }
+
+    Maze makeMaze() {
+        return new Maze();
+    }
+
+    Room makeRoom(int n) {
+        return new Room(n);
+    }
+
+    Wall makeWall() {
+        return new Wall();
+    }
+
+    Door makeDoor(Room a, Room b) {
+        return new Door(a, b);
+    }
 }
-MazeGame game = new BombedMazeGame();              // createMaze() unchanged (s.38)
+
+class BombedMazeGame extends MazeGame { // ConcreteCreator (s.37)
+
+    Wall makeWall() {
+        return new BombedWall();
+    }
+
+    Room makeRoom(int n) {
+        return new RoomWithABomb(n);
+    }
+}
+
+class Maze {
+    Room room;
+}
+
+class Room {
+    int id;
+    Map<String, Wall> sides = new HashMap<>();
+
+    Room(int n) {
+        id = n;
+    }
+
+    void setSide(String direction, Wall w) {
+        sides.put(direction, w);
+    }
+}
+
+class Wall {}
+
+class BombedWall extends Wall {}
+
+class RoomWithABomb extends Room {
+    RoomWithABomb(int n) {
+        super(n);
+    }
+}
+
+record Door(Room a, Room b) {}
 ```
 
 C++ on paper: make each `Make…()` `virtual`.
@@ -277,19 +402,60 @@ Attach responsibilities to an object dynamically. A flexible alternative to subc
 - Four principles mapped to patterns (s.29)
 
 ```java
-abstract class Pizza { abstract int cost(); }                       // s.6-8
-class SmallPizza extends Pizza { int cost() { return 8; } }
-class LargePizza extends Pizza { int cost() { return 12; } }
-class PizzaDecorator extends Pizza {
-    Pizza p; PizzaDecorator(Pizza p) { this.p = p; }
-    int cost() { return p.cost(); }
+public class Main {
+    public static void main(String[] args) throws Exception {
+        System.out.println(new WithCheese(new WithOlive(new LargePizza())).cost());
+        System.out.println(new WithCheese(new WithCheese(new SmallPizza())).cost());
+    }
 }
+
+abstract class Pizza {
+    abstract int cost();
+} // s.6-8
+
+class SmallPizza extends Pizza {
+    int cost() {
+        return 8;
+    }
+}
+
+class LargePizza extends Pizza {
+    int cost() {
+        return 12;
+    }
+}
+
+class PizzaDecorator extends Pizza {
+    Pizza p;
+
+    PizzaDecorator(Pizza p) {
+        this.p = p;
+    }
+
+    int cost() {
+        return p.cost();
+    }
+}
+
 class WithOlive extends PizzaDecorator {
-    WithOlive(Pizza p) { super(p); } int cost() { return super.cost() + 2; } }
+    WithOlive(Pizza p) {
+        super(p);
+    }
+
+    int cost() {
+        return super.cost() + 2;
+    }
+}
+
 class WithCheese extends PizzaDecorator {
-    WithCheese(Pizza p) { super(p); } int cost() { return super.cost() + 3; } }
-new WithCheese(new WithOlive(new LargePizza())).cost();   // 12+2+3 = 17
-new WithCheese(new WithCheese(new SmallPizza())).cost();  // 8+3+3 = 14
+    WithCheese(Pizza p) {
+        super(p);
+    }
+
+    int cost() {
+        return super.cost() + 3;
+    }
+}
 ```
 
 ### G · Command
@@ -326,18 +492,94 @@ sequenceDiagram
 ```
 
 ```java
-interface Command { void execute(); void undo(); }
-class LightOnCommand implements Command {
-    Light light; LightOnCommand(Light l) { light = l; }
-    public void execute() { light.switchOn(); }
-    public void undo()    { light.switchOff(); }
+public class Main {
+    public static void main(String[] args) throws Exception {
+        RemoteControl remote = new RemoteControl();
+        Light lamp = new Light("Desk");
+        remote.setCommand(0, new LightOnCommand(lamp), new LightOffCommand(lamp));
+        remote.onButtonPushed(0);
+        remote.undoButtonPushed();
+    }
 }
-class RemoteControl {                          // invoker; slots start as NoCommand
+
+interface Command {
+    void execute();
+    void undo();
+}
+
+class LightOnCommand implements Command {
+    Light light;
+
+    LightOnCommand(Light l) {
+        light = l;
+    }
+
+    public void execute() {
+        light.switchOn();
+    }
+
+    public void undo() {
+        light.switchOff();
+    }
+}
+
+class RemoteControl { // invoker; slots start as NoCommand
     Command[] on = new Command[4], off = new Command[4];
     Command undo = new NoCommand();
-    void setCommand(int i, Command c1, Command c2) { on[i] = c1; off[i] = c2; }
-    void onButtonPushed(int i) { on[i].execute(); undo = on[i]; }
-    void undoButtonPushed()    { undo.undo(); }
+
+    void setCommand(int i, Command c1, Command c2) {
+        on[i] = c1;
+        off[i] = c2;
+    }
+
+    void onButtonPushed(int i) {
+        on[i].execute();
+        undo = on[i];
+    }
+
+    void undoButtonPushed() {
+        undo.undo();
+    }
+}
+
+class Light { // receiver (vendor class)
+    private final String name;
+
+    Light(String name) {
+        this.name = name;
+    }
+
+    void switchOn() {
+        System.out.println(name + " light is on");
+    }
+
+    void switchOff() {
+        System.out.println(name + " light is off");
+    }
+}
+
+class LightOffCommand implements Command { // concrete command
+    private final Light light;
+
+    LightOffCommand(Light light) {
+        this.light = light;
+    }
+
+    public void execute() {
+        light.switchOff();
+    }
+
+    public void undo() {
+        light.switchOn();
+    } // the inverse action
+}
+
+class NoCommand implements Command {
+    public void execute() {
+    }
+
+    public void undo() {
+    }
 }
 ```
 
@@ -358,25 +600,32 @@ Four GoF patterns from Bennett ch. 15, then the catalogue: purpose (creational, 
 - Strategy: same structure, choice of algorithms (s.23)
 - Alexander: problem plus reusable core solution (s.26)
 
-Two orthogonal hierarchies joined (s.13; 23/24 Q2). Drawn transparent, as on s.13: add/remove on MediaClip.
+Two orthogonal hierarchies joined (s.13, 23/24 Q2). This answer chooses **safety** so that only AdSequence can manage children. Use **transparency** when a generic client needs the same child operations on every component and can handle unsupported operations on leaves.
 
 ```mermaid
 classDiagram
   class MediaClip {
     <<abstract>>
+    +play()*
+  }
+  class VideoClip {
     +play()
-    +add(MediaClip)
-    +remove(MediaClip)
+  }
+  class SoundClip {
+    +play()
   }
   class AdSequence {
+    -List~MediaClip~ clips
     +play()
-    +add(MediaClip)
-    +remove(MediaClip)
+    +addClip(MediaClip clip)
+    +removeClip(MediaClip clip)
+    +getChild(int i) MediaClip
   }
-  MediaClip <|-- SoundClip
+  Client ..> MediaClip : plays
   MediaClip <|-- VideoClip
+  MediaClip <|-- SoundClip
   MediaClip <|-- AdSequence
-  AdSequence o-- "1..*" MediaClip : clips
+  AdSequence o-- MediaClip : 0..* children
 ```
 
 ### I · Interceptor part 1
@@ -480,10 +729,39 @@ classDiagram
 ```
 
 ```java
-public class CircleShape2 implements Shape {           // object adapter (s.12)
+public class Main {
+    public static void main(String[] args) throws Exception {
+        Shape shape = new CircleShape2(new Circle(2));
+        System.out.println(shape.getArea());
+    }
+}
+
+class CircleShape2 implements Shape { // object adapter (s.12)
     private final Circle circle;
-    public CircleShape2(Circle circle) { this.circle = circle; }
-    public float getArea() { return circle.getRadius() * circle.getRadius() * 3.14f; }
+
+    public CircleShape2(Circle circle) {
+        this.circle = circle;
+    }
+
+    public float getArea() {
+        return circle.getRadius() * circle.getRadius() * 3.14f;
+    }
+}
+
+interface Shape {
+    float getArea();
+} // ITarget
+
+class Circle { // Adaptee
+    private final float radius;
+
+    public Circle(float r) {
+        radius = r;
+    }
+
+    public float getRadius() {
+        return radius;
+    }
 }
 ```
 
@@ -507,14 +785,28 @@ SOLID manages dependencies, which manages volatility (s.35). Package principles 
 - C&K metrics: "look up" (s.57)
 
 ```java
-interface Reader { int read(); }                 // DIP (s.28-29)
-interface Writer { void write(int c); }
+public class Main {
+    public static void main(String[] args) throws Exception {
+        var input = "hello".chars().iterator();
+        Reader reader = () -> input.hasNext() ? input.nextInt() : -1;
+        new Copier().copy(reader, c -> System.out.print((char) c));
+    }
+}
+
+interface Reader {
+    int read();
+} // DIP (s.28-29)
+interface Writer {
+    void write(int c);
+}
+
 class Copier {
     void copy(Reader r, Writer w) {
         int c;
-        while ((c = r.read()) != EOF) w.write(c);
+        while ((c = r.read()) != -1) w.write(c);
     }
 }
+
 // before: copy() with tapeReader / tapePunch flags and if/else (s.25-27)
 ```
 
@@ -547,6 +839,34 @@ COMPONENT (development view, TYPES)       DEPLOYMENT (physical view, INSTANCES)
 ```
 
 ## Cheat sheet
+
+### Your paper and microservice boundaries
+
+**Exam prompt (paraphrased).** How did you use the paper you chose (e.g., Chen et al., 2017) to identify microservices in your module project (e.g., the gym membership project)? How would another method draw those boundaries?
+
+**Build your answer around one decision.**
+
+1. Name the evidence your paper uses and show one example from your project.
+2. Apply the paper’s rule to that example. Identify the candidate boundary it suggested.
+3. Explain which services your team actually deployed and why. Distinguish the paper’s result from your team’s design decisions.
+4. Compare the same decision with a method that uses different evidence.
+
+**Worked example (Chen et al. and the gym membership project)**
+
+- **Input.** The team drew a purified data-flow diagram for each feature, showing which operations consumed or produced each piece of data.
+- **Rule.** The premium surcharge, late fee and no-show fee all produce a booking charge. Chen’s Rule 5 allowed the team to merge those operations. Each remaining operation and its output became a candidate.
+- **Result.** Four diagrams yielded 28 candidate occurrences (8 + 9 + 5 + 6), or **18 distinct candidates** after removing overlaps. [Gym project decomposition](https://github.com/CS6451-Advanced-Software-Design/Gym-Membership/blob/v2.0.0/report/part2/sections/02-porting-approach.md)
+- **Team decision.** The team grouped candidates by data ownership and deployed **four business services** behind a gateway: Member, Membership, Scheduling and Billing. Scheduling owned bookings, so it handled attendance and called Billing for a no-show fee.
+- **Paper distinction.** Chen’s 2017 procedure ends at fine-grained candidates. The gym team chose the final service boundaries. Li et al.’s 2019 follow-up explicitly clusters operations with their data stores. [Gym project evaluation](https://github.com/CS6451-Advanced-Software-Design/Gym-Membership/blob/v2.0.0/report/part2/sections/06-approach-evaluation.md) · [Li et al.](https://doi.org/10.1016/j.jss.2019.07.008)
+
+| Example method | What drives the proposed boundary? |
+| --- | --- |
+| [Chen et al.](https://doi.org/10.1109/APSEC.2017.53) | Follow business data through operations. In the gym example, the common booking-charge output explains the fee merge. |
+| [Service Cutter](https://servicecutter.github.io/) | Model fine-grained domain elements, weight coupling criteria such as shared lifecycle and security requirements, then cluster the resulting graph. The priorities you choose influence the cut. |
+| [Mazlami et al.](https://doi.org/10.1109/ICWS.2017.61) | Build a coupling graph from evidence in the codebase and its evolution. For example, classes that repeatedly change together can be candidates to keep together. |
+
+**Rehearse from memory.** Sketch one boundary from your module project (e.g., three gym fees → one charge candidate → Billing). Explain which step came from the paper you chose and which step your team decided.
+
 
 ### Interceptor
 
@@ -604,29 +924,136 @@ classDiagram
 | PostMarshalInReply | postconditions, decrypt, validate | Reader + Writer |
 
 ```java
-public interface ClientRequestInterceptor {                 // step 4 (J s.24)
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) throws Exception {
+        ClientRequestDispatcher dispatcher = new ClientRequestDispatcher();
+        dispatcher.register(new LoggingInterceptor());
+        dispatcher.dispatchPreMarshal(new UnmarshaledRequest());
+    }
+}
+
+interface ClientRequestInterceptor { // step 4 (J s.24)
     void onPreMarshalRequest(UnmarshaledRequest context);
     void onPostMarshalRequest(MarshaledRequest context);
 }
-public class ClientRequestDispatcher {                      // steps 5-6 (s.26, s.29)
+
+class ClientRequestDispatcher { // steps 5-6 (s.26, s.29)
     private Vector<ClientRequestInterceptor> interceptors = new Vector<>();
-    public synchronized void register(ClientRequestInterceptor i) { interceptors.add(i); }
-    public synchronized void remove(ClientRequestInterceptor i)   { interceptors.remove(i); }
+
+    public synchronized void register(ClientRequestInterceptor i) {
+        interceptors.add(i);
+    }
+
+    public synchronized void remove(ClientRequestInterceptor i) {
+        interceptors.remove(i);
+    }
+
     public void dispatchPreMarshal(UnmarshaledRequest context) {
         Vector<ClientRequestInterceptor> copy;
-        synchronized (this) { copy = new Vector<>(interceptors); }   // safe if one registers mid-loop
+        synchronized (this) {
+            copy = new Vector<>(interceptors);
+        } // safe if one registers mid-loop
         for (ClientRequestInterceptor i : copy) i.onPreMarshalRequest(context);
     }
 }
+
+class LoggingInterceptor implements ClientRequestInterceptor {
+    public void onPreMarshalRequest(UnmarshaledRequest c) {
+        System.out.println(c.getObjName() + "." + c.getMethod() + " called");
+    }
+
+    public void onPostMarshalRequest(MarshaledRequest c) {
+    }
+}
+
+class UnmarshaledRequest {
+    String getObjName() {
+        return "Account";
+    }
+
+    String getMethod() {
+        return "credit";
+    }
+}
+
+class MarshaledRequest {}
 ```
 
 ```java
-public interface UnmarshaledRequest {                       // context object (J s.22)
-    String getHost();    void setHost(String host);
-    long getPort();      void setPort(long port);
-    String getObjName(); void setObjName(String name);
-    String getMethod();  void setMethod(String name);
-    void addInfo(Object info);                              // security token, tx context
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) throws Exception {
+        UnmarshaledRequest request = new Request("server", 80, "Account", "credit");
+        request.setHost("backup");
+        System.out.println(request.getHost());
+    }
+}
+
+interface UnmarshaledRequest { // context object (J s.22)
+    String getHost();
+    void setHost(String host);
+    long getPort();
+    void setPort(long port);
+    String getObjName();
+    void setObjName(String name);
+    String getMethod();
+    void setMethod(String name);
+    void addInfo(Object info); // security token, tx context
+}
+
+class Request implements UnmarshaledRequest {
+    String host;
+    long port;
+    String objName;
+    String method;
+    final List<Object> info = new ArrayList<>();
+    byte[] bytes;
+
+    Request(String host, long port, String objName, String method) {
+        this.host = host;
+        this.port = port;
+        this.objName = objName;
+        this.method = method;
+    }
+
+    public String getHost() {
+        return host;
+    }
+
+    public void setHost(String host) {
+        this.host = host;
+    }
+
+    public long getPort() {
+        return port;
+    }
+
+    public void setPort(long port) {
+        this.port = port;
+    }
+
+    public String getObjName() {
+        return objName;
+    }
+
+    public void setObjName(String name) {
+        objName = name;
+    }
+
+    public String getMethod() {
+        return method;
+    }
+
+    public void setMethod(String name) {
+        method = name;
+    }
+
+    public void addInfo(Object item) {
+        info.add(item);
+    }
 }
 ```
 
@@ -691,12 +1118,14 @@ sequenceDiagram
 | Adapter | convert an interface | Adapter implements Target, wraps Adaptee | right functionality, wrong interface |
 | Interceptor | transparent framework extension | Dispatcher, context, hooks | out-of-band services |
 
+**Memory aid · COPE** helps you recall the four principles embodied in design patterns.
+
 | Principle (F s.29, H s.32) | Typified by |
 | --- | --- |
-| Program to interfaces, not implementation | Observer (all) |
-| Favour delegation / composition over inheritance | Decorator |
-| Open closed | Factory Method (all) |
-| Find what varies and encapsulate it | Factory Method, Decorator |
+| **C** — Composition over inheritance | Decorator |
+| **O** — Open/Closed | Factory Method (all) |
+| **P** — Program to interfaces | Observer (all) |
+| **E** — Encapsulate what varies | Factory Method, Decorator |
 
 ```text
 Refactorings (M s.27; Kerievsky, not in slides)
@@ -774,7 +1203,7 @@ Mock paper. 2 hours. Q1 and any two of Q2–Q5.
 
 (c) What does SOLID stand for? State the Dependency Inversion Principle and its benefits. Illustrate with a diagram. *[3]*
 
-(d) List four design principles embodied in design patterns, naming a pattern for each. Discuss one in your project. *[2]*
+(d) List four design principles embodied in design patterns, naming a pattern for each. Discuss one in your module project. *[2]*
 
 (e) Describe weak packaging as a key contributor to monolithic construction (Greenfield and Short, 2004). *[3]*
 
@@ -805,7 +1234,7 @@ classDiagram
 
 ### Q2 · Interceptor (14 marks)
 
-Your gym-membership system is sold to franchises. Each wants its own audit logging and request encryption without the vendor changing the core.
+Imagine several customers deploy your module project (e.g., franchises using the gym membership project). Each wants its own audit logging and request encryption without the vendor changing the core.
 
 (a) State the context and problem the Interceptor addresses. Why not build every service in? *[2]*
 
@@ -861,29 +1290,110 @@ classDiagram
 - (b) [3]
 
 ```java
-class Button {                                   // knows only Command
-    private final Command command;
-    Button(Command command) { this.command = command; }
-    void press() { command.execute(); }
+public class Main {
+    public static void main(String[] args) throws Exception {
+        CDPlayer player = new CDPlayer();
+        Button play = new Button(new PlayCommand(player));
+        Button stop = new Button(new StopCommand(player));
+
+        play.press();
+        stop.press();
+    }
 }
+
+interface Command {
+    void execute();
+}
+
+class CDPlayer {
+    void play() {
+        System.out.println("Playing");
+    }
+
+    void stop() {
+        System.out.println("Stopped");
+    }
+}
+
 class PlayCommand implements Command {
     private final CDPlayer player;
-    PlayCommand(CDPlayer player) { this.player = player; }
-    public void execute() { player.play(); }
+
+    PlayCommand(CDPlayer player) {
+        this.player = player;
+    }
+
+    public void execute() {
+        player.play();
+    }
 }
-Button play = new Button(new PlayCommand(cd));
-Button stop = new Button(new StopCommand(cd));
+
+class StopCommand implements Command { // same shape, calls player.stop()
+    private final CDPlayer player;
+
+    StopCommand(CDPlayer player) {
+        this.player = player;
+    }
+
+    public void execute() {
+        player.stop();
+    }
+}
+
+class Button { // no reference to CDPlayer
+    private final Command command;
+
+    Button(Command command) {
+        this.command = command;
+    }
+
+    void press() {
+        command.execute();
+    }
+}
 ```
 
 - (c) Critique: long method, grows per action, violates OCP and SRP, hard to test [1]. Diagram: `CatalogApp` → `Map<String, Handler>`; `Handler` ← `NewWorkshopHandler`, `AllWorkshopsHandler` [1]. Code [1]:
 
 ```java
-public abstract class Handler {
-    protected final CatalogApp catalogApp;
-    public Handler(CatalogApp catalogApp) { this.catalogApp = catalogApp; }
-    public abstract HandlerResponse execute(Map parameters) throws Exception;
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) throws Exception {
+        CatalogApp app = new CatalogApp();
+        Handler handler = new NewWorkshopHandler(app);
+        System.out.println(handler.execute(Map.of("name", "Design")));
+    }
 }
+
+abstract class Handler {
+    protected final CatalogApp catalogApp;
+
+    public Handler(CatalogApp catalogApp) {
+        this.catalogApp = catalogApp;
+    }
+
+    public abstract HandlerResponse execute(Map<String, String> parameters)
+        throws Exception;
+}
+
 // CatalogApp: return handlers.get(actionName).execute(parameters);
+record HandlerResponse(String title) {}
+
+class CatalogApp {
+    List<String> workshops = new ArrayList<>();
+}
+
+class NewWorkshopHandler extends Handler {
+    NewWorkshopHandler(CatalogApp app) {
+        super(app);
+    }
+
+    public HandlerResponse execute(Map<String, String> parameters) {
+        String name = parameters.get("name");
+        catalogApp.workshops.add(name);
+        return new HandlerResponse(name);
+    }
+}
 ```
 
 - (d) Request (receiver + action) stored as an object, invoked later by someone who doesn't know the receiver [1]. Framework calls dispatcher, dispatcher calls interceptor hooks (I s.13) [1].
@@ -931,10 +1441,29 @@ public abstract class Handler {
 - (b) Statechart in lecture C with H in both regions [2]. Code [2]:
 
 ```java
-public void authorised(String authorisationCode) {
-    if (state == State.COMMISSIONED && contractSigned) {   // trigger + guard
-        setCampaignActive();                               // action
-        state = State.ACTIVE;
+public class Main {
+    public static void main(String[] args) throws Exception {
+        Campaign campaign = new Campaign();
+        campaign.authorised("ABC");
+        System.out.println(campaign.state);
+    }
+}
+
+enum State { COMMISSIONED, ACTIVE, SUSPENDED, COMPLETED, PAID }
+
+class Campaign {
+    State state = State.COMMISSIONED;
+    boolean contractSigned = true;
+
+    public void authorised(String authorisationCode) {
+        if (state == State.COMMISSIONED
+            && contractSigned) { // guard, checked on the event
+            setCampaignActive(); // action
+            state = State.ACTIVE; // transition
+        } // otherwise ignored
+    }
+
+    private void setCampaignActive() { /* start running and monitoring */
     }
 }
 ```

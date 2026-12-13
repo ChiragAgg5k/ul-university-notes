@@ -1,0 +1,261 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>System design: MVC and Broker · Software Design</title><link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any"><link rel="apple-touch-icon" href="apple-touch-icon.png"><script src="study.js"></script><link rel="stylesheet" href="components.css"><link rel="stylesheet" href="style.css"></head><body><a class="skip" href="#main">Skip to content</a><header><div class="bar"><a class="brand" href="index.html"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-layers lucide-layers-3" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"></path><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"></path><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"></path></svg>Software Design</a><nav aria-label="Study sections"><a href="index.html#lectures" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Lectures</a><a href="revision.html" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Revision sheet</a><a href="topics.html" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Priorities</a><a href="index.html#mocks" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Mock exams</a></nav><button data-slot="button" data-variant="outline" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 theme-toggle" aria-pressed="false" aria-label="Dark mode"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg> <span>Dark mode</span></button></div></header><main id="main"><div class="title"><a class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 lecture-back" href="index.html#lectures" data-slot="button" data-variant="ghost" data-size="sm"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>Back to lecture library</a><div class="lecture-letter">Lecture D1</div><h1>System design: MVC and Broker</h1><p><a target="_blank" rel="noopener" href="https://learn.ul.ie/d2l/le/content/91675/viewContent/1430592/View">Open original lecture on Brightspace ↗</a> · 33 slides</p>
+</div><div class="layout"><article><section class="lab"><h3 id="worked-example">Follow an MVC update</h3><p>The controller changes the model. The view reads the updated model when notified.</p><div class="lecture-graph" data-lecture="D1" role="img" aria-label="Follow an MVC update"></div><dl class="trace-values"><div><dt>Controller</dt><dd><output>—</output></dd></div><div><dt>Model</dt><dd><output>—</output></dd></div><div><dt>View</dt><dd><output>—</output></dd></div></dl><div class="trace-counter"></div><p class="trace-caption" aria-live="polite"></p><div class="lab-controls"><button data-slot="button" data-variant="outline" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 prev-step" type="button">← Previous</button><button data-slot="button" data-variant="default" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 next-step" type="button">Next step →</button><button data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 play-steps" type="button" aria-pressed="false">Play</button></div><details class="code-editor"><summary>Edit and run JavaScript</summary><p>Change the requested threshold and follow its new value.</p><template><pre class="sourceCode java"><code class="sourceCode java"><span>controller<span class="op">.</span><span class="fu">handleInput</span><span class="op">(</span><span class="dv">24</span><span class="op">);</span></span>
+<span>model<span class="op">.</span><span class="fu">setThreshold</span><span class="op">(</span><span class="dv">24</span><span class="op">);</span></span>
+<span>view<span class="op">.</span><span class="fu">update</span><span class="op">(</span>model<span class="op">);</span></span></code></pre></template><div class="snippet"><pre class="snippet-colors" aria-hidden="true" hidden></pre><textarea aria-label="JavaScript example" spellcheck="false">const trace =
+  globalThis.trace ??
+  ((node, value, message) =&gt; {
+    console.log(message, value);
+  });
+
+const view = {
+  update(model) {
+    trace(
+      2,
+      model.threshold,
+      &quot;The notified view reads the model and redraws.&quot;,
+    );
+  },
+};
+const model = {
+  threshold: 10,
+  set(value) {
+    this.threshold = value;
+    trace(1, this.threshold, &quot;The model stores the changed threshold.&quot;);
+    view.update(this);
+  },
+};
+function handleInput(value) {
+  trace(0, value, &quot;The controller receives input and invokes the model.&quot;);
+  model.set(value);
+}
+handleInput(24);
+</textarea></div><div class="lab-controls"><button data-slot="button" data-variant="default" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 run-example" type="button">Run example</button><button data-slot="button" data-variant="outline" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 reset-example" type="button">Reset code</button></div></details></section><script defer src="prism-js.min.js"></script><script defer src="cytoscape.min.js"></script><script defer src="lecture-graph.js"></script><script defer src="lab.js"></script><h2>Lecture notes</h2><details class="reading-section"><summary><h3 id="overview">Lecture overview</h3></summary><p>Analysis (lectures B and C) said what the system must do. Design decides how, and starts at the largest scale: the <strong>architecture</strong>, meaning the big parts of the system and how they connect. Getting this right first matters because big structural decisions are the most expensive to change later. The sections cover: analysis versus design; what architecture is; splitting a system into subsystems and layers; then two <strong>architectural patterns</strong> (reusable whole-system structures): MVC for interactive applications, in detail, and Broker for distributed systems.</p>
+</details><details class="reading-section"><summary><h3 id="analysis-versus-design-system-versus-detailed-design">Analysis versus design; system versus detailed design</h3></summary>
+<p>This section separates two pairs of terms that exam answers often blur: analysis versus design, and the two levels of design.</p>
+<ul>
+<li><strong>Analysis = WHAT</strong> the system should do (faces the problem domain). <strong>Design = HOW</strong> it will be implemented (faces the technology) (s.4–6).</li>
+<li>In OO the <strong>same model</strong> is refined from analysis into design, so the move is seamless. Older structured methods switch notation between the two (data flow diagrams to structure charts).</li>
+<li><strong>System design</strong>: the overall <strong>architecture</strong> and <strong>standards</strong> (HCI, code). <strong>Detailed design</strong>: individual components that fit the architecture: objects, design patterns.</li>
+<li>Architecture is "programming in the large", detailed design "programming in the small". "All architecture is design, but not all design is architecture" (s.32).</li>
+</ul>
+</details><details class="reading-section"><summary><h3 id="what-is-software-architecture">What is software architecture?</h3></summary>
+<p>"Architecture" gets used loosely, so the exam wants the standard definition and the ability to apply it to your own project.</p>
+<p>Bass, Clements and Kazman (s.8):</p>
+<blockquote>
+<p>"The software architecture of a program or computing system is the <strong>structure or structures</strong> of the system, which comprise <strong>software elements</strong>, the <strong>externally visible properties</strong> of those elements, and the <strong>relationships</strong> among them."</p>
+</blockquote>
+<p>Name the four parts in an answer:</p>
+<ul>
+<li><strong>structures</strong>, plural, because one system can be viewed several ways: modules, run-time processes, deployment onto machines;</li>
+<li><strong>elements</strong>: the parts;</li>
+<li><strong>externally visible properties</strong>: interfaces and quality attributes, not internals;</li>
+<li><strong>relationships</strong>: who depends on whom.</li>
+</ul>
+<p>Sketch the layers in your module project (e.g., the gym membership project uses the three layers below).</p>
+<figure class="diagram"><img src="fig/303c105866f5a4.svg" width="315" height="247" alt="Worked diagram for the section above"><a href="fig/303c105866f5a4.svg">Open full-size diagram ↗</a></figure>
+<p>Each package depends only on the one below, through interfaces (closed layering, explained next). Package diagram notation is covered in lecture M.</p>
+</details><details class="reading-section"><summary><h3 id="subsystems-layering-and-partitioning">Subsystems, layering and partitioning</h3></summary>
+<p>A large system is split into <strong>subsystems</strong> so that each can be built, reused, maintained and ported on its own; each needs a clear boundary and fully defined interfaces (s.10–15). This section is about the two directions you can split in, and how strictly layers may talk to each other.</p>
+<ul>
+<li><strong>Client–server</strong>: the server does not depend on the client. <strong>Peer-to-peer</strong>: each depends on the other. Client–server is better because it is less tightly coupled.</li>
+<li><strong>Layering</strong> stacks subsystems at different <strong>levels of abstraction</strong> (UI on top of business logic on top of data). <strong>Partitioning</strong> puts subsystems side by side for different <strong>areas of functionality</strong> (Agate: Advert and Campaign Costs subsystems both sitting on a shared Campaign Domain layer). Think floors of a building (layers) versus rooms on one floor (partitions).</li>
+<li><strong>Closed</strong> layering: a layer calls only the layer directly below. Layers are portable and replaceable, at some performance cost. <strong>Open</strong> layering: a layer may call any lower layer. Faster, but more coupling.</li>
+<li><strong>Three layers</strong> (presentation, business logic, database) remove tight coupling between UI and data. <strong>Four layers</strong> split business logic into application logic and domain, useful when several applications share one domain.</li>
+</ul>
+</details><details class="reading-section"><summary><h3 id="mvc-intent-forces-and-structure">MVC: intent, forces and structure</h3></summary><figure class="book-source"><a href="https://uol.primo.exlibrisgroup.com/nde/fulldisplay?vid=353UOL_INST:353UOL_NDE1&amp;docid=alma991004120435003496&amp;context=L&amp;lang=en" target="_blank" rel="noopener"><img loading="lazy" src="books/posa1.jpg" alt="Open Pattern-Oriented Software Architecture, Vol. 1 · A System of Patterns ↗"></a><figcaption><b><a href="https://uol.primo.exlibrisgroup.com/nde/fulldisplay?vid=353UOL_INST:353UOL_NDE1&amp;docid=alma991004120435003496&amp;context=L&amp;lang=en" target="_blank" rel="noopener">Pattern-Oriented Software Architecture, Vol. 1 · A System of Patterns ↗</a></b><span>Frank Buschmann, Regine Meunier, Hans Rohnert, Peter Sommerlad and Michael Stal</span>POSA1 describes how MVC separates input, display and data, and how Broker connects distributed components.<small>UL Library · Online </small></figcaption></figure>
+<p><strong>The problem.</strong> An interactive application shows the same data in several places (a table, a chart, a summary), and every one of them must update the moment the data changes. If the screen code also holds the data and the business rules, every new screen means copying logic, and changing the UI risks breaking the core. <strong>Analogy:</strong> a football match (model) shown on the stadium screen, TV and a phone app (views), while the referee's decisions (controller input) change the match; every screen follows the match, not each other.</p>
+<p>POSA1 intent (s.20–23), the sentence to write: <em>MVC divides an interactive application into three components. The <strong>model</strong> contains the core functionality and data. <strong>Views</strong> display information to the user. <strong>Controllers</strong> handle user input. Views and controllers together make up the user interface. A <strong>change-propagation mechanism</strong> ensures consistency between the user interface and the model.</em></p>
+<p><strong>Forces</strong> are the pressures a pattern must balance (s.22): the same information shown in different formats in different windows; changes in one view reflected <strong>immediately</strong> in all others; the UI easy to change; core functionality independent of the interface so several UI styles can co-exist. Benefits: maintenance and portability; tailored views per user (Agate campaign manager versus creative artist).</p>
+<p><strong>Structure</strong> applied to Agate (s.24). The change-propagation mechanism is the Observer pattern (lecture D2): the model is the <strong>subject</strong> that announces changes, and view and controller are <strong>observers</strong> that react to them.</p>
+<figure class="diagram"><img src="fig/16b8c25c9f26ef.svg" width="288" height="617" alt="Worked diagram for the section above"><a href="fig/16b8c25c9f26ef.svg">Open full-size diagram ↗</a></figure>
+<p>Takeaway: arrows point towards the model, never away from it. The model knows nothing about screens, so you can add views without touching it.</p>
+</details><details class="reading-section"><summary><h3 id="mvc-initialisation-sequence">MVC initialisation sequence</h3></summary>
+<p>Before MVC can run, the three objects must be created and wired together in the right order: the model must exist before anyone can observe it. This sequence is asked in 23/24 Q4a and midterm 24/25 Q10 (s.26).</p>
+<figure class="diagram"><img src="fig/183e7414d647e8.svg" width="909" height="627" alt="Worked diagram for the section above"><a href="fig/183e7414d647e8.svg">Open full-size diagram ↗</a></figure>
+<p>Order: model first; view created and initialised with the model; view attaches; view makes its own controller; controller initialised with model and view and attaches; main starts the event loop.</p>
+</details><details class="reading-section"><summary><h3 id="mvc-runtime-sequence">MVC runtime sequence</h3></summary>
+<p>Once wired, this is what happens on every user action: input goes in through the controller, the model changes, and the change flows back out to every observer. Asked in 22/23 Q1b, 23/24 Q4b and midterm 26/27 Q9 (s.27).</p>
+<figure class="diagram"><img src="fig/411936aa90cd63.svg" width="851" height="583" alt="Worked diagram for the section above"><a href="fig/411936aa90cd63.svg">Open full-size diagram ↗</a></figure>
+<p>Note the model never sends data in <code>update()</code>; it only says "I changed", and each observer then asks for what it needs with <code>getData()</code> (the "pull" style, explained in D2).</p>
+<p>Agate version (s.25): <code>changeAdvert()</code> → <code>modifyAdvert()</code> → <code>notify()</code> → <code>AdvertView.update()</code> → <code>displayAdvert()</code> → <code>getAdvertData()</code>, then <code>AdvertController.update()</code> → <code>getAdvertData()</code>.</p>
+<p><strong>Scenario where the controller is updated</strong> (23/24 Q4b): the controller observes the model because how it handles input depends on model state. When a campaign becomes Completed, the controller's <code>update()</code> reads the state and disables the "change advert" button; later clicks are ignored.</p>
+</details><details class="reading-section"><summary><h3 id="why-does-the-view-own-its-controller">Why does the view own its controller?</h3></summary>
+<p>In the initialisation sequence the view, not the main program, creates the controller. This looks odd at first, and it is asked in four past papers.</p>
+<ol type="1">
+<li><strong>One-to-one and view-specific</strong>: a controller interprets input in terms of its view's widgets ("click at x,y" means "the Save button" only in that view), so it means nothing outside that view.</li>
+<li><strong>The view creates it</strong> in <code>makeController()</code>, so the view controls the pair's lifetime.</li>
+<li><strong>Swappable behaviour</strong>: a view subclass overrides <code>makeController()</code> (a <strong>Factory Method</strong>, lecture E) to install a different controller. GoF call the View–Controller relationship a <strong>Strategy</strong> (an interchangeable algorithm object), e.g. a read-only controller for a disabled view.</li>
+<li>Input (controller) stays separate from output (view) while the two remain paired as the UI half.</li>
+</ol>
+</details><details class="reading-section"><summary><h3 id="mvc-in-java-and-in-a-framework">MVC in Java and in a framework</h3></summary>
+<p>The code below is the whole structure in miniature: model as subject, view and controller as observers, view creating its controller. Read the comments against the diagrams above.</p>
+<div class="sourceCode"><template><pre class="sourceCode java"><code class="sourceCode java"><span>model<span class="op">.</span><span class="fu">attach</span><span class="op">(</span>view<span class="op">);</span></span>
+<span>model<span class="op">.</span><span class="fu">attach</span><span class="op">(</span>controller<span class="op">);</span></span>
+<span></span>
+<span>controller<span class="op">.</span><span class="fu">changeAdvert</span><span class="op">(</span>text<span class="op">);</span></span>
+<span>model<span class="op">.</span><span class="fu">modifyAdvert</span><span class="op">(</span>text<span class="op">);</span></span>
+<span>model<span class="op">.</span><span class="fu">notifyObservers</span><span class="op">();</span></span>
+<span></span>
+<span><span class="co">// Each observer reacts differently.</span></span>
+<span>view<span class="op">.</span><span class="fu">redraw</span><span class="op">(</span>model<span class="op">.</span><span class="fu">getAdvertData</span><span class="op">());</span></span>
+<span>controller<span class="op">.</span><span class="fu">enabled</span> <span class="op">=</span> <span class="op">!</span>model<span class="op">.</span><span class="fu">isCompleted</span><span class="op">();</span></span></code></pre></template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">import</span> <span class="im">java</span><span class="op">.</span><span class="im">util</span><span class="op">.*;</span></span>
+<span></span>
+<span><span class="kw">public</span> <span class="kw">class</span> Main <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">static</span> <span class="dt">void</span> <span class="fu">main</span><span class="op">(</span><span class="bu">String</span><span class="op">[]</span> args<span class="op">)</span> <span class="kw">throws</span> <span class="bu">Exception</span> <span class="op">{</span></span>
+<span>        AdvertView view <span class="op">=</span> <span class="kw">new</span> <span class="fu">AdvertView</span><span class="op">(</span><span class="kw">new</span> <span class="fu">CampaignModel</span><span class="op">());</span></span>
+<span>        view<span class="op">.</span><span class="fu">getController</span><span class="op">().</span><span class="fu">changeAdvert</span><span class="op">(</span><span class="st">&quot;New campaign&quot;</span><span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">interface</span> <span class="bu">Observer</span> <span class="op">{</span></span>
+<span>    <span class="dt">void</span> <span class="fu">update</span><span class="op">();</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> CampaignModel <span class="op">{</span> <span class="co">// model = subject</span></span>
+<span>    <span class="kw">private</span> <span class="dt">final</span> <span class="bu">List</span><span class="op">&lt;</span><span class="bu">Observer</span><span class="op">&gt;</span> observers <span class="op">=</span> <span class="kw">new</span> <span class="bu">ArrayList</span><span class="op">&lt;&gt;();</span></span>
+<span>    <span class="kw">private</span> <span class="bu">String</span> advert <span class="op">=</span> <span class="st">&quot;&quot;</span><span class="op">;</span></span>
+<span></span>
+<span>    <span class="dt">void</span> <span class="fu">attach</span><span class="op">(</span><span class="bu">Observer</span> o<span class="op">)</span> <span class="op">{</span></span>
+<span>        observers<span class="op">.</span><span class="fu">add</span><span class="op">(</span>o<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="dt">void</span> <span class="fu">notifyObservers</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">for</span> <span class="op">(</span><span class="bu">Observer</span> o <span class="op">:</span> observers<span class="op">)</span> o<span class="op">.</span><span class="fu">update</span><span class="op">();</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="bu">String</span> <span class="fu">getAdvertData</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> advert<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="dt">void</span> <span class="fu">modifyAdvert</span><span class="op">(</span><span class="bu">String</span> text<span class="op">)</span> <span class="op">{</span></span>
+<span>        advert <span class="op">=</span> text<span class="op">;</span></span>
+<span>        <span class="fu">notifyObservers</span><span class="op">();</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> AdvertView <span class="kw">implements</span> <span class="bu">Observer</span> <span class="op">{</span></span>
+<span>    <span class="kw">private</span> <span class="dt">final</span> CampaignModel model<span class="op">;</span></span>
+<span>    <span class="kw">private</span> <span class="dt">final</span> AdvertController controller<span class="op">;</span></span>
+<span></span>
+<span>    <span class="fu">AdvertView</span><span class="op">(</span>CampaignModel model<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="kw">this</span><span class="op">.</span><span class="fu">model</span> <span class="op">=</span> model<span class="op">;</span></span>
+<span>        model<span class="op">.</span><span class="fu">attach</span><span class="op">(</span><span class="kw">this</span><span class="op">);</span> <span class="co">// view attaches</span></span>
+<span>        controller <span class="op">=</span> <span class="fu">makeController</span><span class="op">();</span> <span class="co">// view owns its controller</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">protected</span> AdvertController <span class="fu">makeController</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> <span class="kw">new</span> <span class="fu">AdvertController</span><span class="op">(</span>model<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">update</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span><span class="st">&quot;Advert: &quot;</span> <span class="op">+</span> model<span class="op">.</span><span class="fu">getAdvertData</span><span class="op">());</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    AdvertController <span class="fu">getController</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> controller<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> AdvertController <span class="kw">implements</span> <span class="bu">Observer</span> <span class="op">{</span></span>
+<span>    <span class="kw">private</span> <span class="dt">final</span> CampaignModel model<span class="op">;</span></span>
+<span>    <span class="kw">private</span> <span class="dt">boolean</span> enabled <span class="op">=</span> <span class="kw">true</span><span class="op">;</span></span>
+<span></span>
+<span>    <span class="fu">AdvertController</span><span class="op">(</span>CampaignModel model<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="kw">this</span><span class="op">.</span><span class="fu">model</span> <span class="op">=</span> model<span class="op">;</span></span>
+<span>        model<span class="op">.</span><span class="fu">attach</span><span class="op">(</span><span class="kw">this</span><span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="dt">void</span> <span class="fu">changeAdvert</span><span class="op">(</span><span class="bu">String</span> text<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="cf">if</span> <span class="op">(</span>enabled<span class="op">)</span></span>
+<span>            model<span class="op">.</span><span class="fu">modifyAdvert</span><span class="op">(</span>text<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">update</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        enabled <span class="op">=</span> <span class="op">!</span>model<span class="op">.</span><span class="fu">getAdvertData</span><span class="op">().</span><span class="fu">equals</span><span class="op">(</span><span class="st">&quot;COMPLETED&quot;</span><span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="co">// main: AdvertView view = new AdvertView(new CampaignModel());</span></span>
+<span><span class="co">//       view.getController().changeAdvert(&quot;Summer sale&quot;);</span></span></code></pre></div>
+<p><strong>Spring Boot and Smalltalk MVC</strong> · Slides 28–29 · 2022/23 Q1(c)</p>
+<p>Imagine you open your order page. It says <strong>Preparing</strong>. A minute later, the shop marks your order <strong>Shipped</strong>. How does your screen find out?</p>
+<ul>
+<li><strong>Smalltalk MVC.</strong> The view has registered with the model. When the order changes, the model notifies the view. The view reads the new status and redraws itself.</li>
+<li><strong>Spring Boot with a basic HTTP request.</strong> Your browser still shows <strong>Preparing</strong>. The first request has finished. When you refresh, the browser asks again and gets <strong>Shipped</strong>.</li>
+</ul>
+<p><strong>What happens when you refresh?</strong></p>
+<ol type="1">
+<li>The <strong>controller</strong> (<code>@RestController</code>) receives <code>GET /orders/42</code>.</li>
+<li>The <strong>service</strong> applies the business rules, such as checking that you can see this order.</li>
+<li>The <strong>repository</strong> loads the order from the database. The <code>Order</code> object belongs to the <strong>domain model</strong>.</li>
+<li>The controller returns JSON such as <code>{"status":"Shipped"}</code>. The browser displays it. A server-rendered page can use a template to produce HTML instead.</li>
+</ol>
+<p><strong>Exam takeaway.</strong> This Spring Boot example uses layers: controller → service → repository. Smalltalk MVC uses Observer to keep the view up to date. In the HTTP example, automatic updates need an extra mechanism, such as the browser asking for the status every few seconds.</p>
+<p><strong>With microservices</strong>, Customer and Order each have their own controller, service, repository and data.</p>
+</details><details class="reading-section"><summary><h3 id="broker">Broker</h3></summary>
+<p><strong>The problem.</strong> In a distributed system the client and the server run on different machines. If the client has to know where the server is, how to send bytes over the network and how to decode replies, that networking code is tangled into every client, and moving a server breaks them all. <strong>Analogy:</strong> a post office. You hand a letter to the counter (client-side proxy), the postal service finds the address and carries it (broker), and a local sorting office delivers it (server-side proxy). You never need to know the route.</p>
+<p>POSA1 intent (s.30): structure <strong>distributed</strong> systems with <strong>decoupled</strong> components that interact by <strong>remote service invocations</strong> (calls to methods on other machines); the broker coordinates communication, forwarding requests and transmitting results and exceptions. Interceptor (lectures I and J) plugs extra services into a broker (an ORB).</p>
+<figure class="diagram"><img src="fig/16a9c86a399697.svg" width="1050" height="893" alt="Worked diagram for the section above"><a href="fig/16a9c86a399697.svg">Open full-size diagram ↗</a></figure>
+<p><code>packData()</code> is <strong>marshalling</strong>: turning a method call and its arguments into bytes for the network. <code>unpackData()</code> reverses it.</p>
+<p>Participants:</p>
+<ul>
+<li><strong>Client</strong>;</li>
+<li><strong>Client-side proxy</strong> (stub): makes the remote call look local and marshals it;</li>
+<li><strong>Broker</strong>: registers and locates servers, forwards requests and responses;</li>
+<li><strong>Server-side proxy</strong> (skeleton): unmarshals and calls the server;</li>
+<li><strong>Server</strong>;</li>
+<li>optional <strong>Bridge</strong>: links brokers on different networks.</li>
+</ul>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Pros</th>
+<th>Cons</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>location transparency (client doesn't know where the server is)</td>
+<td>indirection costs performance</td>
+</tr>
+<tr>
+<td>changeability</td>
+<td>the broker is a single point of failure</td>
+</tr>
+<tr>
+<td>interoperability</td>
+<td>harder testing and debugging</td>
+</tr>
+<tr>
+<td>reuse</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>Examples: CORBA ORB (Object Request Broker), Java RMI, gRPC.</p>
+</details><h3 id="check-yourself">Check yourself</h3>
+<div data-slot="card" class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm practice-card"><div data-slot="card-content" class="px-6 practice-prompt"><span class="question-number">Question 1</span><p>Describe Smalltalk's MVC and state its intent. Illustrate with a structural diagram and a diagram modelling initialisation. Why does the view own its controller? (Final 23/24 Q4a, midterm 24/25 Q10)</p></div><details class="practice-answer"><summary>Answer</summary><div class="answer-body"><figure class="diagram answer-figure"><img src="fig/16b8c25c9f26ef.svg" width="288" height="617" alt="The model is observed by the view and controller. The view owns its controller." loading="lazy"><figcaption>The model is observed by the view and controller. The view owns its controller.</figcaption><a href="fig/16b8c25c9f26ef.svg">Open full-size diagram ↗</a></figure><figure class="diagram answer-figure"><img src="fig/183e7414d647e8.svg" width="909" height="627" alt="During initialisation the view attaches to the model and creates its controller." loading="lazy"><figcaption>During initialisation the view attaches to the model and creates its controller.</figcaption><a href="fig/183e7414d647e8.svg">Open full-size diagram ↗</a></figure><ul>
+<li><strong>Intent.</strong> divide an interactive application into a model (core data and functionality), views (output) and controllers (input), with a change-propagation mechanism keeping the UI consistent with the model.</li>
+<li><strong>Structure.</strong> Model with attach/detach/notify and data accessors; View and Controller both observe it with <code>update()</code>; View 1–1 Controller.</li>
+<li><strong>Initialisation.</strong> main creates the model, creates the view and initialises it with the model; the view attaches, calls <code>makeController()</code>; the controller is initialised with model and view and attaches; main starts event processing.</li>
+<li>The view owns its controller because the controller is specific to the view's widgets, is created by it and lives and dies with it, and can be swapped by overriding <code>makeController()</code> (Factory Method), giving a different input strategy without changing the view.</li>
+</ul>
+</div></details></div><div data-slot="card" class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm practice-card"><div data-slot="card-content" class="px-6 practice-prompt"><span class="question-number">Question 2</span><p>Draw a sequence diagram of general MVC runtime behaviour and describe a scenario where the controller is updated. (Final 23/24 Q4b, 22/23 Q1b, midterm 26/27 Q9)</p></div><details class="practice-answer"><summary>Answer</summary><div class="answer-body"><figure class="diagram answer-figure"><img src="fig/411936aa90cd63.svg" width="851" height="583" alt="Follow the messages downward from the user event to the model change and observer updates." loading="lazy"><figcaption>Follow the messages downward from the user event to the model change and observer updates.</figcaption><a href="fig/411936aa90cd63.svg">Open full-size diagram ↗</a></figure><ol type="1">
+<li>User → Controller <code>handleEvent()</code>.</li>
+<li>Controller → Model <code>service()</code>.</li>
+<li>Model → self <code>notify()</code>.</li>
+<li>Model → View <code>update()</code>.</li>
+<li>View → self <code>display()</code> and View → Model <code>getData()</code>.</li>
+<li>Model → Controller <code>update()</code>.</li>
+<li>Controller → Model <code>getData()</code>.</li>
+</ol>
+<p><strong>Example.</strong> the controller observes the model so it can enable or disable input. When a campaign is marked Completed, its <code>update()</code> reads the new state and disables "change advert"; further clicks are ignored.</p>
+</div></details></div><div data-slot="card" class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm practice-card"><div data-slot="card-content" class="px-6 practice-prompt"><span class="question-number">Question 3</span><p>What is software architecture? Illustrate with a package diagram of the business tier of your module project (e.g., the gym membership project). (Final 22/23 Q1a, midterm 26/27 Q8)</p></div><details class="practice-answer"><summary>Answer</summary><div class="answer-body"><figure class="diagram answer-figure"><img src="fig/303c105866f5a4.svg" width="315" height="247" alt="Show the package dependencies in your module project (e.g., the gym membership project’s UI calls business services, which use data access)." loading="lazy"><figcaption>Show the package dependencies in your module project (e.g., the gym membership project’s UI calls business services, which use data access).</figcaption><a href="fig/303c105866f5a4.svg">Open full-size diagram ↗</a></figure><ul>
+<li>Bass et al.: "the structure or structures of the system, which comprise software elements, the externally visible properties of those elements, and the relationships among them.".</li>
+<li><strong>Example (gym membership project).</strong> The system has three closed layers.</li>
+<li><strong>Elements.</strong> <code>ui</code>, <code>business</code> (services such as <code>MembershipService</code>, domain classes) and <code>data</code> (DTOs, repositories) packages.</li>
+<li><strong>Externally visible properties.</strong> the service and repository interfaces.</li>
+<li><strong>Relationships.</strong> ui depends on business, business on data, never upward.</li>
+<li>Draw stacked package tabs with dashed dependency arrows pointing down, and inside <code>business</code> sub-packages such as <code>membership</code> and <code>billing</code>, each depending on interfaces rather than implementations.</li>
+</ul>
+</div></details></div><h2>Related course materials</h2><ul><li><a target="_blank" rel="noopener" href="https://learn.ul.ie/d2l/le/content/91675/viewContent/1430726/View">System design tutorial questions ↗</a></li></ul></article><aside><small>On this page</small><a href="#worked-example">Follow an MVC update</a><a href="#overview">Lecture overview</a><a href="#analysis-versus-design-system-versus-detailed-design">Analysis versus design; system versus detailed design</a><a href="#what-is-software-architecture">What is software architecture?</a><a href="#subsystems-layering-and-partitioning">Subsystems, layering and partitioning</a><a href="#mvc-intent-forces-and-structure">MVC: intent, forces and structure</a><a href="#mvc-initialisation-sequence">MVC initialisation sequence</a><a href="#mvc-runtime-sequence">MVC runtime sequence</a><a href="#why-does-the-view-own-its-controller">Why does the view own its controller?</a><a href="#mvc-in-java-and-in-a-framework">MVC in Java and in a framework</a><a href="#broker">Broker</a><a href="#check-yourself">Check yourself</a></aside></div></main><footer><span>Software Design · Autumn 2026 &nbsp; / &nbsp; Personal study guide · Original slides require UL sign-in.</span><span class="byline">Made by <a href="https://chiragaggarwal.tech/" target="_blank" rel="noopener">Chirag Aggarwal</a></span></footer></body></html>

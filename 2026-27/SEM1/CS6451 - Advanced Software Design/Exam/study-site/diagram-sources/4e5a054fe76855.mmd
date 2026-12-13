@@ -1,0 +1,5 @@
+classDiagram
+  Book "1" -- "1..*" Copy : is a copy of
+  LibraryMember "1" -- "0..*" Copy : borrows/returns
+  MemberOfStaff "1" -- "0..*" Journal : borrows/returns
+  LibraryMember <|-- MemberOfStaff

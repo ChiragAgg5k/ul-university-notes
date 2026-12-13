@@ -1,0 +1,23 @@
+flowchart LR
+  BB(["BookBorrower"])
+  JB(["JournalBorrower"])
+  BR(["Browser"])
+  LI(["Librarian"])
+  subgraph LIB["Library system"]
+    U1(["Reserve book"])
+    U2(["Borrow copy of book"])
+    U3(["Return copy of book"])
+    U4(["Extend loan"])
+    U5(["Borrow journal"])
+    U6(["Return journal"])
+    U7(["Browse"])
+    U8(["Update catalog"])
+  end
+  BB --- U1
+  BB --- U2
+  BB --- U3
+  BB --- U4
+  JB --- U5
+  JB --- U6
+  BR --- U7
+  LI --- U8

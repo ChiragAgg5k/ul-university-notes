@@ -1,0 +1,46 @@
+classDiagram
+  class ClientRequestInterceptor {
+    <<interface>>
+    onPreMarshalRequest(UnmarshaledRequest)
+    onPostMarshalRequest(MarshaledRequest)
+  }
+  class ClientRequestDispatcher {
+    -registrations
+    +theInstance()$ ClientRequestDispatcher
+    +register(ClientRequestInterceptor, int)
+    +remove(ClientRequestInterceptor)
+    +onPreMarshalRequest(UnmarshaledRequest)
+    +onPostMarshalRequest(MarshaledRequest)
+  }
+  class UnmarshaledRequest {
+    <<interface>>
+    getHost()
+    setHost(String)
+    getMethod()
+    addInfo(Object)
+  }
+  class MarshaledRequest {
+    <<interface>>
+    getHost()
+    getBytes()
+  }
+  class ClientOrb {
+    +invoke(host, port, objName, method)
+  }
+  class Request
+  class Application {
+    +main()
+  }
+  ClientRequestInterceptor <|.. ClientRequestDispatcher
+  ClientRequestInterceptor <|.. LoadBalancingInterceptor
+  ClientRequestInterceptor <|.. SecurityTokenInterceptor
+  ClientRequestInterceptor <|.. LoggingInterceptor
+  ClientRequestDispatcher o-- "0..*" ClientRequestInterceptor : registrations
+  ClientOrb --> ClientRequestDispatcher : calls back
+  ClientOrb ..> Request : creates per event
+  UnmarshaledRequest <|.. Request
+  MarshaledRequest <|.. Request
+  ClientRequestInterceptor ..> UnmarshaledRequest
+  ClientRequestInterceptor ..> MarshaledRequest
+  Application ..> LoggingInterceptor : creates
+  Application ..> ClientRequestDispatcher : registers

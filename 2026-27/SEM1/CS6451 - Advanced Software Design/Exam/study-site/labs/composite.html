@@ -1,0 +1,60 @@
+<figure class="parade">
+  <figcaption><strong>One order, a whole parade</strong>
+    The general calls <code>unit.march()</code>. Pick the army, a squad or one soldier.
+  </figcaption>
+  <div class="parade-stage">
+    <div class="parade-tree" role="group" aria-label="Choose who receives the march order"></div>
+    <div class="parade-board">
+      <svg viewBox="0 0 400 252" role="img" aria-label="Four ceremonial guards in two squads. Each starts marching in place when their call arrives.">
+        <defs>
+          <linearGradient id="square" x2="0" y2="1">
+            <stop stop-color="#181f2c"/><stop offset="1" stop-color="#34445a"/>
+          </linearGradient>
+          <pattern id="stones" width="48" height="14" patternUnits="userSpaceOnUse"><path d="M0 0H48M24 0V14" stroke="#667487" opacity=".26"/></pattern>
+          <g id="parade-leg">
+            <path d="M-1 0L0 43" stroke="#101827" stroke-width="12" stroke-linecap="round"/>
+            <path d="M-2 0L0 38" stroke="#d6b574" stroke-width="2"/>
+            <path d="M-6 28H6V40L15 44Q18 49 14 49H-6Z" fill="#080d16"/>
+            <path d="M-5 47H15" stroke="#788593"/>
+          </g>
+          <g id="parade-arm">
+            <path d="M0 0L1 32" stroke="currentColor" stroke-width="10" stroke-linecap="round"/>
+            <path d="M1 30V38" stroke="#f8f6e8" stroke-width="8" stroke-linecap="round"/>
+            <path d="M-4 23H6M-4 26H6" stroke="#e9c07c" stroke-width="2"/>
+          </g>
+          <g id="parade-coat">
+            <path d="M-12 -41Q-4 -46 8 -42L12 -28 10 1H-13Z" fill="currentColor"/>
+            <path d="M-12 -40L9 -16" stroke="#fff4dd" stroke-width="4"/>
+            <path d="M-13 -10H11" stroke="#f7eedc" stroke-width="6"/>
+            <path d="M5 -10H10" stroke="#b88d42" stroke-width="6"/>
+            <path d="M7 -34V-32M7 -27V-25M7 -20V-18M-12 -40H-3" stroke="#ffda91" stroke-width="3"/>
+            <path d="M-7 -61H11L12 -54 15 -50H11V-46Q11 -43 4 -44V-40H-6Z" fill="var(--skin)"/>
+            <path d="M-10 -64H7V-57H1V-51H-8Z" fill="#211e27"/>
+            <circle cx="8" cy="-54" r="1.2" fill="#191c23"/>
+            <path d="M-8 -42H7" stroke="#172034" stroke-width="5"/>
+            <path d="M-11 -59L-14 -81Q0 -86 13 -81L11 -59Z" fill="#111725" stroke="#566078"/>
+            <path d="M-11 -64H11M-13 -80Q0 -83 12 -80" stroke="#ddb771" stroke-width="2.5"/>
+            <circle cx="6" cy="-71" r="4" fill="#f3d48f"/>
+            <path d="M-11 -60H18L21 -56H-10Z" fill="#060d1b"/>
+          </g>
+        </defs>
+        <rect width="400" height="252" fill="url(#square)"/>
+        <rect y="170" width="400" height="82" fill="#445264"/>
+        <rect y="170" width="400" height="82" fill="url(#stones)"/>
+        <path d="M200 15V236" stroke="#94a3b8" stroke-dasharray="3 5" opacity=".45"/>
+        <g text-anchor="middle" fill="#e2e8f0" font-size="12" letter-spacing="2"><text x="100" y="27">ALPHA</text><text x="300" y="27">BRAVO</text></g>
+        <g class="parade-ranks"></g>
+      </svg>
+      <div class="parade-meter"><span></span></div>
+      <div class="parade-status"></div>
+    </div>
+  </div>
+  <div class="parade-controls">
+    <button type="button" class="parade-prev" aria-label="Previous call">←</button>
+    <button type="button" class="parade-toggle">Play</button>
+    <button type="button" class="parade-next" aria-label="Next call">→</button>
+    <button type="button" class="parade-reset">↺ Whole army</button>
+    <small></small>
+  </div>
+  <div class="parade-trace"><code></code><p></p></div>
+</figure>

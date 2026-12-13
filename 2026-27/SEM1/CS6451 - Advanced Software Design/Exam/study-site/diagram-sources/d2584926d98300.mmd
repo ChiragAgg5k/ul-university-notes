@@ -1,0 +1,6 @@
+flowchart LR
+  CC["Client code"] --> ST["Stub (client-side proxy)"]
+  ST --> CO["ORB on client machine"]
+  CO -- network --> SO["ORB on server machine"]
+  SO --> SK["Skeleton (server-side proxy)"]
+  SK --> RM["(Remote) method"]

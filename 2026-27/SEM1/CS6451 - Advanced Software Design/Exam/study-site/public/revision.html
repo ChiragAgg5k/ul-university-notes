@@ -1,0 +1,503 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Revision sheet · Software Design</title><link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any"><link rel="apple-touch-icon" href="apple-touch-icon.png"><script src="study.js"></script><link rel="stylesheet" href="components.css"><link rel="stylesheet" href="style.css"></head><body><a class="skip" href="#main">Skip to content</a><header><div class="bar"><a class="brand" href="index.html"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-layers lucide-layers-3" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"></path><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"></path><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"></path></svg>Software Design</a><nav aria-label="Study sections"><a href="index.html#lectures" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Lectures</a><a href="revision.html" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Revision sheet</a><a href="topics.html" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Priorities</a><a href="index.html#mocks" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Mock exams</a></nav><button data-slot="button" data-variant="outline" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 theme-toggle" aria-pressed="false" aria-label="Dark mode"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg> <span>Dark mode</span></button></div></header><main id="main"><div class="title"><span data-slot="badge" data-variant="secondary" class="inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;&gt;svg]:pointer-events-none [&amp;&gt;svg]:size-3 bg-secondary text-secondary-foreground [a&amp;]:hover:bg-secondary/90">Quick reference</span><h1>Revision sheet</h1><button data-slot="button" data-variant="outline" data-size="default" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-9 px-4 py-2 has-[&gt;svg]:px-3" id="print-sheet"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-printer" aria-hidden="true"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"></path><rect x="6" y="14" width="12" height="8" rx="1"></rect></svg>Print revision sheet</button></div><div class="layout"><article><span id="chen-and-microservice-boundaries"></span><h3 id="your-paper-and-microservice-boundaries">Your paper and microservice boundaries</h3>
+<p><strong>Exam prompt (paraphrased).</strong> How did you use the paper you chose (e.g., Chen et al., 2017) to identify microservices in your module project (e.g., the gym membership project)? How would another method draw those boundaries?</p>
+<p><strong>Build your answer around one decision.</strong></p>
+<ol type="1">
+<li>Name the evidence your paper uses and show one example from your project.</li>
+<li>Apply the paper’s rule to that example. Identify the candidate boundary it suggested.</li>
+<li>Explain which services your team actually deployed and why. Distinguish the paper’s result from your team’s design decisions.</li>
+<li>Compare the same decision with a method that uses different evidence.</li>
+</ol>
+<p><strong>Worked example (Chen et al. and the gym membership project)</strong></p>
+<ul>
+<li><strong>Input.</strong> The team drew a purified data-flow diagram for each feature, showing which operations consumed or produced each piece of data.</li>
+<li><strong>Rule.</strong> The premium surcharge, late fee and no-show fee all produce a booking charge. Chen’s Rule 5 allowed the team to merge those operations. Each remaining operation and its output became a candidate.</li>
+<li><strong>Result.</strong> Four diagrams yielded 28 candidate occurrences (8 + 9 + 5 + 6), or <strong>18 distinct candidates</strong> after removing overlaps. <a href="https://github.com/CS6451-Advanced-Software-Design/Gym-Membership/blob/v2.0.0/report/part2/sections/02-porting-approach.md">Gym project decomposition</a></li>
+<li><strong>Team decision.</strong> The team grouped candidates by data ownership and deployed <strong>four business services</strong> behind a gateway: Member, Membership, Scheduling and Billing. Scheduling owned bookings, so it handled attendance and called Billing for a no-show fee.</li>
+<li><strong>Paper distinction.</strong> Chen’s 2017 procedure ends at fine-grained candidates. The gym team chose the final service boundaries. Li et al.’s 2019 follow-up explicitly clusters operations with their data stores. <a href="https://github.com/CS6451-Advanced-Software-Design/Gym-Membership/blob/v2.0.0/report/part2/sections/06-approach-evaluation.md">Gym project evaluation</a> · <a href="https://doi.org/10.1016/j.jss.2019.07.008">Li et al.</a></li>
+</ul>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Example method</th>
+<th>What drives the proposed boundary?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://doi.org/10.1109/APSEC.2017.53">Chen et al.</a></td>
+<td>Follow business data through operations. In the gym example, the common booking-charge output explains the fee merge.</td>
+</tr>
+<tr>
+<td><a href="https://servicecutter.github.io/">Service Cutter</a></td>
+<td>Model fine-grained domain elements, weight coupling criteria such as shared lifecycle and security requirements, then cluster the resulting graph. The priorities you choose influence the cut.</td>
+</tr>
+<tr>
+<td><a href="https://doi.org/10.1109/ICWS.2017.61">Mazlami et al.</a></td>
+<td>Build a coupling graph from evidence in the codebase and its evolution. For example, classes that repeatedly change together can be candidates to keep together.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Rehearse from memory.</strong> Sketch one boundary from your module project (e.g., three gym fees → one charge candidate → Billing). Explain which step came from the paper you chose and which step your team decided.</p>
+<h3 id="interceptor">Interceptor</h3>
+<figure class="diagram"><img src="fig/27b5d40b453675.svg" width="598" height="693" alt="Worked diagram for the section above"><a href="fig/27b5d40b453675.svg">Open full-size diagram ↗</a></figure>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Participant (I s.15–17)</th>
+<th>Does</th>
+<th>Collaborates with</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Concrete Framework</td>
+<td>app services; owns dispatchers; delegates events</td>
+<td>Dispatcher</td>
+</tr>
+<tr>
+<td>Interceptor</td>
+<td>interface for out-of-band services</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Concrete Interceptor</td>
+<td>one service; controls framework via context</td>
+<td>Context Object</td>
+</tr>
+<tr>
+<td>Dispatcher</td>
+<td>register / remove; fires callbacks</td>
+<td>Interceptor, Application</td>
+</tr>
+<tr>
+<td>Context Object</td>
+<td>read state, control behaviour</td>
+<td>Concrete Framework</td>
+</tr>
+<tr>
+<td>Application</td>
+<td>creates and registers interceptors</td>
+<td>Dispatcher, Concrete Interceptor</td>
+</tr>
+</tbody>
+</table></div>
+<pre class="text"><code>7 STEPS (I s.22, J s.11)
+1 Model framework       composite state machine of intercept-able behaviour
+2 Interception points   (a) find hidden transitions  (b) Reader / Writer sets
+                        (c) intermediary states      (d) disjoint groups
+3 Context objects       3.1 semantics  3.2 one vs many interfaces
+                        3.3 per registration (once) vs per event (costlier)
+4 Interceptors          one per group, one hook per point (= Observer.update)
+5 Dispatchers           5.1 register + priority token  5.2 implements interceptor
+6 Framework callbacks   Observer; context as param or singleton; Strategy order
+7 Concrete interceptors app writes them, registers via theInstance()</code></pre>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Client point (J s.14)</th>
+<th>Use</th>
+<th>Set</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Binding</td>
+<td>monitor load on bind</td>
+<td>Reader</td>
+</tr>
+<tr>
+<td>PreMarshalOutRequest</td>
+<td>load balance, preconditions, encrypt</td>
+<td>Reader + Writer</td>
+</tr>
+<tr>
+<td>PostMarshalOutRequest</td>
+<td>start latency timer</td>
+<td>Reader</td>
+</tr>
+<tr>
+<td>PreMarshalInReply</td>
+<td>stop latency timer</td>
+<td>Reader</td>
+</tr>
+<tr>
+<td>PostMarshalInReply</td>
+<td>postconditions, decrypt, validate</td>
+<td>Reader + Writer</td>
+</tr>
+</tbody>
+</table></div>
+<div class="sourceCode"><template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="dt">void</span> <span class="fu">dispatchPreMarshal</span><span class="op">(</span><span class="bu">Request</span> context<span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="kw">synchronized</span> <span class="op">(</span><span class="kw">this</span><span class="op">)</span> <span class="op">{</span></span>
+<span>        copy <span class="op">=</span> <span class="kw">new</span> <span class="bu">Vector</span><span class="op">(</span>interceptors<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="cf">for</span> <span class="op">(</span><span class="bu">Interceptor</span> hook <span class="op">:</span> copy<span class="op">)</span> <span class="op">{</span></span>
+<span>        hook<span class="op">.</span><span class="fu">onPreMarshalRequest</span><span class="op">(</span>context<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span></code></pre></template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">import</span> <span class="im">java</span><span class="op">.</span><span class="im">util</span><span class="op">.*;</span></span>
+<span></span>
+<span><span class="kw">public</span> <span class="kw">class</span> Main <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">static</span> <span class="dt">void</span> <span class="fu">main</span><span class="op">(</span><span class="bu">String</span><span class="op">[]</span> args<span class="op">)</span> <span class="kw">throws</span> <span class="bu">Exception</span> <span class="op">{</span></span>
+<span>        ClientRequestDispatcher dispatcher <span class="op">=</span> <span class="kw">new</span> <span class="fu">ClientRequestDispatcher</span><span class="op">();</span></span>
+<span>        dispatcher<span class="op">.</span><span class="fu">register</span><span class="op">(</span><span class="kw">new</span> <span class="fu">LoggingInterceptor</span><span class="op">());</span></span>
+<span>        dispatcher<span class="op">.</span><span class="fu">dispatchPreMarshal</span><span class="op">(</span><span class="kw">new</span> <span class="fu">UnmarshaledRequest</span><span class="op">());</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">interface</span> <span class="bu">ClientRequestInterceptor</span> <span class="op">{</span> <span class="co">// step 4 (J s.24)</span></span>
+<span>    <span class="dt">void</span> <span class="fu">onPreMarshalRequest</span><span class="op">(</span>UnmarshaledRequest context<span class="op">);</span></span>
+<span>    <span class="dt">void</span> <span class="fu">onPostMarshalRequest</span><span class="op">(</span>MarshaledRequest context<span class="op">);</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> ClientRequestDispatcher <span class="op">{</span> <span class="co">// steps 5-6 (s.26, s.29)</span></span>
+<span>    <span class="kw">private</span> <span class="bu">Vector</span><span class="op">&lt;</span><span class="bu">ClientRequestInterceptor</span><span class="op">&gt;</span> interceptors <span class="op">=</span> <span class="kw">new</span> <span class="bu">Vector</span><span class="op">&lt;&gt;();</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="kw">synchronized</span> <span class="dt">void</span> <span class="fu">register</span><span class="op">(</span><span class="bu">ClientRequestInterceptor</span> i<span class="op">)</span> <span class="op">{</span></span>
+<span>        interceptors<span class="op">.</span><span class="fu">add</span><span class="op">(</span>i<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="kw">synchronized</span> <span class="dt">void</span> <span class="fu">remove</span><span class="op">(</span><span class="bu">ClientRequestInterceptor</span> i<span class="op">)</span> <span class="op">{</span></span>
+<span>        interceptors<span class="op">.</span><span class="fu">remove</span><span class="op">(</span>i<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">dispatchPreMarshal</span><span class="op">(</span>UnmarshaledRequest context<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="bu">Vector</span><span class="op">&lt;</span><span class="bu">ClientRequestInterceptor</span><span class="op">&gt;</span> copy<span class="op">;</span></span>
+<span>        <span class="kw">synchronized</span> <span class="op">(</span><span class="kw">this</span><span class="op">)</span> <span class="op">{</span></span>
+<span>            copy <span class="op">=</span> <span class="kw">new</span> <span class="bu">Vector</span><span class="op">&lt;&gt;(</span>interceptors<span class="op">);</span></span>
+<span>        <span class="op">}</span> <span class="co">// safe if one registers mid-loop</span></span>
+<span>        <span class="cf">for</span> <span class="op">(</span><span class="bu">ClientRequestInterceptor</span> i <span class="op">:</span> copy<span class="op">)</span> i<span class="op">.</span><span class="fu">onPreMarshalRequest</span><span class="op">(</span>context<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> LoggingInterceptor <span class="kw">implements</span> <span class="bu">ClientRequestInterceptor</span> <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">onPreMarshalRequest</span><span class="op">(</span>UnmarshaledRequest c<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span>c<span class="op">.</span><span class="fu">getObjName</span><span class="op">()</span> <span class="op">+</span> <span class="st">&quot;.&quot;</span> <span class="op">+</span> c<span class="op">.</span><span class="fu">getMethod</span><span class="op">()</span> <span class="op">+</span> <span class="st">&quot; called&quot;</span><span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">onPostMarshalRequest</span><span class="op">(</span>MarshaledRequest c<span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> UnmarshaledRequest <span class="op">{</span></span>
+<span>    <span class="bu">String</span> <span class="fu">getObjName</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> <span class="st">&quot;Account&quot;</span><span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="bu">String</span> <span class="fu">getMethod</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> <span class="st">&quot;credit&quot;</span><span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> MarshaledRequest <span class="op">{}</span></span></code></pre></div>
+<div class="sourceCode"><template><pre class="sourceCode java"><code class="sourceCode java"><span>UnmarshaledRequest request <span class="op">=</span> <span class="kw">new</span> <span class="bu">Request</span><span class="op">(</span><span class="st">&quot;server&quot;</span><span class="op">,</span> <span class="dv">80</span><span class="op">,</span> <span class="st">&quot;Account&quot;</span><span class="op">,</span> <span class="st">&quot;credit&quot;</span><span class="op">);</span></span>
+<span></span>
+<span><span class="co">// Before encoding, an interceptor can still redirect the request.</span></span>
+<span>request<span class="op">.</span><span class="fu">setHost</span><span class="op">(</span><span class="st">&quot;backup&quot;</span><span class="op">);</span></span>
+<span><span class="fu">print</span><span class="op">(</span>request<span class="op">.</span><span class="fu">getHost</span><span class="op">());</span></span></code></pre></template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">import</span> <span class="im">java</span><span class="op">.</span><span class="im">util</span><span class="op">.*;</span></span>
+<span></span>
+<span><span class="kw">public</span> <span class="kw">class</span> Main <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">static</span> <span class="dt">void</span> <span class="fu">main</span><span class="op">(</span><span class="bu">String</span><span class="op">[]</span> args<span class="op">)</span> <span class="kw">throws</span> <span class="bu">Exception</span> <span class="op">{</span></span>
+<span>        UnmarshaledRequest request <span class="op">=</span> <span class="kw">new</span> <span class="bu">Request</span><span class="op">(</span><span class="st">&quot;server&quot;</span><span class="op">,</span> <span class="dv">80</span><span class="op">,</span> <span class="st">&quot;Account&quot;</span><span class="op">,</span> <span class="st">&quot;credit&quot;</span><span class="op">);</span></span>
+<span>        request<span class="op">.</span><span class="fu">setHost</span><span class="op">(</span><span class="st">&quot;backup&quot;</span><span class="op">);</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span>request<span class="op">.</span><span class="fu">getHost</span><span class="op">());</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">interface</span> UnmarshaledRequest <span class="op">{</span> <span class="co">// context object (J s.22)</span></span>
+<span>    <span class="bu">String</span> <span class="fu">getHost</span><span class="op">();</span></span>
+<span>    <span class="dt">void</span> <span class="fu">setHost</span><span class="op">(</span><span class="bu">String</span> host<span class="op">);</span></span>
+<span>    <span class="dt">long</span> <span class="fu">getPort</span><span class="op">();</span></span>
+<span>    <span class="dt">void</span> <span class="fu">setPort</span><span class="op">(</span><span class="dt">long</span> port<span class="op">);</span></span>
+<span>    <span class="bu">String</span> <span class="fu">getObjName</span><span class="op">();</span></span>
+<span>    <span class="dt">void</span> <span class="fu">setObjName</span><span class="op">(</span><span class="bu">String</span> name<span class="op">);</span></span>
+<span>    <span class="bu">String</span> <span class="fu">getMethod</span><span class="op">();</span></span>
+<span>    <span class="dt">void</span> <span class="fu">setMethod</span><span class="op">(</span><span class="bu">String</span> name<span class="op">);</span></span>
+<span>    <span class="dt">void</span> <span class="fu">addInfo</span><span class="op">(</span><span class="bu">Object</span> info<span class="op">);</span> <span class="co">// security token, tx context</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> <span class="bu">Request</span> <span class="kw">implements</span> UnmarshaledRequest <span class="op">{</span></span>
+<span>    <span class="bu">String</span> host<span class="op">;</span></span>
+<span>    <span class="dt">long</span> port<span class="op">;</span></span>
+<span>    <span class="bu">String</span> objName<span class="op">;</span></span>
+<span>    <span class="bu">String</span> method<span class="op">;</span></span>
+<span>    <span class="dt">final</span> <span class="bu">List</span><span class="op">&lt;</span><span class="bu">Object</span><span class="op">&gt;</span> info <span class="op">=</span> <span class="kw">new</span> <span class="bu">ArrayList</span><span class="op">&lt;&gt;();</span></span>
+<span>    <span class="dt">byte</span><span class="op">[]</span> bytes<span class="op">;</span></span>
+<span></span>
+<span>    <span class="bu">Request</span><span class="op">(</span><span class="bu">String</span> host<span class="op">,</span> <span class="dt">long</span> port<span class="op">,</span> <span class="bu">String</span> objName<span class="op">,</span> <span class="bu">String</span> method<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="kw">this</span><span class="op">.</span><span class="fu">host</span> <span class="op">=</span> host<span class="op">;</span></span>
+<span>        <span class="kw">this</span><span class="op">.</span><span class="fu">port</span> <span class="op">=</span> port<span class="op">;</span></span>
+<span>        <span class="kw">this</span><span class="op">.</span><span class="fu">objName</span> <span class="op">=</span> objName<span class="op">;</span></span>
+<span>        <span class="kw">this</span><span class="op">.</span><span class="fu">method</span> <span class="op">=</span> method<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="bu">String</span> <span class="fu">getHost</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> host<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">setHost</span><span class="op">(</span><span class="bu">String</span> host<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="kw">this</span><span class="op">.</span><span class="fu">host</span> <span class="op">=</span> host<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">long</span> <span class="fu">getPort</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> port<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">setPort</span><span class="op">(</span><span class="dt">long</span> port<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="kw">this</span><span class="op">.</span><span class="fu">port</span> <span class="op">=</span> port<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="bu">String</span> <span class="fu">getObjName</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> objName<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">setObjName</span><span class="op">(</span><span class="bu">String</span> name<span class="op">)</span> <span class="op">{</span></span>
+<span>        objName <span class="op">=</span> name<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="bu">String</span> <span class="fu">getMethod</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> method<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">setMethod</span><span class="op">(</span><span class="bu">String</span> name<span class="op">)</span> <span class="op">{</span></span>
+<span>        method <span class="op">=</span> name<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">addInfo</span><span class="op">(</span><span class="bu">Object</span> item<span class="op">)</span> <span class="op">{</span></span>
+<span>        info<span class="op">.</span><span class="fu">add</span><span class="op">(</span>item<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Benefits (I s.18)</th>
+<th>Liabilities (I s.19)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>extensibility and flexibility</td>
+<td>complex design of APIs and semantics</td>
+</tr>
+<tr>
+<td>separation of concerns: functional vs meta path</td>
+<td>malicious or erroneous interceptors</td>
+</tr>
+<tr>
+<td>monitoring and control (logging)</td>
+<td>interception cascades, infinite recursion</td>
+</tr>
+<tr>
+<td>layer symmetry: client transform, server inverse</td>
+<td></td>
+</tr>
+<tr>
+<td>reusability</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Known uses: all middleware, Glassfish, Tomcat, SharePoint, IE plugins (I s.21)</li>
+<li>Links: Observer (registration), Command (callback), Strategy (order), Singleton (<code>theInstance()</code>), Proxy (dispatcher)</li>
+</ul>
+<h3 id="broker">Broker</h3>
+<pre class="text"><code>Client -&gt; Stub (client-side proxy) -&gt; ORB (client) ~~~ ORB (server) -&gt; Skeleton (server-side proxy) -&gt; remote method
+          generated from IDL          marshal                          unmarshal
+ORB = kernel: marshalling, connection management, security          (I s.6, J s.4)</code></pre>
+<ul>
+<li>POSA1 participants (not in slides): Client, Server, Broker, client/server proxies, Bridge</li>
+<li>Pros (not in slides): location transparency, portability, interoperability</li>
+<li>Cons (not in slides): indirection cost, fault tolerance, debugging</li>
+<li>Interceptor plugs out-of-band services into the ORB</li>
+</ul>
+<h3 id="mvc">MVC</h3>
+<ul>
+<li>Model: core data and logic; View: shows it, observes Model; Controller: input for its View (D1 s.20)</li>
+<li>Init: Model → View attaches → View makes Controller → Controller attaches (D1 s.26)</li>
+<li>View owns Controller: controller is specific to that view's widgets; swap it to change response (Strategy) (POSA1, slide diagrams only)</li>
+<li>Controller updated: e.g. model state disables a menu item</li>
+</ul>
+<figure class="diagram"><img src="fig/034ff8a50e237a.svg" width="850" height="509" alt="Worked diagram for the section above"><a href="fig/034ff8a50e237a.svg">Open full-size diagram ↗</a></figure>
+<h3 id="patterns-at-a-glance">Patterns at a glance</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>Intent</th>
+<th>Structure keyword</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Observer</td>
+<td>one-to-many notify</td>
+<td>Subject 0..* Observer, <code>update()</code></td>
+<td>unknown dependants</td>
+</tr>
+<tr>
+<td>Factory Method</td>
+<td>subclass picks product</td>
+<td>Creator <code>make()</code> overridden</td>
+<td>framework can't know class</td>
+</tr>
+<tr>
+<td>Decorator</td>
+<td>add duties dynamically</td>
+<td>is-a + has-a Component</td>
+<td>combinatorial subclasses</td>
+</tr>
+<tr>
+<td>Command</td>
+<td>request as object</td>
+<td>Invoker → Command → Receiver</td>
+<td>undo, queue, callbacks</td>
+</tr>
+<tr>
+<td>Singleton</td>
+<td>exactly one instance</td>
+<td>private ctor, static <code>getInstance()</code></td>
+<td>one Company object</td>
+</tr>
+<tr>
+<td>Composite</td>
+<td>treat part and whole alike</td>
+<td>Composite ◇ 1..* Component</td>
+<td>trees: AdSequence</td>
+</tr>
+<tr>
+<td>State</td>
+<td>behaviour varies by state</td>
+<td>Context → State subclasses</td>
+<td>Campaign <code>calcCosts()</code></td>
+</tr>
+<tr>
+<td>Strategy</td>
+<td>swap algorithms</td>
+<td>Context → Strategy subclasses</td>
+<td><code>evolve()</code> variants</td>
+</tr>
+<tr>
+<td>Adapter</td>
+<td>convert an interface</td>
+<td>Adapter implements Target, wraps Adaptee</td>
+<td>right functionality, wrong interface</td>
+</tr>
+<tr>
+<td>Interceptor</td>
+<td>transparent framework extension</td>
+<td>Dispatcher, context, hooks</td>
+<td>out-of-band services</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Memory aid · COPE</strong> helps you recall the four principles embodied in design patterns.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Principle (F s.29, H s.32)</th>
+<th>Typified by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>C</strong> — Composition over inheritance</td>
+<td>Decorator</td>
+</tr>
+<tr>
+<td><strong>O</strong> — Open/Closed</td>
+<td>Factory Method (all)</td>
+</tr>
+<tr>
+<td><strong>P</strong> — Program to interfaces</td>
+<td>Observer (all)</td>
+</tr>
+<tr>
+<td><strong>E</strong> — Encapsulate what varies</td>
+<td>Factory Method, Decorator</td>
+</tr>
+</tbody>
+</table></div>
+<pre class="text"><code>Refactorings (M s.27; Kerievsky, not in slides)
+Replace Conditional Dispatcher with Command  if/else on action name -&gt; Map&lt;String, Handler&gt;
+Replace Constructors with Creation Methods   5 Loan ctors -&gt; Loan.createTermLoan(), createRevolver()
+Replace switch with polymorphism             Fowler ch.1: Movie price code -&gt; Price subclasses (State)</code></pre>
+<h3 id="solid">SOLID</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Principle</th>
+<th>Lecture L example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S</td>
+<td>one reason to change (s.7)</td>
+<td>one business function per class</td>
+</tr>
+<tr>
+<td>O</td>
+<td>extend by adding code, not editing (s.9)</td>
+<td><code>DrawAllShapes</code> switch → <code>shape.Draw()</code></td>
+</tr>
+<tr>
+<td>L</td>
+<td>subtypes usable via base interface (s.17)</td>
+<td>Square/Rectangle fails <code>unitTest</code></td>
+</tr>
+<tr>
+<td>I</td>
+<td>many client-specific interfaces (s.31)</td>
+<td>segregate polluted interface</td>
+</tr>
+<tr>
+<td>D</td>
+<td>depend on abstractions (s.24)</td>
+<td><code>copy(Reader, Writer)</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="martin-metrics">Martin metrics</h3>
+<pre class="text"><code>Ca = fan-in   (modules depending on me)        Ce = fan-out (modules I depend on)
+I  = Ce / (Ca + Ce)    0 stable .. 1 instable                  (L s.46-47)
+A  = Na / Nc           abstract classes / all classes          (L s.52)
+D  = |A + I - 1|       0 on main sequence .. 1 far             (L s.53)
+ADP no cycles · SDP depend on I &lt;= mine · SAP depend on A &gt;= mine   (L s.55)
+
+  A
+ 1.0 |\                        zone of uselessness (1,1)
+     |  \
+     |    \   main sequence
+     |      \   A + I = 1
+     |        \
+     | zone of  \
+     | pain (0,0) \
+ 0.0 +-------------\------ I
+     0.0               1.0</code></pre>
+<ul>
+<li>Saver: Ca 3, Ce 0, I 0, A 1, D 0; DocumentProcessor and both savers: Ca 0, Ce 1, I 1, A 0, D 0 (L s.38)</li>
+<li>X/Y fix: new module with interface AC; X uses it, Y implements it (L s.49)</li>
+<li>Zone names are Martin's, not in slides</li>
+</ul>
+<h3 id="uml-notation">UML notation</h3>
+<pre class="text"><code>CLASS                 + public  - private  # protected  ~ package     (C s.63)
+  A ------&gt; B         association, navigable A to B
+  A &lt;&gt;----- B         aggregation (part shareable)
+  A &lt;#&gt;---- B         composition (whole owns, mult 1 or 0..1)
+  A ----|&gt; B          generalisation (A is-a B)
+  A - - -|&gt; I         realisation (A implements I)
+  A - - -&gt; B          dependency
+  Order [p:Product] -- 0..1 OrderLine     qualified association
+  /teaches                                 derived association
+  {xor}  {self.n &gt; 50 implies ...}         constraints, OCL
+USE CASE  base - - &lt;&lt;include&gt;&gt; - -&gt; shared    variant - - &lt;&lt;extend&gt;&gt; - -&gt; base
+SEQUENCE  frames: loop alt opt par region neg ref sd    [guard]
+COMMS     1: m1()  1.1: m2()  1.2: m3()   nested numbers
+STATE     event(args) [guard] / action    when(cond)  after(30 days)
+          composite, concurrent regions (dashed), (H) shallow history
+PACKAGE   P::R::C    &lt;&lt;import&gt;&gt; unqualified   &lt;&lt;access&gt;&gt; Q::E
+COMPONENT --O provided (lollipop)   --( required (socket)</code></pre>
+</article><aside><small>On this page</small><a href="#your-paper-and-microservice-boundaries">Your paper and microservice boundaries</a><a href="#interceptor">Interceptor</a><a href="#broker">Broker</a><a href="#mvc">MVC</a><a href="#patterns-at-a-glance">Patterns at a glance</a><a href="#solid">SOLID</a><a href="#martin-metrics">Martin metrics</a><a href="#uml-notation">UML notation</a></aside></div></main><footer><span>Software Design · Autumn 2026 &nbsp; / &nbsp; Personal study guide · Original slides require UL sign-in.</span><span class="byline">Made by <a href="https://chiragaggarwal.tech/" target="_blank" rel="noopener">Chirag Aggarwal</a></span></footer></body></html>

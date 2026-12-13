@@ -1,0 +1,17 @@
+sequenceDiagram
+  actor CM as Campaign Manager
+  participant Cl as :Client
+  participant Ca as :Campaign
+  participant Ad as :Advert
+  CM->>Cl: getName()
+  CM->>Cl: listCampaigns()
+  loop For all client's campaigns
+    Cl->>Ca: getCampaignDetails()
+  end
+  CM->>Ca: listAdverts()
+  loop For all campaign's adverts
+    Ca->>Ad: getAdvertDetails()
+  end
+  CM->>Ca: addNewAdvert()
+  create participant N as newAd:Advert
+  Ca->>N: Advert()

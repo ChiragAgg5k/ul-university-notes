@@ -1,0 +1,1333 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Interceptor part 2 · Software Design</title><link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any"><link rel="apple-touch-icon" href="apple-touch-icon.png"><script src="study.js"></script><link rel="stylesheet" href="components.css"><link rel="stylesheet" href="style.css"></head><body><a class="skip" href="#main">Skip to content</a><header><div class="bar"><a class="brand" href="index.html"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-layers lucide-layers-3" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"></path><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"></path><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"></path></svg>Software Design</a><nav aria-label="Study sections"><a href="index.html#lectures" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Lectures</a><a href="revision.html" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Revision sheet</a><a href="topics.html" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Priorities</a><a href="index.html#mocks" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Mock exams</a></nav><button data-slot="button" data-variant="outline" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 theme-toggle" aria-pressed="false" aria-label="Dark mode"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg> <span>Dark mode</span></button></div></header><main id="main"><div class="title"><a class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 lecture-back" href="index.html#lectures" data-slot="button" data-variant="ghost" data-size="sm"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>Back to lecture library</a><div class="lecture-letter">Lecture J</div><h1>Interceptor part 2</h1><p><a target="_blank" rel="noopener" href="https://learn.ul.ie/d2l/le/content/91675/viewContent/1445786/View">Open original lecture on Brightspace ↗</a> · 37 slides</p>
+</div><div class="layout"><article><section class="lab"><h3 id="worked-example">Trace a writer interception point</h3><p>The framework exposes a mutable outgoing context. Each registered interceptor receives that same object in order.</p><div class="motion-stage"><div class="lecture-graph" data-lecture="J" role="img" aria-label="Trace a writer interception point"></div><span class="motion-packet" aria-hidden="true" hidden></span></div><dl class="motion-memory"></dl><dl class="trace-values"><div><dt>Outgoing context</dt><dd><output>—</output></dd></div><div><dt>Dispatcher</dt><dd><output>—</output></dd></div><div><dt>Interceptor</dt><dd><output>—</output></dd></div></dl><div class="trace-counter"></div><p class="trace-caption" aria-live="polite"></p><div class="lab-controls"><button data-slot="button" data-variant="outline" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 prev-step" type="button">← Previous</button><button data-slot="button" data-variant="default" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 next-step" type="button">Next step →</button><button data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 play-steps" type="button" aria-pressed="false">Play</button></div><details class="code-editor"><summary>Edit and run JavaScript</summary><p>Reverse the hooks array to see which payload the logger observes.</p><template><pre class="sourceCode java"><code class="sourceCode java"><span>context<span class="op">.</span><span class="fu">payload</span> <span class="op">=</span> <span class="st">&quot;member&quot;</span><span class="op">;</span></span>
+<span><span class="fu">tag</span><span class="op">(</span>context<span class="op">);</span> <span class="co">// Append &quot;-v1&quot;</span></span>
+<span><span class="fu">log</span><span class="op">(</span>context<span class="op">);</span> <span class="co">// Sees &quot;member-v1&quot;</span></span></code></pre></template><div class="snippet"><pre class="snippet-colors" aria-hidden="true" hidden></pre><textarea aria-label="JavaScript example" spellcheck="false">const trace =
+  globalThis.trace ??
+  ((node, value, message) =&gt; {
+    console.log(message, value);
+  });
+
+const context = { payload: &quot;member&quot; };
+const tag = (ctx) =&gt; {
+  ctx.payload += &quot;-v1&quot;;
+  trace(2, ctx.payload, &quot;The writer adds a version tag.&quot;, &quot;write&quot;);
+};
+const log = (ctx) =&gt;
+  trace(2, ctx.payload, &quot;Record the payload visible here.&quot;, &quot;log&quot;);
+const hooks = [tag, log];
+trace(0, context.payload, &quot;Prepare an outgoing context.&quot;);
+for (const hook of hooks) {
+  trace(1, hook.name, &quot;Select the next interceptor in registration order.&quot;);
+  hook(context);
+  trace(
+    1,
+    hook.name,
+    &quot;The interceptor returns control to the dispatcher.&quot;,
+    &quot;returned&quot;,
+  );
+}
+trace(0, context.payload, &quot;Continue with the final payload.&quot;);
+</textarea></div><div class="lab-controls"><button data-slot="button" data-variant="default" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 run-example" type="button">Run example</button><button data-slot="button" data-variant="outline" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 reset-example" type="button">Reset code</button></div></details></section><script defer src="prism-js.min.js"></script><script defer src="cytoscape.min.js"></script><script defer src="lecture-graph.js"></script><script defer src="trace-motion.js"></script><script defer src="lab.js"></script><h2>Lecture notes</h2><details class="reading-section"><summary><h3 id="overview">Lecture overview</h3></summary><p>Part 1 said <em>what</em> Interceptor is: a framework that stops at chosen moments (interception points), hands a context object to a dispatcher, and the dispatcher calls every registered interceptor. This part says <em>how to build it</em>, using POSA2's seven steps on the client side of an ORB. Each step answers one design question in order: what does the framework do (1), where may outsiders hook in (2), what may they see and change there (3), what methods do they implement (4), who keeps the list and calls them (5), how does the framework call that list (6), and what does a real interceptor look like (7). After the steps come a complete Java example with its class and sequence diagrams, the full client-plus-server request path, links to other patterns, and a checklist for exam answers.</p>
+</details><details class="reading-section"><summary><h3 id="step-1-model-the-internal-behaviour-of-the-framework-s12">Step 1: model the internal behaviour of the framework (s.12)</h3></summary><figure class="book-source"><a href="https://uol.primo.exlibrisgroup.com/nde/fulldisplay?vid=353UOL_INST:353UOL_NDE1&amp;docid=alma991004120535003496&amp;context=L&amp;lang=en" target="_blank" rel="noopener"><img loading="lazy" src="books/posa2.jpg" alt="Open Pattern-Oriented Software Architecture, Vol. 2 · Patterns for Concurrent and Networked Objects ↗"></a><figcaption><b><a href="https://uol.primo.exlibrisgroup.com/nde/fulldisplay?vid=353UOL_INST:353UOL_NDE1&amp;docid=alma991004120535003496&amp;context=L&amp;lang=en" target="_blank" rel="noopener">Pattern-Oriented Software Architecture, Vol. 2 · Patterns for Concurrent and Networked Objects ↗</a></b><span>Douglas Schmidt, Michael Stal, Hans Rohnert and Frank Buschmann</span>POSA2 describes Interceptor. A framework calls registered services at defined points in its processing.<small>UL Library · Online </small></figcaption></figure>
+<p>You cannot decide where to let outsiders in until you know what the framework does, step by step. So step 1 draws the framework's behaviour as a <strong>state machine</strong>: the states it can be in and the transitions between them. A <strong>composite state machine</strong> is one where some states contain their own smaller state machine inside (here, Binding and Sending and Receiving each have sub-steps).</p>
+<p>Create a <strong>composite state machine</strong> that captures the aspects of the framework that are subject to interception (s.12). The example is the state machine of the client-side ORB:</p>
+<figure class="diagram"><img src="fig/6e4dd7b85b8235.svg" width="621" height="801" alt="Worked diagram for the section above"><a href="fig/6e4dd7b85b8235.svg">Open full-size diagram ↗</a></figure>
+<p>Read it: the ORB initialises, then idles. To talk to a remote object it first <strong>binds</strong> (creates a proxy, then connects); a bind error returns it to idle. To make a call it enters <strong>Sending and Receiving</strong>: marshal the request, transport it, receive the result, demarshal it, back to idle. A transport error also returns to idle. <code>shutdown()</code> ends it.</p>
+<p>Why a state machine: interception points are <strong>transitions</strong> of the framework. You cannot choose where to open the framework until you have modelled its behaviour.</p>
+<p>Takeaway: every arrow in this diagram is a candidate interception point. Step 2 chooses which ones to open.</p>
+</details><details class="reading-section"><summary><h3 id="step-2-identify-and-model-interception-points-s1318">Step 2: identify and model interception points (s.13–18)</h3></summary>
+<p>With the framework's behaviour drawn, step 2 picks the moments where outsiders may hook in. An <strong>interception point</strong> is a transition in the state machine (a move from one state to another) at which the framework will pause and call registered interceptors. This step finds those transitions, decides which are look-only and which allow changes, adds them to the state machine, and groups related ones together.</p>
+<p>Four sub-steps, (a) to (d).</p>
+<p><strong>(a) Identify the transitions that may be invisible to applications but should be interceptable</strong> (s.13). Example: a client may want to intercept an outgoing request to add functionality such as logging, or to change parameters dynamically, such as Quality of Service arguments. These transitions are the <strong>interception points</strong>.</p>
+<p><strong>(b) Partition the interception points into Reader and Writer sets</strong> (s.14). A <strong>reader</strong> point only lets interceptors look at framework state. A <strong>writer</strong> point also lets them change it. Client side only:</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Interception point</th>
+<th>Description</th>
+<th>Set</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Binding</td>
+<td>The client binds to a remote object. The framework creates a proxy and sets up communication. A monitoring service might intercept this to visualise load.</td>
+<td>Reader</td>
+</tr>
+<tr>
+<td>PreMarshalOutRequest</td>
+<td>Interceptors might change the target object to support load balancing, validate preconditions, or encrypt parameters.</td>
+<td>Reader + Writer</td>
+</tr>
+<tr>
+<td>PostMarshalOutRequest</td>
+<td>A client might start a timer to measure latency.</td>
+<td>Reader</td>
+</tr>
+<tr>
+<td>PreMarshalInReply</td>
+<td>The reply has just arrived. A client may want to stop the latency timer.</td>
+<td>Reader</td>
+</tr>
+<tr>
+<td>PostMarshalInReply</td>
+<td>Evaluate postconditions, decrypt, validate the result, etc.</td>
+<td>Reader + Writer</td>
+</tr>
+</tbody>
+</table></div>
+<p>(s.14). Why the split matters: reader points need only getters in their context and are safe. Writer points open the framework and so carry the "erroneous interceptor" risk; you open as few as you need.</p>
+<p><strong>(c) Integrate the interception points into the state machine by introducing intermediary states</strong> (s.15). If a transition is subject to interception, put a new state between its source and sink, so the original transition becomes two transitions with the interception in the middle:</p>
+<figure class="diagram"><img src="fig/2ede384f295413.svg" width="1190" height="48" alt="Worked diagram for the section above"><a href="fig/2ede384f295413.svg">Open full-size diagram ↗</a></figure>
+<p>Originally the call went straight into Marshalling, and Marshalling straight to Transporting; each intercepted transition now passes through an intermediary state where the dispatcher runs. This is an illustration of the rule, built on the s.12 machine; the slides state the rule without drawing the result.</p>
+<p><strong>(d) Partition the points into disjoint interception groups</strong>, by analysing the state machine for points in the same area (s.15). The broker picture shows four groups, two per side (s.16–17):</p>
+<pre class="text"><code>          CLIENT SIDE                                SERVER SIDE
+ Client code -&gt; Stub -&gt; ORB  ===== request =====&gt;  ORB -&gt; Skeleton -&gt; (Remote) method
+               OutRequest group                     InRequest group
+               PreMarshalOutRequest                 PreMarshalInRequest
+               PostMarshalOutRequest                PostMarshalInRequest   (s.16)
+
+ Client code &lt;- Stub &lt;- ORB  &lt;===== reply ======  ORB &lt;- Skeleton &lt;- (Remote) method
+               InReply group                        OutReply group
+               PreMarshalInReply                    PreMarshalOutReply
+               PostMarshalInReply                   PostMarshalOutReply    (s.17)</code></pre>
+<p>The disjoint groups (s.18):</p>
+<ul>
+<li><strong>OutRequest</strong> group: PreMarshalOutRequest, PostMarshalOutRequest.</li>
+<li><strong>InReply</strong> group: PreMarshalInReply, PostMarshalInReply.</li>
+<li><strong>InRequest</strong> and <strong>OutReply</strong> groups are on the server side.</li>
+</ul>
+<p>An <strong>interception group</strong> is a set of interception points that belong to the same activity (here, sending one request). Grouping keeps each interface small. Each group will get <strong>one interceptor interface</strong> (step 4) and usually <strong>one dispatcher</strong> (step 5).</p>
+</details><details class="reading-section"><summary><h3 id="step-3-specify-the-context-objects-s1923">Step 3: specify the context objects (s.19–23)</h3></summary>
+<p>Step 2 decided <em>where</em> interceptors run. Step 3 decides <em>what they can see and do</em> when they get there. Recall that a <strong>context object</strong> is the window an interceptor gets onto the framework at an interception point: getters to read the current state, and (at writer points only) setters or service methods to change it. Three questions: what goes in each context (3.1), how many context types to have (3.2), and how to hand them over (3.3).</p>
+<p><strong>3.1 Determine the context object semantics</strong> (s.19).</p>
+<ul>
+<li>For a point in the <strong>reader</strong> set, decide what information the context should provide.</li>
+<li>For <strong>writers</strong>, decide how to open the framework, for example methods that can modify a parameter.</li>
+<li>Balance <strong>"open extensibility"</strong> against <strong>"error-prone interception code"</strong> that introduces vulnerabilities. The more you open, the more an interceptor can break.</li>
+</ul>
+<p>Example: what interceptors of outgoing requests need (s.20):</p>
+<ul>
+<li>read and change the <strong>target object</strong>, to support load balancing;</li>
+<li>read and modify <strong>parameters</strong>, to support encryption, validation, or reflective change of behaviour;</li>
+<li><strong>add new data</strong> to the request, such as <strong>security tokens</strong> or <strong>transaction contexts</strong>, as out-of-band information;</li>
+<li>integrate <strong>custom marshalling and unmarshalling</strong> components.</li>
+</ul>
+<p><strong>3.2 Determine the number of context objects</strong> (s.19).</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Choice</th>
+<th>Pro</th>
+<th>Con</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Multiple interfaces (different context types for different points)</td>
+<td>Fine-grained control: each point exposes exactly what it should</td>
+<td>More work for client developers: more types to learn</td>
+</tr>
+<tr>
+<td>Single interface</td>
+<td>One type to learn</td>
+<td>May become a <strong>bloated</strong> context interface that is hard to understand</td>
+</tr>
+</tbody>
+</table></div>
+<p>For the OutRequest group the activities split by point, so <strong>two context types</strong> are introduced (s.21): <code>UnmarshaledRequest</code> (for PreMarshalOutRequest: the request still has its typed fields) and <code>MarshaledRequest</code> (for PostMarshalOutRequest: the request is now a byte stream).</p>
+<p>The slide's context interface (s.22), with its typos fixed (the slide has <code>long setPort(...)</code> and a second <code>getMethod(String)</code> that should be a setter):</p>
+<div class="sourceCode"><template><pre class="sourceCode java"><code class="sourceCode java"><span>UnmarshaledRequest request <span class="op">=</span> <span class="kw">new</span> <span class="bu">Request</span><span class="op">(</span><span class="st">&quot;server&quot;</span><span class="op">,</span> <span class="dv">80</span><span class="op">,</span> <span class="st">&quot;Account&quot;</span><span class="op">,</span> <span class="st">&quot;credit&quot;</span><span class="op">);</span></span>
+<span></span>
+<span><span class="co">// Before encoding, an interceptor can still redirect the request.</span></span>
+<span>request<span class="op">.</span><span class="fu">setHost</span><span class="op">(</span><span class="st">&quot;backup&quot;</span><span class="op">);</span></span>
+<span><span class="fu">print</span><span class="op">(</span>request<span class="op">.</span><span class="fu">getHost</span><span class="op">());</span></span></code></pre></template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">import</span> <span class="im">java</span><span class="op">.</span><span class="im">util</span><span class="op">.*;</span></span>
+<span></span>
+<span><span class="kw">public</span> <span class="kw">class</span> Main <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">static</span> <span class="dt">void</span> <span class="fu">main</span><span class="op">(</span><span class="bu">String</span><span class="op">[]</span> args<span class="op">)</span> <span class="kw">throws</span> <span class="bu">Exception</span> <span class="op">{</span></span>
+<span>        UnmarshaledRequest request <span class="op">=</span> <span class="kw">new</span> <span class="bu">Request</span><span class="op">(</span><span class="st">&quot;server&quot;</span><span class="op">,</span> <span class="dv">80</span><span class="op">,</span> <span class="st">&quot;Account&quot;</span><span class="op">,</span> <span class="st">&quot;credit&quot;</span><span class="op">);</span></span>
+<span>        request<span class="op">.</span><span class="fu">setHost</span><span class="op">(</span><span class="st">&quot;backup&quot;</span><span class="op">);</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span>request<span class="op">.</span><span class="fu">getHost</span><span class="op">());</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">interface</span> UnmarshaledRequest <span class="op">{</span></span>
+<span>    <span class="bu">String</span> <span class="fu">getHost</span><span class="op">();</span></span>
+<span>    <span class="dt">void</span> <span class="fu">setHost</span><span class="op">(</span><span class="bu">String</span> host<span class="op">);</span> <span class="co">// writer: redirect for load balancing</span></span>
+<span>    <span class="dt">long</span> <span class="fu">getPort</span><span class="op">();</span></span>
+<span>    <span class="dt">void</span> <span class="fu">setPort</span><span class="op">(</span><span class="dt">long</span> newPort<span class="op">);</span></span>
+<span>    <span class="bu">String</span> <span class="fu">getObjName</span><span class="op">();</span></span>
+<span>    <span class="dt">void</span> <span class="fu">setObjName</span><span class="op">(</span><span class="bu">String</span> newName<span class="op">);</span></span>
+<span>    <span class="bu">String</span> <span class="fu">getMethod</span><span class="op">();</span></span>
+<span>    <span class="dt">void</span> <span class="fu">setMethod</span><span class="op">(</span><span class="bu">String</span> name<span class="op">);</span></span>
+<span>    <span class="dt">void</span> <span class="fu">addInfo</span><span class="op">(</span><span class="bu">Object</span> info<span class="op">);</span> <span class="co">// out-of-band data: security token, tx context</span></span>
+<span>    <span class="co">// ...</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> <span class="bu">Request</span> <span class="kw">implements</span> UnmarshaledRequest <span class="op">{</span></span>
+<span>    <span class="bu">String</span> host<span class="op">;</span></span>
+<span>    <span class="dt">long</span> port<span class="op">;</span></span>
+<span>    <span class="bu">String</span> objName<span class="op">;</span></span>
+<span>    <span class="bu">String</span> method<span class="op">;</span></span>
+<span>    <span class="dt">final</span> <span class="bu">List</span><span class="op">&lt;</span><span class="bu">Object</span><span class="op">&gt;</span> info <span class="op">=</span> <span class="kw">new</span> <span class="bu">ArrayList</span><span class="op">&lt;&gt;();</span></span>
+<span>    <span class="dt">byte</span><span class="op">[]</span> bytes<span class="op">;</span></span>
+<span></span>
+<span>    <span class="bu">Request</span><span class="op">(</span><span class="bu">String</span> host<span class="op">,</span> <span class="dt">long</span> port<span class="op">,</span> <span class="bu">String</span> objName<span class="op">,</span> <span class="bu">String</span> method<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="kw">this</span><span class="op">.</span><span class="fu">host</span> <span class="op">=</span> host<span class="op">;</span></span>
+<span>        <span class="kw">this</span><span class="op">.</span><span class="fu">port</span> <span class="op">=</span> port<span class="op">;</span></span>
+<span>        <span class="kw">this</span><span class="op">.</span><span class="fu">objName</span> <span class="op">=</span> objName<span class="op">;</span></span>
+<span>        <span class="kw">this</span><span class="op">.</span><span class="fu">method</span> <span class="op">=</span> method<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="bu">String</span> <span class="fu">getHost</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> host<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">setHost</span><span class="op">(</span><span class="bu">String</span> host<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="kw">this</span><span class="op">.</span><span class="fu">host</span> <span class="op">=</span> host<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">long</span> <span class="fu">getPort</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> port<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">setPort</span><span class="op">(</span><span class="dt">long</span> port<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="kw">this</span><span class="op">.</span><span class="fu">port</span> <span class="op">=</span> port<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="bu">String</span> <span class="fu">getObjName</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> objName<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">setObjName</span><span class="op">(</span><span class="bu">String</span> name<span class="op">)</span> <span class="op">{</span></span>
+<span>        objName <span class="op">=</span> name<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="bu">String</span> <span class="fu">getMethod</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> method<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">setMethod</span><span class="op">(</span><span class="bu">String</span> name<span class="op">)</span> <span class="op">{</span></span>
+<span>        method <span class="op">=</span> name<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">addInfo</span><span class="op">(</span><span class="bu">Object</span> item<span class="op">)</span> <span class="op">{</span></span>
+<span>        info<span class="op">.</span><span class="fu">add</span><span class="op">(</span>item<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<p>The slides do not list <code>MarshaledRequest</code>'s methods. A reasonable version for the exam, consistent with the reader set (PostMarshalOutRequest is a reader point):</p>
+<div class="sourceCode"><template><pre class="sourceCode java"><code class="sourceCode java"><span>MarshaledRequest packet <span class="op">=</span> <span class="kw">new</span> <span class="fu">Packet</span><span class="op">();</span></span>
+<span><span class="fu">print</span><span class="op">(</span>packet<span class="op">.</span><span class="fu">getMethod</span><span class="op">());</span></span>
+<span><span class="fu">print</span><span class="op">(</span>packet<span class="op">.</span><span class="fu">getHost</span><span class="op">());</span></span>
+<span><span class="fu">print</span><span class="op">(</span>packet<span class="op">.</span><span class="fu">getPort</span><span class="op">());</span></span>
+<span><span class="co">// After encoding, this interface only exposes getters.</span></span></code></pre></template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">public</span> <span class="kw">class</span> Main <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">static</span> <span class="dt">void</span> <span class="fu">main</span><span class="op">(</span><span class="bu">String</span><span class="op">[]</span> args<span class="op">)</span> <span class="kw">throws</span> <span class="bu">Exception</span> <span class="op">{</span></span>
+<span>        MarshaledRequest request <span class="op">=</span> <span class="kw">new</span> <span class="fu">Packet</span><span class="op">();</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span>request<span class="op">.</span><span class="fu">getMethod</span><span class="op">()</span> <span class="op">+</span> <span class="st">&quot; at &quot;</span> <span class="op">+</span> request<span class="op">.</span><span class="fu">getHost</span><span class="op">()</span> <span class="op">+</span> <span class="st">&quot;:&quot;</span></span>
+<span>            <span class="op">+</span> request<span class="op">.</span><span class="fu">getPort</span><span class="op">());</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">interface</span> MarshaledRequest <span class="op">{</span></span>
+<span>    <span class="bu">String</span> <span class="fu">getHost</span><span class="op">();</span></span>
+<span>    <span class="dt">long</span> <span class="fu">getPort</span><span class="op">();</span></span>
+<span>    <span class="bu">String</span> <span class="fu">getMethod</span><span class="op">();</span></span>
+<span>    <span class="dt">byte</span><span class="op">[]</span> <span class="fu">getBytes</span><span class="op">();</span> <span class="co">// the marshalled request, read only</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> Packet <span class="kw">implements</span> MarshaledRequest <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="bu">String</span> <span class="fu">getHost</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> <span class="st">&quot;server&quot;</span><span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">long</span> <span class="fu">getPort</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> <span class="dv">80</span><span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="bu">String</span> <span class="fu">getMethod</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> <span class="st">&quot;credit&quot;</span><span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">byte</span><span class="op">[]</span> <span class="fu">getBytes</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> <span class="fu">getMethod</span><span class="op">().</span><span class="fu">getBytes</span><span class="op">();</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<p><strong>3.3 Determine how to pass context objects</strong> (s.23).</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Strategy</th>
+<th>How</th>
+<th>Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Per registration</td>
+<td>The context object is passed <strong>once</strong> to the concrete interceptor when it registers; the interceptor keeps it</td>
+<td>Cheap; the context must then stay valid and reflect the current event</td>
+</tr>
+<tr>
+<td>Per event</td>
+<td>A context object is passed on <strong>every</strong> callback</td>
+<td>Higher overhead from repeated creation and deletion of context objects</td>
+</tr>
+</tbody>
+</table></div>
+<p>Which you choose is usually determined by the number of context interfaces (s.23): with many specific context types, per-event passing is natural (each event has its own context type); with one general context, per-registration works.</p>
+<p>Takeaway for step 3: open as little as each point needs. Every setter you add is something a buggy interceptor can break.</p>
+</details><details class="reading-section"><summary><h3 id="step-4-specify-the-interceptors-s24">Step 4: specify the interceptors (s.24)</h3></summary>
+<p>Now that the contexts exist, you can write the <strong>interceptor interface</strong>: the methods every out-of-band service must implement so the framework can call it. Each method is a <strong>hook</strong> for one interception point and takes that point's context object as its parameter. Application developers will implement this interface; the framework developer only defines it.</p>
+<ul>
+<li>An interceptor defines a <strong>generic interface</strong> that the concrete framework uses, via dispatchers, to invoke concrete interceptors when interception points are triggered.</li>
+<li><strong>One interceptor is defined for each interception group.</strong></li>
+<li><strong>One designated callback hook method</strong> (a signature) is specified for <strong>each interception point</strong> in the group.</li>
+<li>The interceptor corresponds to the <strong>observer</strong> participant of the <strong>Observer</strong> pattern. The hook method plays the role of <code>update()</code>.</li>
+</ul>
+<p>Interface for the OutRequest group (s.24):</p>
+<div class="sourceCode"><template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">class</span> LoggingInterceptor <span class="kw">implements</span> <span class="bu">ClientRequestInterceptor</span> <span class="op">{</span></span>
+<span>    <span class="dt">void</span> <span class="fu">onPreMarshalRequest</span><span class="op">(</span><span class="bu">Request</span> request<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="fu">print</span><span class="op">(</span>request<span class="op">.</span><span class="fu">getObjName</span><span class="op">()</span> <span class="op">+</span> <span class="st">&quot;.&quot;</span> <span class="op">+</span> request<span class="op">.</span><span class="fu">getMethod</span><span class="op">());</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="dt">void</span> <span class="fu">onPostMarshalRequest</span><span class="op">(</span>Packet packet<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="co">// No work after encoding.</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span></code></pre></template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">public</span> <span class="kw">class</span> Main <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">static</span> <span class="dt">void</span> <span class="fu">main</span><span class="op">(</span><span class="bu">String</span><span class="op">[]</span> args<span class="op">)</span> <span class="kw">throws</span> <span class="bu">Exception</span> <span class="op">{</span></span>
+<span>        <span class="bu">ClientRequestInterceptor</span> logger <span class="op">=</span> <span class="kw">new</span> <span class="fu">LoggingInterceptor</span><span class="op">();</span></span>
+<span>        logger<span class="op">.</span><span class="fu">onPreMarshalRequest</span><span class="op">(</span><span class="kw">new</span> <span class="fu">UnmarshaledRequest</span><span class="op">());</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">interface</span> <span class="bu">ClientRequestInterceptor</span> <span class="op">{</span></span>
+<span>    <span class="dt">void</span> <span class="fu">onPreMarshalRequest</span><span class="op">(</span>UnmarshaledRequest context<span class="op">);</span> <span class="co">// PreMarshalOutRequest</span></span>
+<span>    <span class="dt">void</span> <span class="fu">onPostMarshalRequest</span><span class="op">(</span>MarshaledRequest context<span class="op">);</span> <span class="co">// PostMarshalOutRequest</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> LoggingInterceptor <span class="kw">implements</span> <span class="bu">ClientRequestInterceptor</span> <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">onPreMarshalRequest</span><span class="op">(</span>UnmarshaledRequest c<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span>c<span class="op">.</span><span class="fu">getObjName</span><span class="op">()</span> <span class="op">+</span> <span class="st">&quot;.&quot;</span> <span class="op">+</span> c<span class="op">.</span><span class="fu">getMethod</span><span class="op">()</span> <span class="op">+</span> <span class="st">&quot; called&quot;</span><span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">onPostMarshalRequest</span><span class="op">(</span>MarshaledRequest c<span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> UnmarshaledRequest <span class="op">{</span></span>
+<span>    <span class="bu">String</span> <span class="fu">getObjName</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> <span class="st">&quot;Account&quot;</span><span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="bu">String</span> <span class="fu">getMethod</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> <span class="st">&quot;credit&quot;</span><span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> MarshaledRequest <span class="op">{}</span></span></code></pre></div>
+<p>The slide spells the second hook <code>onPostMarshaledRequest</code> on s.24 and <code>onPostMarshalRequest</code> on s.30. Use one name consistently; these notes use <code>onPostMarshalRequest</code>.</p>
+<p>The matching interface for the InReply group, built the same way (not on the slides):</p>
+<div class="sourceCode"><template><pre class="sourceCode java"><code class="sourceCode java"><span>logger<span class="op">.</span><span class="fu">onPreMarshalReply</span><span class="op">(</span>encodedReply<span class="op">);</span></span>
+<span>Reply reply <span class="op">=</span> <span class="fu">decode</span><span class="op">(</span>encodedReply<span class="op">);</span></span>
+<span>logger<span class="op">.</span><span class="fu">onPostMarshalReply</span><span class="op">(</span>reply<span class="op">);</span></span></code></pre></template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">public</span> <span class="kw">class</span> Main <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">static</span> <span class="dt">void</span> <span class="fu">main</span><span class="op">(</span><span class="bu">String</span><span class="op">[]</span> args<span class="op">)</span> <span class="kw">throws</span> <span class="bu">Exception</span> <span class="op">{</span></span>
+<span>        ClientReplyInterceptor logger <span class="op">=</span> <span class="kw">new</span> <span class="bu">Logger</span><span class="op">();</span></span>
+<span>        logger<span class="op">.</span><span class="fu">onPreMarshalReply</span><span class="op">(</span><span class="kw">new</span> <span class="fu">MarshaledReply</span><span class="op">());</span></span>
+<span>        logger<span class="op">.</span><span class="fu">onPostMarshalReply</span><span class="op">(</span><span class="kw">new</span> <span class="fu">UnmarshaledReply</span><span class="op">());</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">interface</span> ClientReplyInterceptor <span class="op">{</span></span>
+<span>    <span class="dt">void</span> <span class="fu">onPreMarshalReply</span><span class="op">(</span>MarshaledReply context<span class="op">);</span> <span class="co">// PreMarshalInReply: reader</span></span>
+<span>    <span class="dt">void</span> <span class="fu">onPostMarshalReply</span><span class="op">(</span></span>
+<span>        UnmarshaledReply context<span class="op">);</span> <span class="co">// PostMarshalInReply: reader + writer</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> MarshaledReply <span class="op">{}</span></span>
+<span></span>
+<span><span class="kw">class</span> UnmarshaledReply <span class="op">{}</span></span>
+<span></span>
+<span><span class="kw">class</span> <span class="bu">Logger</span> <span class="kw">implements</span> ClientReplyInterceptor <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">onPreMarshalReply</span><span class="op">(</span>MarshaledReply c<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span><span class="st">&quot;Received bytes&quot;</span><span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">onPostMarshalReply</span><span class="op">(</span>UnmarshaledReply c<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span><span class="st">&quot;Decoded reply&quot;</span><span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<p>Observer mapping, side by side:</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Observer (lecture D2)</th>
+<th>Interceptor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Subject</td>
+<td>Dispatcher (and the framework behind it)</td>
+</tr>
+<tr>
+<td><code>attach(o)</code> / <code>detach(o)</code></td>
+<td><code>register(i)</code> / <code>remove(i)</code></td>
+</tr>
+<tr>
+<td><code>notify()</code></td>
+<td>dispatch method called by the framework</td>
+</tr>
+<tr>
+<td>Observer</td>
+<td>Interceptor</td>
+</tr>
+<tr>
+<td><code>update()</code></td>
+<td>the hook, e.g. <code>onPreMarshalRequest(context)</code></td>
+</tr>
+<tr>
+<td>state pulled with <code>getState()</code></td>
+<td>state pulled and changed through the context object</td>
+</tr>
+</tbody>
+</table></div>
+</details><details class="reading-section"><summary><h3 id="step-5-specify-the-dispatchers-s2527">Step 5: specify the dispatchers (s.25–27)</h3></summary>
+<p>Interceptors need somewhere to sign up, and something must call them all when the moment comes. That is the <strong>dispatcher</strong>: one per interception group, holding the list of registered interceptors. Step 5 designs its two faces: the side applications use to <strong>register and remove</strong> interceptors (5.1), and the side the framework uses to <strong>trigger</strong> them (5.2).</p>
+<p><strong>5.1 Specify the interceptor registration interface</strong> (s.25).</p>
+<ul>
+<li>To implement different callback policies, applications can pass a <strong>priority token</strong> when registering concrete interceptors. It determines the <strong>invocation order</strong> when several interceptors are registered with the same dispatcher.</li>
+<li>A <strong>helper class</strong> can automate the registration process.</li>
+</ul>
+<p>The slide's dispatcher (s.26), fixed (<code>synchonized</code> is misspelt on the slide; generics added):</p>
+<div class="sourceCode"><template><pre class="sourceCode java"><code class="sourceCode java"><span>dispatcher<span class="op">.</span><span class="fu">registerClientRequestInterceptor</span><span class="op">(</span>logger<span class="op">);</span></span>
+<span></span>
+<span><span class="cf">for</span> <span class="op">(</span><span class="bu">Interceptor</span> hook <span class="op">:</span> <span class="fu">snapshot</span><span class="op">(</span>interceptors<span class="op">))</span> <span class="op">{</span></span>
+<span>    hook<span class="op">.</span><span class="fu">onPreMarshalRequest</span><span class="op">(</span>request<span class="op">);</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span>dispatcher<span class="op">.</span><span class="fu">removeClientRequestInterceptor</span><span class="op">(</span>logger<span class="op">);</span></span></code></pre></template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">import</span> <span class="im">java</span><span class="op">.</span><span class="im">util</span><span class="op">.*;</span></span>
+<span></span>
+<span><span class="kw">public</span> <span class="kw">class</span> Main <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">static</span> <span class="dt">void</span> <span class="fu">main</span><span class="op">(</span><span class="bu">String</span><span class="op">[]</span> args<span class="op">)</span> <span class="kw">throws</span> <span class="bu">Exception</span> <span class="op">{</span></span>
+<span>        ClientRequestDispatcher d <span class="op">=</span> <span class="kw">new</span> <span class="fu">ClientRequestDispatcher</span><span class="op">();</span></span>
+<span>        LoggingInterceptor logger <span class="op">=</span> <span class="kw">new</span> <span class="fu">LoggingInterceptor</span><span class="op">();</span></span>
+<span>        d<span class="op">.</span><span class="fu">registerClientRequestInterceptor</span><span class="op">(</span>logger<span class="op">);</span></span>
+<span>        d<span class="op">.</span><span class="fu">dispatchClientRequestInterceptorPreMarshal</span><span class="op">(</span><span class="kw">new</span> <span class="fu">UnmarshaledRequest</span><span class="op">());</span></span>
+<span>        d<span class="op">.</span><span class="fu">removeClientRequestInterceptor</span><span class="op">(</span>logger<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> ClientRequestDispatcher <span class="op">{</span></span>
+<span>    <span class="bu">Vector</span><span class="op">&lt;</span><span class="bu">ClientRequestInterceptor</span><span class="op">&gt;</span> interceptors_ <span class="op">=</span> <span class="kw">new</span> <span class="bu">Vector</span><span class="op">&lt;&gt;();</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="kw">synchronized</span> <span class="dt">void</span> <span class="fu">registerClientRequestInterceptor</span><span class="op">(</span></span>
+<span>        <span class="bu">ClientRequestInterceptor</span> i<span class="op">)</span> <span class="op">{</span></span>
+<span>        interceptors_<span class="op">.</span><span class="fu">addElement</span><span class="op">(</span>i<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="kw">synchronized</span> <span class="dt">void</span> <span class="fu">removeClientRequestInterceptor</span><span class="op">(</span></span>
+<span>        <span class="bu">ClientRequestInterceptor</span> i<span class="op">)</span> <span class="op">{</span></span>
+<span>        interceptors_<span class="op">.</span><span class="fu">removeElement</span><span class="op">(</span>i<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">dispatchClientRequestInterceptorPreMarshal</span><span class="op">(</span></span>
+<span>        UnmarshaledRequest context<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="bu">Vector</span><span class="op">&lt;</span><span class="bu">ClientRequestInterceptor</span><span class="op">&gt;</span> interceptors<span class="op">;</span></span>
+<span>        <span class="kw">synchronized</span> <span class="op">(</span><span class="kw">this</span><span class="op">)</span> <span class="op">{</span></span>
+<span>            interceptors <span class="op">=</span> <span class="kw">new</span> <span class="bu">Vector</span><span class="op">&lt;&gt;(</span>interceptors_<span class="op">);</span></span>
+<span>        <span class="op">}</span></span>
+<span>        <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> interceptors<span class="op">.</span><span class="fu">size</span><span class="op">();</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span>            <span class="bu">ClientRequestInterceptor</span> ic <span class="op">=</span> interceptors<span class="op">.</span><span class="fu">elementAt</span><span class="op">(</span>i<span class="op">);</span></span>
+<span>            ic<span class="op">.</span><span class="fu">onPreMarshalRequest</span><span class="op">(</span>context<span class="op">);</span></span>
+<span>        <span class="op">}</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="co">// ...</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">interface</span> <span class="bu">ClientRequestInterceptor</span> <span class="op">{</span></span>
+<span>    <span class="dt">void</span> <span class="fu">onPreMarshalRequest</span><span class="op">(</span>UnmarshaledRequest context<span class="op">);</span></span>
+<span>    <span class="dt">void</span> <span class="fu">onPostMarshalRequest</span><span class="op">(</span>MarshaledRequest context<span class="op">);</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> UnmarshaledRequest <span class="op">{</span></span>
+<span>    <span class="bu">String</span> <span class="fu">getObjName</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> <span class="st">&quot;Account&quot;</span><span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="bu">String</span> <span class="fu">getMethod</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> <span class="st">&quot;credit&quot;</span><span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> MarshaledRequest <span class="op">{}</span></span>
+<span></span>
+<span><span class="kw">class</span> LoggingInterceptor <span class="kw">implements</span> <span class="bu">ClientRequestInterceptor</span> <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">onPreMarshalRequest</span><span class="op">(</span>UnmarshaledRequest c<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span>c<span class="op">.</span><span class="fu">getObjName</span><span class="op">()</span> <span class="op">+</span> <span class="st">&quot;.&quot;</span> <span class="op">+</span> c<span class="op">.</span><span class="fu">getMethod</span><span class="op">()</span> <span class="op">+</span> <span class="st">&quot; called&quot;</span><span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">onPostMarshalRequest</span><span class="op">(</span>MarshaledRequest c<span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<p><code>synchronized</code> matters: the application may register interceptors from one thread while the ORB dispatches on another.</p>
+<p><strong>5.2 Specify the dispatcher callback interface</strong> (s.27).</p>
+<ul>
+<li>When an interception event occurs, the framework calls back to the dispatcher.</li>
+<li>The dispatcher then calls the designated hook method of each registered concrete interceptor.</li>
+<li>A dispatcher often offers the framework <strong>the same interface</strong> that its interceptors offer to the dispatcher:</li>
+</ul>
+<div class="sourceCode"><template><pre class="sourceCode java"><code class="sourceCode java"><span>Dispatcher dispatcher <span class="op">=</span> Dispatcher<span class="op">.</span><span class="fu">theInstance</span><span class="op">();</span></span>
+<span>dispatcher<span class="op">.</span><span class="fu">register</span><span class="op">(</span><span class="kw">new</span> <span class="fu">LoggingInterceptor</span><span class="op">());</span></span>
+<span></span>
+<span><span class="dt">void</span> <span class="fu">onPreMarshalRequest</span><span class="op">(</span><span class="bu">Request</span> context<span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="cf">for</span> <span class="op">(</span><span class="bu">Interceptor</span> hook <span class="op">:</span> <span class="fu">snapshot</span><span class="op">(</span>interceptors<span class="op">))</span> <span class="op">{</span></span>
+<span>        hook<span class="op">.</span><span class="fu">onPreMarshalRequest</span><span class="op">(</span>context<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span></code></pre></template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">import</span> <span class="im">java</span><span class="op">.</span><span class="im">util</span><span class="op">.*;</span></span>
+<span></span>
+<span><span class="kw">public</span> <span class="kw">class</span> Main <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">static</span> <span class="dt">void</span> <span class="fu">main</span><span class="op">(</span><span class="bu">String</span><span class="op">[]</span> args<span class="op">)</span> <span class="kw">throws</span> <span class="bu">Exception</span> <span class="op">{</span></span>
+<span>        ClientRequestDispatcher<span class="op">.</span><span class="fu">theInstance</span><span class="op">().</span><span class="fu">register</span><span class="op">(</span><span class="kw">new</span> <span class="fu">LoggingInterceptor</span><span class="op">());</span></span>
+<span>        ClientRequestDispatcher<span class="op">.</span><span class="fu">theInstance</span><span class="op">().</span><span class="fu">onPreMarshalRequest</span><span class="op">(</span></span>
+<span>            <span class="kw">new</span> <span class="fu">UnmarshaledRequest</span><span class="op">());</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> ClientRequestDispatcher <span class="kw">implements</span> <span class="bu">ClientRequestInterceptor</span> <span class="op">{</span></span>
+<span>    <span class="kw">private</span> <span class="dt">static</span> <span class="dt">final</span> ClientRequestDispatcher instance <span class="op">=</span></span>
+<span>        <span class="kw">new</span> <span class="fu">ClientRequestDispatcher</span><span class="op">();</span></span>
+<span>    <span class="kw">private</span> <span class="dt">final</span> <span class="bu">Vector</span><span class="op">&lt;</span><span class="bu">ClientRequestInterceptor</span><span class="op">&gt;</span> interceptors <span class="op">=</span> <span class="kw">new</span> <span class="bu">Vector</span><span class="op">&lt;&gt;();</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">static</span> ClientRequestDispatcher <span class="fu">theInstance</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> instance<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="kw">synchronized</span> <span class="dt">void</span> <span class="fu">register</span><span class="op">(</span><span class="bu">ClientRequestInterceptor</span> i<span class="op">)</span> <span class="op">{</span></span>
+<span>        interceptors<span class="op">.</span><span class="fu">add</span><span class="op">(</span>i<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="kw">synchronized</span> <span class="dt">void</span> <span class="fu">remove</span><span class="op">(</span><span class="bu">ClientRequestInterceptor</span> i<span class="op">)</span> <span class="op">{</span></span>
+<span>        interceptors<span class="op">.</span><span class="fu">remove</span><span class="op">(</span>i<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">onPreMarshalRequest</span><span class="op">(</span>UnmarshaledRequest context<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="bu">Vector</span><span class="op">&lt;</span><span class="bu">ClientRequestInterceptor</span><span class="op">&gt;</span> copy<span class="op">;</span></span>
+<span>        <span class="kw">synchronized</span> <span class="op">(</span><span class="kw">this</span><span class="op">)</span> <span class="op">{</span></span>
+<span>            copy <span class="op">=</span> <span class="kw">new</span> <span class="bu">Vector</span><span class="op">&lt;&gt;(</span>interceptors<span class="op">);</span></span>
+<span>        <span class="op">}</span></span>
+<span>        <span class="cf">for</span> <span class="op">(</span><span class="bu">ClientRequestInterceptor</span> i <span class="op">:</span> copy<span class="op">)</span> i<span class="op">.</span><span class="fu">onPreMarshalRequest</span><span class="op">(</span>context<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">onPostMarshalRequest</span><span class="op">(</span>MarshaledRequest context<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="bu">Vector</span><span class="op">&lt;</span><span class="bu">ClientRequestInterceptor</span><span class="op">&gt;</span> copy<span class="op">;</span></span>
+<span>        <span class="kw">synchronized</span> <span class="op">(</span><span class="kw">this</span><span class="op">)</span> <span class="op">{</span></span>
+<span>            copy <span class="op">=</span> <span class="kw">new</span> <span class="bu">Vector</span><span class="op">&lt;&gt;(</span>interceptors<span class="op">);</span></span>
+<span>        <span class="op">}</span></span>
+<span>        <span class="cf">for</span> <span class="op">(</span><span class="bu">ClientRequestInterceptor</span> i <span class="op">:</span> copy<span class="op">)</span> i<span class="op">.</span><span class="fu">onPostMarshalRequest</span><span class="op">(</span>context<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">interface</span> <span class="bu">ClientRequestInterceptor</span> <span class="op">{</span></span>
+<span>    <span class="dt">void</span> <span class="fu">onPreMarshalRequest</span><span class="op">(</span>UnmarshaledRequest context<span class="op">);</span></span>
+<span>    <span class="dt">void</span> <span class="fu">onPostMarshalRequest</span><span class="op">(</span>MarshaledRequest context<span class="op">);</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> LoggingInterceptor <span class="kw">implements</span> <span class="bu">ClientRequestInterceptor</span> <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">onPreMarshalRequest</span><span class="op">(</span>UnmarshaledRequest c<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span>c<span class="op">.</span><span class="fu">getObjName</span><span class="op">()</span> <span class="op">+</span> <span class="st">&quot;.&quot;</span> <span class="op">+</span> c<span class="op">.</span><span class="fu">getMethod</span><span class="op">()</span> <span class="op">+</span> <span class="st">&quot; called&quot;</span><span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">onPostMarshalRequest</span><span class="op">(</span>MarshaledRequest c<span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> UnmarshaledRequest <span class="op">{</span></span>
+<span>    <span class="bu">String</span> <span class="fu">getObjName</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> <span class="st">&quot;Account&quot;</span><span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="bu">String</span> <span class="fu">getMethod</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> <span class="st">&quot;credit&quot;</span><span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> MarshaledRequest <span class="op">{}</span></span></code></pre></div>
+<p>Benefits (s.27):</p>
+<ul>
+<li><strong>Streamlines performance through delegation</strong>: the framework calls <code>dispatcher.onPreMarshalRequest(context)</code>, and the dispatcher just forwards to each interceptor. The framework treats the dispatcher as if it were one interceptor (this is also the Composite idea: a group behind the same interface).</li>
+<li><strong>Localises the modifications</strong> needed when the dispatcher interface changes. Example: adding a new interception point means adding one method to the interceptor interface; the compiler then shows every place (dispatcher and concrete interceptors) that must implement it.</li>
+</ul>
+</details><details class="reading-section"><summary><h3 id="step-6-implement-the-callback-mechanisms-in-the-concrete-framework-s2829">Step 6: implement the callback mechanisms in the concrete framework (s.28–29)</h3></summary>
+<p>Steps 3 to 5 were interfaces. Step 6 wires them into the real framework: at each interception point, the framework's code must call its dispatcher, passing a context, and the dispatcher must loop over its interceptors. This is where thread safety matters, because interceptors can be registered on one thread while the framework is dispatching on another.</p>
+<ul>
+<li>Use the <strong>Observer</strong> pattern: dispatchers register with the concrete framework; when an interception event occurs, the framework calls back the designated method in the dispatcher (s.28).</li>
+<li>The context can be <strong>passed as a parameter</strong>, or the framework can use a <strong>preallocated singleton</strong> context (s.28).</li>
+<li>The dispatcher can use <strong>Strategy</strong> to let applications choose different callback strategies: <strong>FIFO, LIFO, priority, Chain of Responsibility</strong> (s.28). FIFO (first in, first out) calls interceptors in the order they registered; LIFO (last in, first out) calls the newest first; priority uses the token from step 5. With Chain of Responsibility each interceptor decides whether to pass the event on to the next.</li>
+</ul>
+<p>The slide's dispatch method (s.29), fixed. On the slide the local variable <code>interceptors</code> shadows the field and clones itself; it should clone the field <code>interceptors_</code>:</p>
+<div class="sourceCode"><template><pre class="sourceCode java"><code class="sourceCode java"><span>dispatcher<span class="op">.</span><span class="fu">registerClientRequestInterceptor</span><span class="op">(</span>logger<span class="op">);</span></span>
+<span></span>
+<span><span class="cf">for</span> <span class="op">(</span><span class="bu">Interceptor</span> hook <span class="op">:</span> <span class="fu">snapshot</span><span class="op">(</span>interceptors<span class="op">))</span> <span class="op">{</span></span>
+<span>    hook<span class="op">.</span><span class="fu">onPreMarshalRequest</span><span class="op">(</span>request<span class="op">);</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span>dispatcher<span class="op">.</span><span class="fu">removeClientRequestInterceptor</span><span class="op">(</span>logger<span class="op">);</span></span></code></pre></template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">import</span> <span class="im">java</span><span class="op">.</span><span class="im">util</span><span class="op">.*;</span></span>
+<span></span>
+<span><span class="kw">public</span> <span class="kw">class</span> Main <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">static</span> <span class="dt">void</span> <span class="fu">main</span><span class="op">(</span><span class="bu">String</span><span class="op">[]</span> args<span class="op">)</span> <span class="kw">throws</span> <span class="bu">Exception</span> <span class="op">{</span></span>
+<span>        ClientRequestDispatcher d <span class="op">=</span> <span class="kw">new</span> <span class="fu">ClientRequestDispatcher</span><span class="op">();</span></span>
+<span>        LoggingInterceptor logger <span class="op">=</span> <span class="kw">new</span> <span class="fu">LoggingInterceptor</span><span class="op">();</span></span>
+<span>        d<span class="op">.</span><span class="fu">registerClientRequestInterceptor</span><span class="op">(</span>logger<span class="op">);</span></span>
+<span>        d<span class="op">.</span><span class="fu">dispatchClientRequestInterceptorPreMarshal</span><span class="op">(</span><span class="kw">new</span> <span class="fu">UnmarshaledRequest</span><span class="op">());</span></span>
+<span>        d<span class="op">.</span><span class="fu">removeClientRequestInterceptor</span><span class="op">(</span>logger<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> ClientRequestDispatcher <span class="op">{</span></span>
+<span>    <span class="bu">Vector</span><span class="op">&lt;</span><span class="bu">ClientRequestInterceptor</span><span class="op">&gt;</span> interceptors_ <span class="op">=</span> <span class="kw">new</span> <span class="bu">Vector</span><span class="op">&lt;&gt;();</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="kw">synchronized</span> <span class="dt">void</span> <span class="fu">registerClientRequestInterceptor</span><span class="op">(</span></span>
+<span>        <span class="bu">ClientRequestInterceptor</span> i<span class="op">)</span> <span class="op">{</span></span>
+<span>        interceptors_<span class="op">.</span><span class="fu">addElement</span><span class="op">(</span>i<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="kw">synchronized</span> <span class="dt">void</span> <span class="fu">removeClientRequestInterceptor</span><span class="op">(</span></span>
+<span>        <span class="bu">ClientRequestInterceptor</span> i<span class="op">)</span> <span class="op">{</span></span>
+<span>        interceptors_<span class="op">.</span><span class="fu">removeElement</span><span class="op">(</span>i<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">dispatchClientRequestInterceptorPreMarshal</span><span class="op">(</span></span>
+<span>        UnmarshaledRequest context<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="bu">Vector</span><span class="op">&lt;</span><span class="bu">ClientRequestInterceptor</span><span class="op">&gt;</span> interceptors<span class="op">;</span></span>
+<span>        <span class="kw">synchronized</span> <span class="op">(</span><span class="kw">this</span><span class="op">)</span> <span class="op">{</span></span>
+<span>            interceptors <span class="op">=</span> <span class="kw">new</span> <span class="bu">Vector</span><span class="op">&lt;&gt;(</span>interceptors_<span class="op">);</span></span>
+<span>        <span class="op">}</span></span>
+<span>        <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> interceptors<span class="op">.</span><span class="fu">size</span><span class="op">();</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span>            <span class="bu">ClientRequestInterceptor</span> ic <span class="op">=</span> interceptors<span class="op">.</span><span class="fu">elementAt</span><span class="op">(</span>i<span class="op">);</span></span>
+<span>            ic<span class="op">.</span><span class="fu">onPreMarshalRequest</span><span class="op">(</span>context<span class="op">);</span></span>
+<span>        <span class="op">}</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="co">// ...</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">interface</span> <span class="bu">ClientRequestInterceptor</span> <span class="op">{</span></span>
+<span>    <span class="dt">void</span> <span class="fu">onPreMarshalRequest</span><span class="op">(</span>UnmarshaledRequest context<span class="op">);</span></span>
+<span>    <span class="dt">void</span> <span class="fu">onPostMarshalRequest</span><span class="op">(</span>MarshaledRequest context<span class="op">);</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> UnmarshaledRequest <span class="op">{</span></span>
+<span>    <span class="bu">String</span> <span class="fu">getObjName</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> <span class="st">&quot;Account&quot;</span><span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="bu">String</span> <span class="fu">getMethod</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> <span class="st">&quot;credit&quot;</span><span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> MarshaledRequest <span class="op">{}</span></span>
+<span></span>
+<span><span class="kw">class</span> LoggingInterceptor <span class="kw">implements</span> <span class="bu">ClientRequestInterceptor</span> <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">onPreMarshalRequest</span><span class="op">(</span>UnmarshaledRequest c<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span>c<span class="op">.</span><span class="fu">getObjName</span><span class="op">()</span> <span class="op">+</span> <span class="st">&quot;.&quot;</span> <span class="op">+</span> c<span class="op">.</span><span class="fu">getMethod</span><span class="op">()</span> <span class="op">+</span> <span class="st">&quot; called&quot;</span><span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">onPostMarshalRequest</span><span class="op">(</span>MarshaledRequest c<span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<p>Why copy the list inside <code>synchronized</code> and iterate outside it:</p>
+<ul>
+<li><strong>Consistency:</strong> the iteration works on a stable snapshot. If an interceptor registers or removes an interceptor during its callback, the loop is not disturbed (no <code>ConcurrentModificationException</code>, no skipped element).</li>
+<li><strong>No deadlock and less blocking:</strong> the lock is held only for the copy. Interceptors run third-party code that may take long or call back into the dispatcher; holding the lock during callbacks could block registrations or deadlock.</li>
+</ul>
+</details><details class="reading-section"><summary><h3 id="step-7-implement-the-concrete-interceptors-s30">Step 7: implement the concrete interceptors (s.30)</h3></summary>
+<p>The last step is done by the <strong>application developer</strong>, not the framework developer: write a class that implements the interceptor interface (the actual out-of-band service, such as logging) and register it with the dispatcher. From then on the framework calls it at every matching event without knowing it exists.</p>
+<p>The application developer writes the concrete interceptor and registers it. The slide uses an anonymous inner class and reaches the dispatcher as a <strong>Singleton</strong> with <code>theInstance()</code>. Fixed (<code>main</code> must be <code>public static void main(String[] args)</code>, <code>getObj()</code> should be <code>getObjName()</code>, <code>UnMarshaledRequest</code> should be <code>UnmarshaledRequest</code>):</p>
+<div class="sourceCode"><template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="bu">Interceptor</span> logger <span class="op">=</span> request <span class="op">-&gt;</span> <span class="fu">print</span><span class="op">(</span>request<span class="op">.</span><span class="fu">getObjName</span><span class="op">());</span></span>
+<span>dispatcher<span class="op">.</span><span class="fu">registerClientRequestInterceptor</span><span class="op">(</span>logger<span class="op">);</span></span>
+<span>dispatcher<span class="op">.</span><span class="fu">dispatchClientRequestInterceptorPreMarshal</span><span class="op">(</span>request<span class="op">);</span></span></code></pre></template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">import</span> <span class="im">java</span><span class="op">.</span><span class="im">util</span><span class="op">.*;</span></span>
+<span></span>
+<span><span class="kw">public</span> <span class="kw">class</span> Main <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">static</span> <span class="dt">void</span> <span class="fu">main</span><span class="op">(</span><span class="bu">String</span><span class="op">[]</span> args<span class="op">)</span> <span class="kw">throws</span> <span class="bu">Exception</span> <span class="op">{</span></span>
+<span>        Client<span class="op">.</span><span class="fu">main</span><span class="op">(</span>args<span class="op">);</span></span>
+<span>        ClientRequestDispatcher<span class="op">.</span><span class="fu">theInstance</span><span class="op">()</span></span>
+<span>            <span class="op">.</span><span class="fu">dispatchClientRequestInterceptorPreMarshal</span><span class="op">(</span><span class="kw">new</span> <span class="fu">UnmarshaledRequest</span><span class="op">());</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> Client <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">static</span> <span class="dt">void</span> <span class="fu">main</span><span class="op">(</span><span class="bu">String</span><span class="op">[]</span> args<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="bu">ClientRequestInterceptor</span> myInterceptor <span class="op">=</span> <span class="kw">new</span> <span class="bu">ClientRequestInterceptor</span><span class="op">()</span> <span class="op">{</span></span>
+<span>            <span class="kw">public</span> <span class="dt">void</span> <span class="fu">onPreMarshalRequest</span><span class="op">(</span>UnmarshaledRequest context<span class="op">)</span> <span class="op">{</span></span>
+<span>                <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span>context<span class="op">.</span><span class="fu">getObjName</span><span class="op">()</span> <span class="op">+</span> <span class="st">&quot; called&quot;</span><span class="op">);</span></span>
+<span>                <span class="co">// ...</span></span>
+<span>            <span class="op">}</span></span>
+<span>            <span class="kw">public</span> <span class="dt">void</span> <span class="fu">onPostMarshalRequest</span><span class="op">(</span>MarshaledRequest context<span class="op">)</span> <span class="op">{</span></span>
+<span>                <span class="co">// ...</span></span>
+<span>            <span class="op">}</span></span>
+<span>        <span class="op">};</span></span>
+<span>        ClientRequestDispatcher<span class="op">.</span><span class="fu">theInstance</span><span class="op">().</span><span class="fu">registerClientRequestInterceptor</span><span class="op">(</span></span>
+<span>            myInterceptor<span class="op">);</span></span>
+<span>        <span class="co">// do work: remote calls now pass through myInterceptor</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> ClientRequestDispatcher <span class="op">{</span></span>
+<span>    <span class="kw">private</span> <span class="dt">static</span> <span class="dt">final</span> ClientRequestDispatcher instance <span class="op">=</span></span>
+<span>        <span class="kw">new</span> <span class="fu">ClientRequestDispatcher</span><span class="op">();</span></span>
+<span></span>
+<span>    <span class="dt">static</span> ClientRequestDispatcher <span class="fu">theInstance</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> instance<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="bu">Vector</span><span class="op">&lt;</span><span class="bu">ClientRequestInterceptor</span><span class="op">&gt;</span> interceptors_ <span class="op">=</span> <span class="kw">new</span> <span class="bu">Vector</span><span class="op">&lt;&gt;();</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="kw">synchronized</span> <span class="dt">void</span> <span class="fu">registerClientRequestInterceptor</span><span class="op">(</span></span>
+<span>        <span class="bu">ClientRequestInterceptor</span> i<span class="op">)</span> <span class="op">{</span></span>
+<span>        interceptors_<span class="op">.</span><span class="fu">addElement</span><span class="op">(</span>i<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="kw">synchronized</span> <span class="dt">void</span> <span class="fu">removeClientRequestInterceptor</span><span class="op">(</span></span>
+<span>        <span class="bu">ClientRequestInterceptor</span> i<span class="op">)</span> <span class="op">{</span></span>
+<span>        interceptors_<span class="op">.</span><span class="fu">removeElement</span><span class="op">(</span>i<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">dispatchClientRequestInterceptorPreMarshal</span><span class="op">(</span></span>
+<span>        UnmarshaledRequest context<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="bu">Vector</span><span class="op">&lt;</span><span class="bu">ClientRequestInterceptor</span><span class="op">&gt;</span> interceptors<span class="op">;</span></span>
+<span>        <span class="kw">synchronized</span> <span class="op">(</span><span class="kw">this</span><span class="op">)</span> <span class="op">{</span></span>
+<span>            interceptors <span class="op">=</span> <span class="kw">new</span> <span class="bu">Vector</span><span class="op">&lt;&gt;(</span>interceptors_<span class="op">);</span></span>
+<span>        <span class="op">}</span></span>
+<span>        <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> interceptors<span class="op">.</span><span class="fu">size</span><span class="op">();</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span>            <span class="bu">ClientRequestInterceptor</span> ic <span class="op">=</span> interceptors<span class="op">.</span><span class="fu">elementAt</span><span class="op">(</span>i<span class="op">);</span></span>
+<span>            ic<span class="op">.</span><span class="fu">onPreMarshalRequest</span><span class="op">(</span>context<span class="op">);</span></span>
+<span>        <span class="op">}</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="co">// ...</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">interface</span> <span class="bu">ClientRequestInterceptor</span> <span class="op">{</span></span>
+<span>    <span class="dt">void</span> <span class="fu">onPreMarshalRequest</span><span class="op">(</span>UnmarshaledRequest context<span class="op">);</span></span>
+<span>    <span class="dt">void</span> <span class="fu">onPostMarshalRequest</span><span class="op">(</span>MarshaledRequest context<span class="op">);</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> UnmarshaledRequest <span class="op">{</span></span>
+<span>    <span class="bu">String</span> <span class="fu">getObjName</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> <span class="st">&quot;Account&quot;</span><span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="bu">String</span> <span class="fu">getMethod</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> <span class="st">&quot;credit&quot;</span><span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> MarshaledRequest <span class="op">{}</span></span></code></pre></div>
+</details><details class="reading-section"><summary><h3 id="the-full-worked-orb-example-in-java">The full worked ORB example in Java</h3></summary>
+<p>The slides show each step as a fragment. This section puts all seven together into one small program, so you can see every participant in place and practise writing a complete answer. Read the comments: each block is labelled with the step it comes from.</p>
+<p>All seven steps assembled into one program you could write in an exam. It is a toy client-side ORB with one interception group (OutRequest), a priority token, a writer interceptor (load balancer), a reader interceptor (logging) and a reader pair for latency timing. Network transport is faked by a print.</p>
+<div class="sourceCode"><template><pre class="sourceCode java"><code class="sourceCode java"><span>dispatcher<span class="op">.</span><span class="fu">register</span><span class="op">(</span>loadBalancer<span class="op">,</span> <span class="dv">3</span><span class="op">);</span></span>
+<span>dispatcher<span class="op">.</span><span class="fu">register</span><span class="op">(</span>securityToken<span class="op">,</span> <span class="dv">2</span><span class="op">);</span></span>
+<span>dispatcher<span class="op">.</span><span class="fu">register</span><span class="op">(</span>logger<span class="op">,</span> <span class="dv">1</span><span class="op">);</span></span>
+<span></span>
+<span><span class="dt">void</span> <span class="fu">invoke</span><span class="op">(</span><span class="bu">Request</span> request<span class="op">)</span> <span class="op">{</span></span>
+<span>    dispatcher<span class="op">.</span><span class="fu">onPreMarshalRequest</span><span class="op">(</span>request<span class="op">);</span></span>
+<span>    Packet packet <span class="op">=</span> <span class="fu">marshal</span><span class="op">(</span>request<span class="op">);</span></span>
+<span>    dispatcher<span class="op">.</span><span class="fu">onPostMarshalRequest</span><span class="op">(</span>packet<span class="op">);</span></span>
+<span>    <span class="fu">send</span><span class="op">(</span>packet<span class="op">);</span></span>
+<span><span class="op">}</span></span></code></pre></template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">import</span> <span class="im">java</span><span class="op">.</span><span class="im">util</span><span class="op">.*;</span></span>
+<span></span>
+<span><span class="kw">public</span> <span class="kw">class</span> Main <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">static</span> <span class="dt">void</span> <span class="fu">main</span><span class="op">(</span><span class="bu">String</span><span class="op">[]</span> args<span class="op">)</span> <span class="kw">throws</span> <span class="bu">Exception</span> <span class="op">{</span></span>
+<span>        Application<span class="op">.</span><span class="fu">main</span><span class="op">(</span>args<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="co">// Step 3: context objects (one per interception point; passed per event)</span></span>
+<span><span class="kw">interface</span> UnmarshaledRequest <span class="op">{</span></span>
+<span>    <span class="bu">String</span> <span class="fu">getHost</span><span class="op">();</span></span>
+<span>    <span class="dt">void</span> <span class="fu">setHost</span><span class="op">(</span><span class="bu">String</span> host<span class="op">);</span></span>
+<span>    <span class="dt">long</span> <span class="fu">getPort</span><span class="op">();</span></span>
+<span>    <span class="dt">void</span> <span class="fu">setPort</span><span class="op">(</span><span class="dt">long</span> port<span class="op">);</span></span>
+<span>    <span class="bu">String</span> <span class="fu">getObjName</span><span class="op">();</span></span>
+<span>    <span class="dt">void</span> <span class="fu">setObjName</span><span class="op">(</span><span class="bu">String</span> name<span class="op">);</span></span>
+<span>    <span class="bu">String</span> <span class="fu">getMethod</span><span class="op">();</span></span>
+<span>    <span class="dt">void</span> <span class="fu">setMethod</span><span class="op">(</span><span class="bu">String</span> name<span class="op">);</span></span>
+<span>    <span class="dt">void</span> <span class="fu">addInfo</span><span class="op">(</span><span class="bu">Object</span> info<span class="op">);</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">interface</span> MarshaledRequest <span class="op">{</span></span>
+<span>    <span class="bu">String</span> <span class="fu">getHost</span><span class="op">();</span></span>
+<span>    <span class="bu">String</span> <span class="fu">getMethod</span><span class="op">();</span></span>
+<span>    <span class="dt">byte</span><span class="op">[]</span> <span class="fu">getBytes</span><span class="op">();</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="co">// Step 4: one interceptor per group, one hook per point</span></span>
+<span><span class="kw">interface</span> <span class="bu">ClientRequestInterceptor</span> <span class="op">{</span></span>
+<span>    <span class="dt">void</span> <span class="fu">onPreMarshalRequest</span><span class="op">(</span>UnmarshaledRequest context<span class="op">);</span></span>
+<span>    <span class="dt">void</span> <span class="fu">onPostMarshalRequest</span><span class="op">(</span>MarshaledRequest context<span class="op">);</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="co">// Step 5: dispatcher with registration (priority token) and same interface as interceptors</span></span>
+<span><span class="kw">class</span> ClientRequestDispatcher <span class="kw">implements</span> <span class="bu">ClientRequestInterceptor</span> <span class="op">{</span></span>
+<span>    <span class="kw">private</span> <span class="dt">static</span> <span class="dt">final</span> ClientRequestDispatcher instance <span class="op">=</span></span>
+<span>        <span class="kw">new</span> <span class="fu">ClientRequestDispatcher</span><span class="op">();</span></span>
+<span>    <span class="kw">private</span> <span class="dt">final</span> <span class="bu">List</span><span class="op">&lt;</span>Registration<span class="op">&gt;</span> registrations <span class="op">=</span> <span class="kw">new</span> <span class="bu">ArrayList</span><span class="op">&lt;&gt;();</span></span>
+<span></span>
+<span>    <span class="kw">private</span> <span class="kw">record</span> <span class="fu">Registration</span><span class="op">(</span><span class="bu">ClientRequestInterceptor</span> interceptor<span class="op">,</span> <span class="dt">int</span> priority<span class="op">)</span> <span class="op">{}</span></span>
+<span></span>
+<span>    <span class="kw">private</span> <span class="fu">ClientRequestDispatcher</span><span class="op">()</span> <span class="op">{</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">static</span> ClientRequestDispatcher <span class="fu">theInstance</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> instance<span class="op">;</span></span>
+<span>    <span class="op">}</span> <span class="co">// Singleton</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="kw">synchronized</span> <span class="dt">void</span> <span class="fu">register</span><span class="op">(</span></span>
+<span>        <span class="bu">ClientRequestInterceptor</span> interceptor<span class="op">,</span> <span class="dt">int</span> priority<span class="op">)</span> <span class="op">{</span></span>
+<span>        registrations<span class="op">.</span><span class="fu">add</span><span class="op">(</span><span class="kw">new</span> <span class="fu">Registration</span><span class="op">(</span>interceptor<span class="op">,</span> priority<span class="op">));</span></span>
+<span>        registrations<span class="op">.</span><span class="fu">sort</span><span class="op">(</span></span>
+<span>            <span class="op">(</span>a<span class="op">,</span> b<span class="op">)</span> <span class="op">-&gt;</span> b<span class="op">.</span><span class="fu">priority</span><span class="op">()</span> <span class="op">-</span> a<span class="op">.</span><span class="fu">priority</span><span class="op">());</span> <span class="co">// higher priority first</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="kw">synchronized</span> <span class="dt">void</span> <span class="fu">remove</span><span class="op">(</span><span class="bu">ClientRequestInterceptor</span> interceptor<span class="op">)</span> <span class="op">{</span></span>
+<span>        registrations<span class="op">.</span><span class="fu">removeIf</span><span class="op">(</span>r <span class="op">-&gt;</span> r<span class="op">.</span><span class="fu">interceptor</span><span class="op">()</span> <span class="op">==</span> interceptor<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">private</span> <span class="kw">synchronized</span> <span class="bu">List</span><span class="op">&lt;</span>Registration<span class="op">&gt;</span> <span class="fu">snapshot</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> <span class="kw">new</span> <span class="bu">ArrayList</span><span class="op">&lt;&gt;(</span>registrations<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="co">// Step 6: framework calls these; dispatcher calls back each interceptor</span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">onPreMarshalRequest</span><span class="op">(</span>UnmarshaledRequest context<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="cf">for</span> <span class="op">(</span>Registration r <span class="op">:</span> <span class="fu">snapshot</span><span class="op">())</span></span>
+<span>            r<span class="op">.</span><span class="fu">interceptor</span><span class="op">().</span><span class="fu">onPreMarshalRequest</span><span class="op">(</span>context<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">onPostMarshalRequest</span><span class="op">(</span>MarshaledRequest context<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="cf">for</span> <span class="op">(</span>Registration r <span class="op">:</span> <span class="fu">snapshot</span><span class="op">())</span></span>
+<span>            r<span class="op">.</span><span class="fu">interceptor</span><span class="op">().</span><span class="fu">onPostMarshalRequest</span><span class="op">(</span>context<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="co">// Concrete framework: the client-side ORB</span></span>
+<span><span class="kw">class</span> ClientOrb <span class="op">{</span></span>
+<span>    <span class="kw">private</span> <span class="dt">final</span> <span class="bu">ClientRequestInterceptor</span> dispatcher <span class="op">=</span></span>
+<span>        ClientRequestDispatcher<span class="op">.</span><span class="fu">theInstance</span><span class="op">();</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="bu">String</span> <span class="fu">invoke</span><span class="op">(</span><span class="bu">String</span> host<span class="op">,</span> <span class="dt">long</span> port<span class="op">,</span> <span class="bu">String</span> objName<span class="op">,</span> <span class="bu">String</span> method<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="bu">Request</span> request <span class="op">=</span> <span class="kw">new</span> <span class="bu">Request</span><span class="op">(</span>host<span class="op">,</span> port<span class="op">,</span> objName<span class="op">,</span> method<span class="op">);</span></span>
+<span>        dispatcher<span class="op">.</span><span class="fu">onPreMarshalRequest</span><span class="op">(</span>request<span class="op">);</span> <span class="co">// PreMarshalOutRequest (R+W)</span></span>
+<span>        request<span class="op">.</span><span class="fu">bytes</span> <span class="op">=</span> <span class="fu">marshal</span><span class="op">(</span>request<span class="op">);</span> <span class="co">// in-band work</span></span>
+<span>        dispatcher<span class="op">.</span><span class="fu">onPostMarshalRequest</span><span class="op">(</span>request<span class="op">);</span> <span class="co">// PostMarshalOutRequest (R)</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span><span class="st">&quot;ORB sends &quot;</span> <span class="op">+</span> request<span class="op">.</span><span class="fu">bytes</span><span class="op">.</span><span class="fu">length</span> <span class="op">+</span> <span class="st">&quot; bytes to &quot;</span></span>
+<span>            <span class="op">+</span> request<span class="op">.</span><span class="fu">host</span> <span class="op">+</span> <span class="st">&quot;:&quot;</span> <span class="op">+</span> request<span class="op">.</span><span class="fu">port</span><span class="op">);</span></span>
+<span>        <span class="cf">return</span> <span class="st">&quot;ok&quot;</span><span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">private</span> <span class="dt">byte</span><span class="op">[]</span> <span class="fu">marshal</span><span class="op">(</span><span class="bu">Request</span> request<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="bu">String</span> wire <span class="op">=</span> request<span class="op">.</span><span class="fu">objName</span> <span class="op">+</span> <span class="st">&quot;.&quot;</span> <span class="op">+</span> request<span class="op">.</span><span class="fu">method</span> <span class="op">+</span> <span class="st">&quot;@&quot;</span> <span class="op">+</span> request<span class="op">.</span><span class="fu">host</span></span>
+<span>            <span class="op">+</span> <span class="st">&quot; info=&quot;</span> <span class="op">+</span> request<span class="op">.</span><span class="fu">info</span><span class="op">;</span></span>
+<span>        <span class="cf">return</span> wire<span class="op">.</span><span class="fu">getBytes</span><span class="op">();</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="co">// The ORB&#39;s internal request implements both context interfaces</span></span>
+<span>    <span class="kw">private</span> <span class="dt">static</span> <span class="kw">class</span> <span class="bu">Request</span> <span class="kw">implements</span> UnmarshaledRequest<span class="op">,</span> MarshaledRequest <span class="op">{</span></span>
+<span>        <span class="bu">String</span> host<span class="op">;</span></span>
+<span>        <span class="dt">long</span> port<span class="op">;</span></span>
+<span>        <span class="bu">String</span> objName<span class="op">;</span></span>
+<span>        <span class="bu">String</span> method<span class="op">;</span></span>
+<span>        <span class="dt">final</span> <span class="bu">List</span><span class="op">&lt;</span><span class="bu">Object</span><span class="op">&gt;</span> info <span class="op">=</span> <span class="kw">new</span> <span class="bu">ArrayList</span><span class="op">&lt;&gt;();</span></span>
+<span>        <span class="dt">byte</span><span class="op">[]</span> bytes<span class="op">;</span></span>
+<span></span>
+<span>        <span class="bu">Request</span><span class="op">(</span><span class="bu">String</span> host<span class="op">,</span> <span class="dt">long</span> port<span class="op">,</span> <span class="bu">String</span> objName<span class="op">,</span> <span class="bu">String</span> method<span class="op">)</span> <span class="op">{</span></span>
+<span>            <span class="kw">this</span><span class="op">.</span><span class="fu">host</span> <span class="op">=</span> host<span class="op">;</span></span>
+<span>            <span class="kw">this</span><span class="op">.</span><span class="fu">port</span> <span class="op">=</span> port<span class="op">;</span></span>
+<span>            <span class="kw">this</span><span class="op">.</span><span class="fu">objName</span> <span class="op">=</span> objName<span class="op">;</span></span>
+<span>            <span class="kw">this</span><span class="op">.</span><span class="fu">method</span> <span class="op">=</span> method<span class="op">;</span></span>
+<span>        <span class="op">}</span></span>
+<span></span>
+<span>        <span class="kw">public</span> <span class="bu">String</span> <span class="fu">getHost</span><span class="op">()</span> <span class="op">{</span></span>
+<span>            <span class="cf">return</span> host<span class="op">;</span></span>
+<span>        <span class="op">}</span></span>
+<span></span>
+<span>        <span class="kw">public</span> <span class="dt">void</span> <span class="fu">setHost</span><span class="op">(</span><span class="bu">String</span> host<span class="op">)</span> <span class="op">{</span></span>
+<span>            <span class="kw">this</span><span class="op">.</span><span class="fu">host</span> <span class="op">=</span> host<span class="op">;</span></span>
+<span>        <span class="op">}</span></span>
+<span></span>
+<span>        <span class="kw">public</span> <span class="dt">long</span> <span class="fu">getPort</span><span class="op">()</span> <span class="op">{</span></span>
+<span>            <span class="cf">return</span> port<span class="op">;</span></span>
+<span>        <span class="op">}</span></span>
+<span></span>
+<span>        <span class="kw">public</span> <span class="dt">void</span> <span class="fu">setPort</span><span class="op">(</span><span class="dt">long</span> port<span class="op">)</span> <span class="op">{</span></span>
+<span>            <span class="kw">this</span><span class="op">.</span><span class="fu">port</span> <span class="op">=</span> port<span class="op">;</span></span>
+<span>        <span class="op">}</span></span>
+<span></span>
+<span>        <span class="kw">public</span> <span class="bu">String</span> <span class="fu">getObjName</span><span class="op">()</span> <span class="op">{</span></span>
+<span>            <span class="cf">return</span> objName<span class="op">;</span></span>
+<span>        <span class="op">}</span></span>
+<span></span>
+<span>        <span class="kw">public</span> <span class="dt">void</span> <span class="fu">setObjName</span><span class="op">(</span><span class="bu">String</span> name<span class="op">)</span> <span class="op">{</span></span>
+<span>            objName <span class="op">=</span> name<span class="op">;</span></span>
+<span>        <span class="op">}</span></span>
+<span></span>
+<span>        <span class="kw">public</span> <span class="bu">String</span> <span class="fu">getMethod</span><span class="op">()</span> <span class="op">{</span></span>
+<span>            <span class="cf">return</span> method<span class="op">;</span></span>
+<span>        <span class="op">}</span></span>
+<span></span>
+<span>        <span class="kw">public</span> <span class="dt">void</span> <span class="fu">setMethod</span><span class="op">(</span><span class="bu">String</span> name<span class="op">)</span> <span class="op">{</span></span>
+<span>            method <span class="op">=</span> name<span class="op">;</span></span>
+<span>        <span class="op">}</span></span>
+<span></span>
+<span>        <span class="kw">public</span> <span class="dt">void</span> <span class="fu">addInfo</span><span class="op">(</span><span class="bu">Object</span> item<span class="op">)</span> <span class="op">{</span></span>
+<span>            info<span class="op">.</span><span class="fu">add</span><span class="op">(</span>item<span class="op">);</span></span>
+<span>        <span class="op">}</span></span>
+<span></span>
+<span>        <span class="kw">public</span> <span class="dt">byte</span><span class="op">[]</span> <span class="fu">getBytes</span><span class="op">()</span> <span class="op">{</span></span>
+<span>            <span class="cf">return</span> bytes<span class="op">;</span></span>
+<span>        <span class="op">}</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="co">// Step 7: concrete interceptors written by the application developer</span></span>
+<span><span class="kw">class</span> LoadBalancingInterceptor <span class="kw">implements</span> <span class="bu">ClientRequestInterceptor</span> <span class="op">{</span></span>
+<span>    <span class="kw">private</span> <span class="dt">final</span> <span class="bu">String</span><span class="op">[]</span> replicas <span class="op">=</span> <span class="op">{</span><span class="st">&quot;server-a&quot;</span><span class="op">,</span> <span class="st">&quot;server-b&quot;</span><span class="op">};</span></span>
+<span>    <span class="kw">private</span> <span class="dt">int</span> next <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">onPreMarshalRequest</span><span class="op">(</span>UnmarshaledRequest context<span class="op">)</span> <span class="op">{</span> <span class="co">// writer</span></span>
+<span>        context<span class="op">.</span><span class="fu">setHost</span><span class="op">(</span>replicas<span class="op">[</span>next<span class="op">]);</span></span>
+<span>        next <span class="op">=</span> <span class="op">(</span>next <span class="op">+</span> <span class="dv">1</span><span class="op">)</span> <span class="op">%</span> replicas<span class="op">.</span><span class="fu">length</span><span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">onPostMarshalRequest</span><span class="op">(</span>MarshaledRequest context<span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> SecurityTokenInterceptor <span class="kw">implements</span> <span class="bu">ClientRequestInterceptor</span> <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">onPreMarshalRequest</span><span class="op">(</span></span>
+<span>        UnmarshaledRequest context<span class="op">)</span> <span class="op">{</span> <span class="co">// writer: out-of-band data</span></span>
+<span>        context<span class="op">.</span><span class="fu">addInfo</span><span class="op">(</span><span class="st">&quot;token=abc123&quot;</span><span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">onPostMarshalRequest</span><span class="op">(</span>MarshaledRequest context<span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> LoggingInterceptor <span class="kw">implements</span> <span class="bu">ClientRequestInterceptor</span> <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">onPreMarshalRequest</span><span class="op">(</span>UnmarshaledRequest context<span class="op">)</span> <span class="op">{</span> <span class="co">// reader</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span><span class="st">&quot;LOG &quot;</span> <span class="op">+</span> context<span class="op">.</span><span class="fu">getObjName</span><span class="op">()</span> <span class="op">+</span> <span class="st">&quot;.&quot;</span> <span class="op">+</span> context<span class="op">.</span><span class="fu">getMethod</span><span class="op">()</span></span>
+<span>            <span class="op">+</span> <span class="st">&quot; -&gt; &quot;</span> <span class="op">+</span> context<span class="op">.</span><span class="fu">getHost</span><span class="op">());</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">onPostMarshalRequest</span><span class="op">(</span></span>
+<span>        MarshaledRequest context<span class="op">)</span> <span class="op">{</span> <span class="co">// reader: start timer here</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span><span class="st">&quot;LOG marshalled &quot;</span> <span class="op">+</span> context<span class="op">.</span><span class="fu">getBytes</span><span class="op">().</span><span class="fu">length</span> <span class="op">+</span> <span class="st">&quot; bytes&quot;</span><span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="co">// Application</span></span>
+<span><span class="kw">class</span> Application <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">static</span> <span class="dt">void</span> <span class="fu">main</span><span class="op">(</span><span class="bu">String</span><span class="op">[]</span> args<span class="op">)</span> <span class="op">{</span></span>
+<span>        ClientRequestDispatcher dispatcher <span class="op">=</span> ClientRequestDispatcher<span class="op">.</span><span class="fu">theInstance</span><span class="op">();</span></span>
+<span>        dispatcher<span class="op">.</span><span class="fu">register</span><span class="op">(</span><span class="kw">new</span> <span class="fu">LoadBalancingInterceptor</span><span class="op">(),</span> <span class="dv">3</span><span class="op">);</span> <span class="co">// runs first</span></span>
+<span>        dispatcher<span class="op">.</span><span class="fu">register</span><span class="op">(</span><span class="kw">new</span> <span class="fu">SecurityTokenInterceptor</span><span class="op">(),</span> <span class="dv">2</span><span class="op">);</span></span>
+<span>        dispatcher<span class="op">.</span><span class="fu">register</span><span class="op">(</span><span class="kw">new</span> <span class="fu">LoggingInterceptor</span><span class="op">(),</span> <span class="dv">1</span><span class="op">);</span> <span class="co">// sees the final host</span></span>
+<span></span>
+<span>        ClientOrb orb <span class="op">=</span> <span class="kw">new</span> <span class="fu">ClientOrb</span><span class="op">();</span></span>
+<span>        orb<span class="op">.</span><span class="fu">invoke</span><span class="op">(</span><span class="st">&quot;server&quot;</span><span class="op">,</span> <span class="dv">9000</span><span class="op">,</span> <span class="st">&quot;Account&quot;</span><span class="op">,</span> <span class="st">&quot;debit&quot;</span><span class="op">);</span></span>
+<span>        orb<span class="op">.</span><span class="fu">invoke</span><span class="op">(</span><span class="st">&quot;server&quot;</span><span class="op">,</span> <span class="dv">9000</span><span class="op">,</span> <span class="st">&quot;Account&quot;</span><span class="op">,</span> <span class="st">&quot;credit&quot;</span><span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<p>Trace of the first call:</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Who</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>ClientOrb.invoke</code></td>
+<td>creates <code>Request(host=server, objName=Account, method=debit)</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>ORB to dispatcher</td>
+<td><code>onPreMarshalRequest(request)</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>dispatcher</td>
+<td>iterates snapshot in priority order 3, 2, 1</td>
+</tr>
+<tr>
+<td>4</td>
+<td>LoadBalancing</td>
+<td><code>setHost("server-a")</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>SecurityToken</td>
+<td><code>addInfo("token=abc123")</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>Logging</td>
+<td>prints <code>LOG Account.debit -&gt; server-a</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td>ORB</td>
+<td>marshals to bytes <code>Account.debit@server-a info=[token=abc123]</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td>ORB to dispatcher</td>
+<td><code>onPostMarshalRequest(request)</code>; Logging prints <code>LOG marshalled N bytes</code></td>
+</tr>
+<tr>
+<td>9</td>
+<td>ORB</td>
+<td>prints <code>ORB sends N bytes to server-a:9000</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The second call goes to <code>server-b</code>. The ORB's code never changed to get load balancing, security tokens or logging. Removing any interceptor (<code>dispatcher.remove(...)</code>) removes that service at run time.</p>
+</details><details class="reading-section"><summary><h3 id="class-diagram-of-the-worked-example">Class diagram of the worked example</h3></summary>
+<p>The same program as a class diagram. Compare it with the generic diagram in lecture I: every generic participant has one concrete class here (the mapping is listed under the diagram).</p>
+<figure class="diagram"><img src="fig/bb151edaf24eb5.svg" width="1820" height="494" alt="Worked diagram for the section above"><a href="fig/bb151edaf24eb5.svg">Open full-size diagram ↗</a></figure>
+<p>Mapping to the generic participants: <code>ClientOrb</code> = Concrete Framework; <code>ClientRequestInterceptor</code> = Interceptor; <code>LoggingInterceptor</code> and friends = Concrete Interceptors; <code>ClientRequestDispatcher</code> = Dispatcher; <code>UnmarshaledRequest</code>/<code>MarshaledRequest</code> (implemented by <code>Request</code>) = Context Objects; <code>Application</code> = Application.</p>
+</details><details class="reading-section"><summary><h3 id="sequence-diagram-of-the-worked-example">Sequence diagram of the worked example</h3></summary>
+<p>The same first call as a sequence diagram, showing the two phases from lecture I: set-up (create and register interceptors), then one event (ORB → dispatcher → each interceptor → context). Only two interceptors are drawn to keep it readable.</p>
+<figure class="diagram"><img src="fig/66654062176822.svg" width="1505" height="1111" alt="Worked diagram for the section above"><a href="fig/66654062176822.svg">Open full-size diagram ↗</a></figure>
+</details><details class="reading-section"><summary><h3 id="the-full-request-path-with-all-four-groups">The full request path with all four groups</h3></summary>
+<p>The worked example covered only the client's outgoing request. A real remote call passes through all four interception groups: client OutRequest, server InRequest, server OutReply, client InReply. The diagram follows one call end to end.</p>
+<p>Client and server each run their own interceptors. This is where <strong>layer symmetry</strong> shows: what the client does at PreMarshalOutRequest, the server undoes at PostMarshalInRequest.</p>
+<figure class="diagram"><img src="fig/057fd670a625d8.svg" width="1568" height="1083" alt="Worked diagram for the section above"><a href="fig/057fd670a625d8.svg">Open full-size diagram ↗</a></figure>
+</details><details class="reading-section"><summary><h3 id="interceptor-and-other-patterns-s3234">Interceptor and other patterns (s.32–34)</h3></summary>
+<p>The last slides place Interceptor among other patterns and ideas: the dispatcher's role as a level of indirection (Abstract Client), interception as a form of meta-programming, and named variants.</p>
+<p><strong>The dispatcher as dynamic proxy / Abstract Client</strong> (s.32):</p>
+<ul>
+<li>The dispatcher appears to play the role of a <strong>dynamic proxy</strong>: it adds another level of indirection that decouples callers from callees linked through callbacks.</li>
+<li>This indirection is the <strong>Abstract Client</strong> pattern, which supports callbacks: the caller holds a reference typed by an abstract interface, and any object implementing that interface can be called back.</li>
+<li>GoF patterns that use Abstract Client: <strong>Bridge, Chain of Responsibility, Observer, Strategy</strong>. So do the <strong>Reactor</strong> pattern [Schmidt], the <strong>Completion Callback</strong> pattern [Lea] and the <strong>Conduits+</strong> framework [Huni].</li>
+<li>It is central to OO programming and the easiest callback pattern to apply. Java's <code>interface</code> is the facility for writing Abstract Client interfaces. In C the equivalent is pointers to functions.</li>
+<li>Further reading: Paul Jakubik (1997), <em>Callback Implementations in C++</em>.</li>
+<li>Abstract Client is generalised further by the <strong>Adapter</strong> pattern (lecture K).</li>
+</ul>
+<p>The same Abstract Client idea appears in lecture L: <code>DocumentProcessor</code> uses the <code>ISaver</code> interface instead of the concrete savers (L s.38).</p>
+<p><strong>Meta-programming</strong> (s.33):</p>
+<ul>
+<li>Interception is commonly used to handle <strong>security and transactions</strong> transparently.</li>
+<li>It also enables performance strategies: <strong>just-in-time activation, object pooling, load balancing, caching</strong>.</li>
+<li>Interceptors are a <strong>"meta-programming mechanism"</strong>, along with <strong>smart proxies, pluggable protocols, gateways/bridges</strong> and <strong>interface repositories</strong>. Meta-programming means programs that observe or change the behaviour of other programs (here, of the framework) at run time.</li>
+<li>These provide building blocks to handle extensions, often <strong>unanticipated</strong> ones.</li>
+</ul>
+<p><strong>Variants</strong> (s.34):</p>
+<ul>
+<li><strong>Interceptor Proxy</strong> (also called <strong>Delegator</strong>). Often used on the <strong>server side</strong> of a distributed system to intercept remote operations: a proxy stands in front of the servant, runs interceptors, then forwards the call.</li>
+<li>Interceptor supports service extensions to frameworks and is used with <strong>Acceptor-Connector, Component Configurator, Active Object, Monitor Object, Wrapper Facade</strong> and other patterns (Schmidt et al., POSA2).</li>
+</ul>
+</details><details class="reading-section"><summary><h3 id="how-to-answer-an-interceptor-exam-question">How to answer an Interceptor exam question</h3></summary>
+<p>Interceptor is the most likely long question on this module. This is a checklist that pulls lectures I and J together into the parts a marker looks for.</p>
+<p>A full-marks answer to "describe and apply Interceptor to X" usually has:</p>
+<ol type="1">
+<li>Context and problem in two sentences (transparent extension, out-of-band services, no restructuring).</li>
+<li>The class diagram with six participants and the right relationships.</li>
+<li>The sequence diagram: create dispatcher, create and register interceptor, event, create context, framework to dispatcher callback, dispatcher to interceptor callback, interceptor to context to framework.</li>
+<li>The seven steps applied to X: name X's states (step 1), list its interception points with reader/writer (step 2), name the contexts and their methods (step 3).</li>
+<li>Java: the interceptor interface, the context interface, the dispatcher (register, remove, dispatch over a copied list), one concrete interceptor, and the application registering it.</li>
+<li>Two or three benefits and liabilities, each with a one-line example.</li>
+</ol>
+</details><h3 id="check-yourself">Check yourself</h3>
+<div data-slot="card" class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm practice-card"><div data-slot="card-content" class="px-6 practice-prompt"><span class="question-number">Question 1</span><p>List the seven steps to implement Interceptor and apply steps 1 and 2 to the client side of an ORB.</p></div><details class="practice-answer"><summary>Answer</summary><div class="answer-body"><figure class="interceptor-build" id="build-the-interceptor" aria-label="Build a client ORB interceptor in seven steps">
+<svg viewBox="0 0 360 328" role="img" aria-label="Client ORB design, revealed one implementation step at a time">
+<defs><marker id="build-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="currentColor"/></marker></defs>
+<g data-stage="1">
+ <text x="12" y="17" class="build-title">Client ORB · outgoing request</text>
+ <path class="wire" d="M88 46H127 M226 46H259"/>
+ <rect x="10" y="31" width="78" height="31"/><text x="49" y="51">Idle</text>
+ <rect x="128" y="31" width="98" height="31"/><text x="177" y="51">Marshal</text>
+ <rect x="260" y="31" width="90" height="31"/><text x="305" y="51">Transport</text>
+</g>
+<g data-stage="2"><circle cx="108" cy="46" r="5"/><path class="guide" d="M108 52V79"/><text x="108" y="93">PreMarshalOutRequest</text></g>
+<g data-stage="3"><rect x="9" y="147" width="90" height="44"/><text x="54" y="165">Context</text><text x="54" y="180" class="minor">request data</text></g>
+<g data-stage="4"><rect x="197" y="147" width="151" height="44"/><text x="272" y="165">Interceptor interface</text><text x="272" y="180" class="minor">onPreMarshalRequest(ctx)</text><path class="wire" d="M196 170H102"/><text x="148" y="162" class="minor">accepts</text></g>
+<g data-stage="5"><rect x="200" y="88" width="147" height="34"/><text x="273" y="109">Dispatcher · hook list</text></g>
+<g data-stage="6"><path class="wire" d="M108 99V107H196"/><path class="wire" d="M273 123V144"/><path class="wire" d="M85 99V125H53V144"/><text x="145" y="122" class="minor">dispatch</text></g>
+<g data-stage="7"><rect x="197" y="230" width="151" height="35"/><text x="272" y="252">Logging interceptor</text><path class="wire dashed" d="M272 229V194"/><text x="306" y="217" class="minor">implements</text><rect x="12" y="230" width="100" height="35"/><text x="62" y="252">Application</text><path class="wire" d="M113 247H194"/><text x="153" y="239" class="minor">creates</text><path class="wire" d="M63 266V297H356V106H349"/><text x="177" y="312" class="minor">registers the logger with the dispatcher</text></g>
+</svg>
+<figcaption aria-live="polite"></figcaption>
+<div class="lab-controls"><button type="button" class="build-prev">← Previous</button><button type="button" class="build-next">Next step →</button><button type="button" class="build-play" aria-pressed="false">Play</button></div>
+</figure>
+<script defer src="interceptor-build.js"></script><p><strong>Seven implementation steps</strong></p>
+<ol type="1">
+<li>Model the framework’s internal behaviour.</li>
+<li>Identify and model the interception points.</li>
+<li>Specify the context objects.</li>
+<li>Specify the interceptor interfaces.</li>
+<li>Specify the dispatchers.</li>
+<li>Implement callbacks in the framework.</li>
+<li>Implement concrete interceptors.</li>
+</ol>
+<p><strong>Step 1 applied to the client ORB</strong></p>
+<ul>
+<li>Model initialisation, idle, binding and shutdown. Binding includes proxy creation and connection, with a bind-error path.</li>
+<li>Model sending and receiving: marshal, transport, receive the result and demarshal. Include the transport-error path.</li>
+</ul>
+<p><strong>Step 2 applied to the client ORB</strong></p>
+<ul>
+<li>Identify the binding transition and the transitions before and after marshalling the outgoing request and incoming reply.</li>
+<li><strong>Readers:</strong> Binding visualises load. PostMarshalOutRequest starts the latency timer. PreMarshalInReply stops it.</li>
+<li><strong>Readers and writers:</strong> PreMarshalOutRequest supports load balancing, preconditions and encryption. PostMarshalInReply supports postconditions, decryption and validation.</li>
+<li>Insert an intermediate state at each intercepted transition. Group the client hooks into OutRequest and InReply. The corresponding server groups are InRequest and OutReply.</li>
+</ul>
+</div></details></div><div data-slot="card" class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm practice-card"><div data-slot="card-content" class="px-6 practice-prompt"><span class="question-number">Question 2</span><p>Write the Java interceptor interface for the OutRequest group, the dispatcher with registration and a thread-safe dispatch method, and a concrete logging interceptor registered by the application.</p></div><details class="practice-answer"><summary>Answer</summary><div class="answer-body"><figure class="diagram answer-figure"><img src="fig/bb151edaf24eb5.svg" width="1820" height="494" alt="The dispatcher and concrete services implement the same client-request callback interface." loading="lazy"><figcaption>The dispatcher and concrete services implement the same client-request callback interface.</figcaption><a href="fig/bb151edaf24eb5.svg">Open full-size diagram ↗</a></figure><p><strong>Callback interface</strong></p>
+<div class="sourceCode"><template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">class</span> LoggingInterceptor <span class="kw">implements</span> <span class="bu">ClientRequestInterceptor</span> <span class="op">{</span></span>
+<span>    <span class="dt">void</span> <span class="fu">onPreMarshalRequest</span><span class="op">(</span><span class="bu">Request</span> request<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="fu">print</span><span class="op">(</span>request<span class="op">.</span><span class="fu">getObjName</span><span class="op">()</span> <span class="op">+</span> <span class="st">&quot;.&quot;</span> <span class="op">+</span> request<span class="op">.</span><span class="fu">getMethod</span><span class="op">());</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="dt">void</span> <span class="fu">onPostMarshalRequest</span><span class="op">(</span>Packet packet<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="co">// No work after encoding.</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span></code></pre></template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">public</span> <span class="kw">class</span> Main <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">static</span> <span class="dt">void</span> <span class="fu">main</span><span class="op">(</span><span class="bu">String</span><span class="op">[]</span> args<span class="op">)</span> <span class="kw">throws</span> <span class="bu">Exception</span> <span class="op">{</span></span>
+<span>        <span class="bu">ClientRequestInterceptor</span> logger <span class="op">=</span> <span class="kw">new</span> <span class="fu">LoggingInterceptor</span><span class="op">();</span></span>
+<span>        logger<span class="op">.</span><span class="fu">onPreMarshalRequest</span><span class="op">(</span><span class="kw">new</span> <span class="fu">UnmarshaledRequest</span><span class="op">());</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">interface</span> <span class="bu">ClientRequestInterceptor</span> <span class="op">{</span></span>
+<span>    <span class="dt">void</span> <span class="fu">onPreMarshalRequest</span><span class="op">(</span>UnmarshaledRequest context<span class="op">);</span></span>
+<span>    <span class="dt">void</span> <span class="fu">onPostMarshalRequest</span><span class="op">(</span>MarshaledRequest context<span class="op">);</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> LoggingInterceptor <span class="kw">implements</span> <span class="bu">ClientRequestInterceptor</span> <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">onPreMarshalRequest</span><span class="op">(</span>UnmarshaledRequest c<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span>c<span class="op">.</span><span class="fu">getObjName</span><span class="op">()</span> <span class="op">+</span> <span class="st">&quot;.&quot;</span> <span class="op">+</span> c<span class="op">.</span><span class="fu">getMethod</span><span class="op">()</span> <span class="op">+</span> <span class="st">&quot; called&quot;</span><span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">onPostMarshalRequest</span><span class="op">(</span>MarshaledRequest c<span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> UnmarshaledRequest <span class="op">{</span></span>
+<span>    <span class="bu">String</span> <span class="fu">getObjName</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> <span class="st">&quot;Account&quot;</span><span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="bu">String</span> <span class="fu">getMethod</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> <span class="st">&quot;credit&quot;</span><span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> MarshaledRequest <span class="op">{}</span></span></code></pre></div>
+<p><strong>Dispatcher</strong></p>
+<div class="sourceCode"><template><pre class="sourceCode java"><code class="sourceCode java"><span>Dispatcher dispatcher <span class="op">=</span> Dispatcher<span class="op">.</span><span class="fu">theInstance</span><span class="op">();</span></span>
+<span>dispatcher<span class="op">.</span><span class="fu">register</span><span class="op">(</span><span class="kw">new</span> <span class="fu">LoggingInterceptor</span><span class="op">());</span></span>
+<span></span>
+<span><span class="dt">void</span> <span class="fu">onPreMarshalRequest</span><span class="op">(</span><span class="bu">Request</span> context<span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="cf">for</span> <span class="op">(</span><span class="bu">Interceptor</span> hook <span class="op">:</span> <span class="fu">snapshot</span><span class="op">(</span>interceptors<span class="op">))</span> <span class="op">{</span></span>
+<span>        hook<span class="op">.</span><span class="fu">onPreMarshalRequest</span><span class="op">(</span>context<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span></code></pre></template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">import</span> <span class="im">java</span><span class="op">.</span><span class="im">util</span><span class="op">.*;</span></span>
+<span></span>
+<span><span class="kw">public</span> <span class="kw">class</span> Main <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">static</span> <span class="dt">void</span> <span class="fu">main</span><span class="op">(</span><span class="bu">String</span><span class="op">[]</span> args<span class="op">)</span> <span class="kw">throws</span> <span class="bu">Exception</span> <span class="op">{</span></span>
+<span>        ClientRequestDispatcher<span class="op">.</span><span class="fu">theInstance</span><span class="op">().</span><span class="fu">register</span><span class="op">(</span><span class="kw">new</span> <span class="fu">LoggingInterceptor</span><span class="op">());</span></span>
+<span>        ClientRequestDispatcher<span class="op">.</span><span class="fu">theInstance</span><span class="op">().</span><span class="fu">onPreMarshalRequest</span><span class="op">(</span></span>
+<span>            <span class="kw">new</span> <span class="fu">UnmarshaledRequest</span><span class="op">());</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> ClientRequestDispatcher <span class="kw">implements</span> <span class="bu">ClientRequestInterceptor</span> <span class="op">{</span></span>
+<span>    <span class="kw">private</span> <span class="dt">static</span> <span class="dt">final</span> ClientRequestDispatcher instance <span class="op">=</span></span>
+<span>        <span class="kw">new</span> <span class="fu">ClientRequestDispatcher</span><span class="op">();</span></span>
+<span>    <span class="kw">private</span> <span class="dt">final</span> <span class="bu">Vector</span><span class="op">&lt;</span><span class="bu">ClientRequestInterceptor</span><span class="op">&gt;</span> interceptors <span class="op">=</span> <span class="kw">new</span> <span class="bu">Vector</span><span class="op">&lt;&gt;();</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">static</span> ClientRequestDispatcher <span class="fu">theInstance</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> instance<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="kw">synchronized</span> <span class="dt">void</span> <span class="fu">register</span><span class="op">(</span><span class="bu">ClientRequestInterceptor</span> i<span class="op">)</span> <span class="op">{</span></span>
+<span>        interceptors<span class="op">.</span><span class="fu">add</span><span class="op">(</span>i<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="kw">synchronized</span> <span class="dt">void</span> <span class="fu">remove</span><span class="op">(</span><span class="bu">ClientRequestInterceptor</span> i<span class="op">)</span> <span class="op">{</span></span>
+<span>        interceptors<span class="op">.</span><span class="fu">remove</span><span class="op">(</span>i<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">onPreMarshalRequest</span><span class="op">(</span>UnmarshaledRequest context<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="bu">Vector</span><span class="op">&lt;</span><span class="bu">ClientRequestInterceptor</span><span class="op">&gt;</span> copy<span class="op">;</span></span>
+<span>        <span class="kw">synchronized</span> <span class="op">(</span><span class="kw">this</span><span class="op">)</span> <span class="op">{</span></span>
+<span>            copy <span class="op">=</span> <span class="kw">new</span> <span class="bu">Vector</span><span class="op">&lt;&gt;(</span>interceptors<span class="op">);</span></span>
+<span>        <span class="op">}</span></span>
+<span>        <span class="cf">for</span> <span class="op">(</span><span class="bu">ClientRequestInterceptor</span> i <span class="op">:</span> copy<span class="op">)</span> i<span class="op">.</span><span class="fu">onPreMarshalRequest</span><span class="op">(</span>context<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">onPostMarshalRequest</span><span class="op">(</span>MarshaledRequest context<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="bu">Vector</span><span class="op">&lt;</span><span class="bu">ClientRequestInterceptor</span><span class="op">&gt;</span> copy<span class="op">;</span></span>
+<span>        <span class="kw">synchronized</span> <span class="op">(</span><span class="kw">this</span><span class="op">)</span> <span class="op">{</span></span>
+<span>            copy <span class="op">=</span> <span class="kw">new</span> <span class="bu">Vector</span><span class="op">&lt;&gt;(</span>interceptors<span class="op">);</span></span>
+<span>        <span class="op">}</span></span>
+<span>        <span class="cf">for</span> <span class="op">(</span><span class="bu">ClientRequestInterceptor</span> i <span class="op">:</span> copy<span class="op">)</span> i<span class="op">.</span><span class="fu">onPostMarshalRequest</span><span class="op">(</span>context<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">interface</span> <span class="bu">ClientRequestInterceptor</span> <span class="op">{</span></span>
+<span>    <span class="dt">void</span> <span class="fu">onPreMarshalRequest</span><span class="op">(</span>UnmarshaledRequest context<span class="op">);</span></span>
+<span>    <span class="dt">void</span> <span class="fu">onPostMarshalRequest</span><span class="op">(</span>MarshaledRequest context<span class="op">);</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> LoggingInterceptor <span class="kw">implements</span> <span class="bu">ClientRequestInterceptor</span> <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">onPreMarshalRequest</span><span class="op">(</span>UnmarshaledRequest c<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span>c<span class="op">.</span><span class="fu">getObjName</span><span class="op">()</span> <span class="op">+</span> <span class="st">&quot;.&quot;</span> <span class="op">+</span> c<span class="op">.</span><span class="fu">getMethod</span><span class="op">()</span> <span class="op">+</span> <span class="st">&quot; called&quot;</span><span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">onPostMarshalRequest</span><span class="op">(</span>MarshaledRequest c<span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> UnmarshaledRequest <span class="op">{</span></span>
+<span>    <span class="bu">String</span> <span class="fu">getObjName</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> <span class="st">&quot;Account&quot;</span><span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="bu">String</span> <span class="fu">getMethod</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> <span class="st">&quot;credit&quot;</span><span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> MarshaledRequest <span class="op">{}</span></span></code></pre></div>
+<p><strong>Logging interceptor</strong></p>
+<div class="sourceCode"><template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">class</span> LoggingInterceptor <span class="kw">implements</span> <span class="bu">ClientRequestInterceptor</span> <span class="op">{</span></span>
+<span>    <span class="dt">void</span> <span class="fu">onPreMarshalRequest</span><span class="op">(</span><span class="bu">Request</span> request<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="fu">print</span><span class="op">(</span>request<span class="op">.</span><span class="fu">getObjName</span><span class="op">()</span> <span class="op">+</span> <span class="st">&quot;.&quot;</span> <span class="op">+</span> request<span class="op">.</span><span class="fu">getMethod</span><span class="op">());</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="dt">void</span> <span class="fu">onPostMarshalRequest</span><span class="op">(</span>Packet packet<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="co">// No work after encoding.</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span></code></pre></template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">public</span> <span class="kw">class</span> Main <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">static</span> <span class="dt">void</span> <span class="fu">main</span><span class="op">(</span><span class="bu">String</span><span class="op">[]</span> args<span class="op">)</span> <span class="kw">throws</span> <span class="bu">Exception</span> <span class="op">{</span></span>
+<span>        <span class="bu">ClientRequestInterceptor</span> logger <span class="op">=</span> <span class="kw">new</span> <span class="fu">LoggingInterceptor</span><span class="op">();</span></span>
+<span>        logger<span class="op">.</span><span class="fu">onPreMarshalRequest</span><span class="op">(</span><span class="kw">new</span> <span class="fu">UnmarshaledRequest</span><span class="op">());</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">interface</span> <span class="bu">ClientRequestInterceptor</span> <span class="op">{</span></span>
+<span>    <span class="dt">void</span> <span class="fu">onPreMarshalRequest</span><span class="op">(</span>UnmarshaledRequest context<span class="op">);</span></span>
+<span>    <span class="dt">void</span> <span class="fu">onPostMarshalRequest</span><span class="op">(</span>MarshaledRequest context<span class="op">);</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> LoggingInterceptor <span class="kw">implements</span> <span class="bu">ClientRequestInterceptor</span> <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">onPreMarshalRequest</span><span class="op">(</span>UnmarshaledRequest c<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span>c<span class="op">.</span><span class="fu">getObjName</span><span class="op">()</span> <span class="op">+</span> <span class="st">&quot;.&quot;</span> <span class="op">+</span> c<span class="op">.</span><span class="fu">getMethod</span><span class="op">()</span> <span class="op">+</span> <span class="st">&quot; called&quot;</span><span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">onPostMarshalRequest</span><span class="op">(</span>MarshaledRequest c<span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> UnmarshaledRequest <span class="op">{</span></span>
+<span>    <span class="bu">String</span> <span class="fu">getObjName</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> <span class="st">&quot;Account&quot;</span><span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="bu">String</span> <span class="fu">getMethod</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> <span class="st">&quot;credit&quot;</span><span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> MarshaledRequest <span class="op">{}</span></span></code></pre></div>
+<p><strong>Application registration</strong></p>
+<div class="sourceCode"><template><pre class="sourceCode java"><code class="sourceCode java"><span>Dispatcher dispatcher <span class="op">=</span> Dispatcher<span class="op">.</span><span class="fu">theInstance</span><span class="op">();</span></span>
+<span>dispatcher<span class="op">.</span><span class="fu">register</span><span class="op">(</span><span class="kw">new</span> <span class="fu">LoggingInterceptor</span><span class="op">());</span></span>
+<span></span>
+<span><span class="dt">void</span> <span class="fu">onPreMarshalRequest</span><span class="op">(</span><span class="bu">Request</span> context<span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="cf">for</span> <span class="op">(</span><span class="bu">Interceptor</span> hook <span class="op">:</span> <span class="fu">snapshot</span><span class="op">(</span>interceptors<span class="op">))</span> <span class="op">{</span></span>
+<span>        hook<span class="op">.</span><span class="fu">onPreMarshalRequest</span><span class="op">(</span>context<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span></code></pre></template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">import</span> <span class="im">java</span><span class="op">.</span><span class="im">util</span><span class="op">.*;</span></span>
+<span></span>
+<span><span class="kw">public</span> <span class="kw">class</span> Main <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">static</span> <span class="dt">void</span> <span class="fu">main</span><span class="op">(</span><span class="bu">String</span><span class="op">[]</span> args<span class="op">)</span> <span class="kw">throws</span> <span class="bu">Exception</span> <span class="op">{</span></span>
+<span>        ClientRequestDispatcher<span class="op">.</span><span class="fu">theInstance</span><span class="op">().</span><span class="fu">register</span><span class="op">(</span><span class="kw">new</span> <span class="fu">LoggingInterceptor</span><span class="op">());</span></span>
+<span>        ClientRequestDispatcher<span class="op">.</span><span class="fu">theInstance</span><span class="op">().</span><span class="fu">onPreMarshalRequest</span><span class="op">(</span></span>
+<span>            <span class="kw">new</span> <span class="fu">UnmarshaledRequest</span><span class="op">());</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> ClientRequestDispatcher <span class="kw">implements</span> <span class="bu">ClientRequestInterceptor</span> <span class="op">{</span></span>
+<span>    <span class="kw">private</span> <span class="dt">static</span> <span class="dt">final</span> ClientRequestDispatcher instance <span class="op">=</span></span>
+<span>        <span class="kw">new</span> <span class="fu">ClientRequestDispatcher</span><span class="op">();</span></span>
+<span>    <span class="kw">private</span> <span class="dt">final</span> <span class="bu">Vector</span><span class="op">&lt;</span><span class="bu">ClientRequestInterceptor</span><span class="op">&gt;</span> interceptors <span class="op">=</span> <span class="kw">new</span> <span class="bu">Vector</span><span class="op">&lt;&gt;();</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">static</span> ClientRequestDispatcher <span class="fu">theInstance</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> instance<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="kw">synchronized</span> <span class="dt">void</span> <span class="fu">register</span><span class="op">(</span><span class="bu">ClientRequestInterceptor</span> i<span class="op">)</span> <span class="op">{</span></span>
+<span>        interceptors<span class="op">.</span><span class="fu">add</span><span class="op">(</span>i<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="kw">synchronized</span> <span class="dt">void</span> <span class="fu">remove</span><span class="op">(</span><span class="bu">ClientRequestInterceptor</span> i<span class="op">)</span> <span class="op">{</span></span>
+<span>        interceptors<span class="op">.</span><span class="fu">remove</span><span class="op">(</span>i<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">onPreMarshalRequest</span><span class="op">(</span>UnmarshaledRequest context<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="bu">Vector</span><span class="op">&lt;</span><span class="bu">ClientRequestInterceptor</span><span class="op">&gt;</span> copy<span class="op">;</span></span>
+<span>        <span class="kw">synchronized</span> <span class="op">(</span><span class="kw">this</span><span class="op">)</span> <span class="op">{</span></span>
+<span>            copy <span class="op">=</span> <span class="kw">new</span> <span class="bu">Vector</span><span class="op">&lt;&gt;(</span>interceptors<span class="op">);</span></span>
+<span>        <span class="op">}</span></span>
+<span>        <span class="cf">for</span> <span class="op">(</span><span class="bu">ClientRequestInterceptor</span> i <span class="op">:</span> copy<span class="op">)</span> i<span class="op">.</span><span class="fu">onPreMarshalRequest</span><span class="op">(</span>context<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">onPostMarshalRequest</span><span class="op">(</span>MarshaledRequest context<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="bu">Vector</span><span class="op">&lt;</span><span class="bu">ClientRequestInterceptor</span><span class="op">&gt;</span> copy<span class="op">;</span></span>
+<span>        <span class="kw">synchronized</span> <span class="op">(</span><span class="kw">this</span><span class="op">)</span> <span class="op">{</span></span>
+<span>            copy <span class="op">=</span> <span class="kw">new</span> <span class="bu">Vector</span><span class="op">&lt;&gt;(</span>interceptors<span class="op">);</span></span>
+<span>        <span class="op">}</span></span>
+<span>        <span class="cf">for</span> <span class="op">(</span><span class="bu">ClientRequestInterceptor</span> i <span class="op">:</span> copy<span class="op">)</span> i<span class="op">.</span><span class="fu">onPostMarshalRequest</span><span class="op">(</span>context<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">interface</span> <span class="bu">ClientRequestInterceptor</span> <span class="op">{</span></span>
+<span>    <span class="dt">void</span> <span class="fu">onPreMarshalRequest</span><span class="op">(</span>UnmarshaledRequest context<span class="op">);</span></span>
+<span>    <span class="dt">void</span> <span class="fu">onPostMarshalRequest</span><span class="op">(</span>MarshaledRequest context<span class="op">);</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> LoggingInterceptor <span class="kw">implements</span> <span class="bu">ClientRequestInterceptor</span> <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">onPreMarshalRequest</span><span class="op">(</span>UnmarshaledRequest c<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span>c<span class="op">.</span><span class="fu">getObjName</span><span class="op">()</span> <span class="op">+</span> <span class="st">&quot;.&quot;</span> <span class="op">+</span> c<span class="op">.</span><span class="fu">getMethod</span><span class="op">()</span> <span class="op">+</span> <span class="st">&quot; called&quot;</span><span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">onPostMarshalRequest</span><span class="op">(</span>MarshaledRequest c<span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> UnmarshaledRequest <span class="op">{</span></span>
+<span>    <span class="bu">String</span> <span class="fu">getObjName</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> <span class="st">&quot;Account&quot;</span><span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="bu">String</span> <span class="fu">getMethod</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> <span class="st">&quot;credit&quot;</span><span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> MarshaledRequest <span class="op">{}</span></span></code></pre></div>
+<p>Register the interceptor before making remote calls. Copy the list under the lock so registration cannot disturb iteration. Run callbacks outside the lock to avoid blocking and deadlock.</p>
+</div></details></div><div data-slot="card" class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm practice-card"><div data-slot="card-content" class="px-6 practice-prompt"><span class="question-number">Question 3</span><p>Explain how the Observer, Strategy and Singleton patterns are used inside Interceptor, and why the dispatcher implements the interceptor interface.</p></div><details class="practice-answer"><summary>Answer</summary><div class="answer-body"><figure class="diagram answer-figure"><img src="answer-fig/j3.svg" width="296" height="229" alt="Three patterns support registration, invocation order and access to the dispatcher." loading="lazy"><figcaption>Three patterns support registration, invocation order and access to the dispatcher.</figcaption><a href="answer-fig/j3.svg">Open full-size diagram ↗</a></figure><ul>
+<li><strong>Observer.</strong> interceptors are observers, registration is attach, the hook method is <code>update()</code>, and dispatchers themselves register with the framework so it can call them back (s.24, s.28).</li>
+<li><strong>Strategy.</strong> the dispatcher's invocation order (FIFO, LIFO, priority, chain of responsibility) is a pluggable strategy (s.28).</li>
+<li><strong>Singleton.</strong> applications reach the dispatcher through <code>theInstance()</code>, and a preallocated singleton context can be used instead of passing one per event (s.28, s.30).</li>
+<li>The dispatcher implements the interceptor interface so the framework can call it exactly as if it were a single interceptor; it delegates to the registered ones, which streamlines the call path and localises changes when the interface changes, e.g. when an interception point is added (s.27).</li>
+</ul>
+</div></details></div></article><aside><small>On this page</small><a href="#worked-example">Trace a writer interception point</a><a href="#overview">Lecture overview</a><a href="#step-1-model-the-internal-behaviour-of-the-framework-s12">Step 1: model the internal behaviour of the framework (s.12)</a><a href="#step-2-identify-and-model-interception-points-s1318">Step 2: identify and model interception points (s.13–18)</a><a href="#step-3-specify-the-context-objects-s1923">Step 3: specify the context objects (s.19–23)</a><a href="#step-4-specify-the-interceptors-s24">Step 4: specify the interceptors (s.24)</a><a href="#step-5-specify-the-dispatchers-s2527">Step 5: specify the dispatchers (s.25–27)</a><a href="#step-6-implement-the-callback-mechanisms-in-the-concrete-framework-s2829">Step 6: implement the callback mechanisms in the concrete framework (s.28–29)</a><a href="#step-7-implement-the-concrete-interceptors-s30">Step 7: implement the concrete interceptors (s.30)</a><a href="#the-full-worked-orb-example-in-java">The full worked ORB example in Java</a><a href="#class-diagram-of-the-worked-example">Class diagram of the worked example</a><a href="#sequence-diagram-of-the-worked-example">Sequence diagram of the worked example</a><a href="#the-full-request-path-with-all-four-groups">The full request path with all four groups</a><a href="#interceptor-and-other-patterns-s3234">Interceptor and other patterns (s.32–34)</a><a href="#how-to-answer-an-interceptor-exam-question">How to answer an Interceptor exam question</a><a href="#check-yourself">Check yourself</a></aside></div></main><footer><span>Software Design · Autumn 2026 &nbsp; / &nbsp; Personal study guide · Original slides require UL sign-in.</span><span class="byline">Made by <a href="https://chiragaggarwal.tech/" target="_blank" rel="noopener">Chirag Aggarwal</a></span></footer></body></html>

@@ -1,0 +1,533 @@
+@@ List<IDraw> shapes
+List<IDraw> shapes = [new Circle(), new Square()];
+
+for (IDraw shape : shapes) {
+    shape.draw(); // The object selects the implementation.
+}
+@@ List<IDraw> list
+for (Object shape : list) {
+    if (shape instanceof Circle) {
+        ((Circle) shape).draw();
+    } else if (shape instanceof Square) {
+        ((Square) shape).draw();
+    }
+}
+@@ Order order = new Order()
+class Order {
+    Map<Product, OrderLine> lines;
+
+    void addLineItem(Number quantity, Product product) {
+        lines.put(product, new OrderLine(quantity, product));
+    }
+
+    OrderLine getLineItem(Product product) {
+        return lines.get(product);
+    }
+}
+@@ Campaign campaign = new Campaign()
+void authorised(String code) {
+    if (state == COMMISSIONED && contractSigned) {
+        setCampaignActive();
+        state = ACTIVE;
+    }
+}
+@@ class AdvertView implements
+model.attach(view);
+model.attach(controller);
+
+controller.changeAdvert(text);
+model.modifyAdvert(text);
+model.notifyObservers();
+
+// Each observer reacts differently.
+view.redraw(model.getAdvertData());
+controller.enabled = !model.isCompleted();
+@@ class Scoreboard implements
+board.addObserver(fan);
+
+void addRuns(int runs) {
+    score += runs;
+    for (Observer observer : observers) {
+        observer.update(this);
+    }
+}
+@@ Maze* MazeGame::CreateMaze
+class MazeGame {
+    Maze createMaze() {
+        Room a = makeRoom(111);
+        Room b = makeRoom(222);
+        Door door = makeDoor(a, b);
+        return assemble(a, b, door, makeWalls());
+    }
+}
+
+class BombedMazeGame extends MazeGame {
+    Room makeRoom(int id) {
+        return new RoomWithABomb(id);
+    }
+
+    Wall makeWall() {
+        return new BombedWall();
+    }
+}
+@@ class GameFactory {
+MazeGame createGame(GameType type) {
+    switch (type) {
+        case BOMBED: return new BombedMazeGame();
+        case MINED:  return new MinedMazeGame();
+        default:     return new MazeGame();
+    }
+}
+@@ Loan.createTermLoan(1000
+static Loan createTermLoan(amount, risk, maturity) {
+    return new Loan(new TermStrategy(), amount, risk, maturity);
+}
+
+static Loan createRevolver(amount, balance, risk, expiry) {
+    return new Loan(new RevolverStrategy(), amount, balance, risk, expiry);
+}
+@@ class WithCheese
+Pizza pizza = new WithCheese(new WithOlive(new LargePizza()));
+// Cheese adds 3, olives add 2, base costs 12.
+print(pizza.cost()); // 17
+
+Ticket ticket = new Header1(new Footer1(new SalesTicket()));
+ticket.prtTicket(); // Header, sales ticket, footer
+@@ class RemoteControl {
+void main() {
+    RemoteControl remote = new RemoteControl();
+    Light light = new Light("Living Room");
+    TV tv = new TV();
+
+    remote.setCommand(0, new LightOnCommand(light), new LightOffCommand(light));
+    remote.setCommand(1, new TVOnCommand(tv), new TVOffCommand(tv));
+
+    remote.onButtonPushed(0);  // Light on
+    remote.offButtonPushed(0); // Light off
+    remote.undoButtonPushed(); // Light on
+
+    remote.onButtonPushed(1);  // TV on
+    remote.undoButtonPushed(); // TV off
+}
+
+interface Command {
+    void execute();
+    void undo();
+}
+
+class LightOnCommand implements Command {
+    void execute() {
+        light.switchOn();
+    }
+
+    void undo() {
+        light.switchOff();
+    }
+}
+
+void onButtonPushed(int slot) {
+    Command command = onCommands[slot];
+    command.execute();
+    undoCommand = command;
+}
+
+void undoButtonPushed() {
+    undoCommand.undo();
+}
+@@ class CDPlayer {
+interface Command {
+    void execute();
+}
+
+class Button {
+    Command command;
+
+    void press() {
+        command.execute();
+    }
+}
+
+CDPlayer player = new CDPlayer();
+Command play = () -> player.play();
+Command stop = () -> player.stop();
+
+new Button(play).press();
+new Button(stop).press();
+@@ if ("NEW_WORKSHOP".equals
+String dispatch(String action, String name) {
+    if (action.equals("NEW_WORKSHOP")) {
+        catalog.add(name);
+        return catalog.toString();
+    } else if (action.equals("ALL_WORKSHOPS")) {
+        return catalog.toString();
+    } else if (action.equals("FIND_WORKSHOP")) {
+        return catalog.contains(name) ? name : "Missing";
+    } else if (action.equals("DELETE_WORKSHOP")) {
+        catalog.remove(name);
+        return catalog.toString();
+    } else if (action.equals("COUNT_WORKSHOPS")) {
+        return "Total: " + catalog.size();
+    }
+    return "Unknown action";
+}
+@@ Handler handler = handlers.get
+// Register one command per action.
+handlers.put("NEW_WORKSHOP", new NewWorkshopHandler(this));
+handlers.put("ALL_WORKSHOPS", new AllWorkshopsHandler(this));
+// Register Find, Delete and Count the same way.
+
+String dispatch(String action, Map parameters) {
+    Handler handler = handlers.get(action);
+    if (handler == null) {
+        return "Unknown action";
+    }
+    return handler.execute(parameters);
+}
+@@ record HandlerResponse
+abstract class Handler {
+    protected CatalogApp app;
+
+    Handler(CatalogApp app) {
+        this.app = app;
+    }
+
+    abstract HandlerResponse execute(Map parameters);
+}
+@@ class Company {
+static synchronized Company getCompanyInstance() {
+    if (instance == null) {
+        instance = new Company();
+    }
+    return instance;
+}
+@@ class AdSequence extends
+abstract class MediaClip {
+    abstract void play();
+}
+
+class AdSequence extends MediaClip {
+    List<MediaClip> clips = new ArrayList<>();
+
+    void addClip(MediaClip clip) {
+        clips.add(clip);
+    }
+
+    void removeClip(MediaClip clip) {
+        clips.remove(clip);
+    }
+
+    MediaClip getChild(int i) {
+        return clips.get(i);
+    }
+
+    void play() {
+        for (MediaClip clip : clips) {
+            clip.play(); // A clip can itself be a sequence.
+        }
+    }
+}
+@@ class Movie {
+class Movie {
+    Price price;
+
+    double getCharge(int days) {
+        return price.getCharge(days);
+    }
+}
+
+movie.price = new RegularPrice();
+print(movie.getCharge(3)); // 3.50
+movie.price = new NewReleasePrice();
+print(movie.getCharge(3)); // 9.00
+@@ UnmarshaledRequest request = new Request
+UnmarshaledRequest request = new Request("server", 80, "Account", "credit");
+
+// Before encoding, an interceptor can still redirect the request.
+request.setHost("backup");
+print(request.getHost());
+@@ MarshaledRequest request = new Packet
+MarshaledRequest packet = new Packet();
+print(packet.getMethod());
+print(packet.getHost());
+print(packet.getPort());
+// After encoding, this interface only exposes getters.
+@@ ClientRequestInterceptor logger = new LoggingInterceptor()
+class LoggingInterceptor implements ClientRequestInterceptor {
+    void onPreMarshalRequest(Request request) {
+        print(request.getObjName() + "." + request.getMethod());
+    }
+
+    void onPostMarshalRequest(Packet packet) {
+        // No work after encoding.
+    }
+}
+@@ ClientReplyInterceptor logger
+logger.onPreMarshalReply(encodedReply);
+Reply reply = decode(encodedReply);
+logger.onPostMarshalReply(reply);
+@@ ClientRequestDispatcher d = new ClientRequestDispatcher()
+dispatcher.registerClientRequestInterceptor(logger);
+
+for (Interceptor hook : snapshot(interceptors)) {
+    hook.onPreMarshalRequest(request);
+}
+
+dispatcher.removeClientRequestInterceptor(logger);
+@@ ClientRequestDispatcher.theInstance().register(new LoggingInterceptor())
+Dispatcher dispatcher = Dispatcher.theInstance();
+dispatcher.register(new LoggingInterceptor());
+
+void onPreMarshalRequest(Request context) {
+    for (Interceptor hook : snapshot(interceptors)) {
+        hook.onPreMarshalRequest(context);
+    }
+}
+@@ ConcreteFramework framework = new ConcreteFramework()
+interface Interceptor {
+    void eventCallback(ContextObject context);
+}
+
+class Dispatcher {
+    List<Interceptor> interceptors;
+
+    void register(Interceptor i) { interceptors.add(i); }
+    void remove(Interceptor i)   { interceptors.remove(i); }
+
+    void dispatch(ContextObject context) {
+        for (Interceptor i : copyOf(interceptors)) {
+            i.eventCallback(context);
+        }
+    }
+}
+
+// framework, when an event occurs
+dispatcher.dispatch(new ContextObject(this));
+@@ Client.main(args)
+Interceptor logger = request -> print(request.getObjName());
+dispatcher.registerClientRequestInterceptor(logger);
+dispatcher.dispatchClientRequestInterceptorPreMarshal(request);
+@@ Application.main(args)
+dispatcher.register(loadBalancer, 3);
+dispatcher.register(securityToken, 2);
+dispatcher.register(logger, 1);
+
+void invoke(Request request) {
+    dispatcher.onPreMarshalRequest(request);
+    Packet packet = marshal(request);
+    dispatcher.onPostMarshalRequest(packet);
+    send(packet);
+}
+@@ ClientRequestDispatcher dispatcher = new ClientRequestDispatcher()
+void dispatchPreMarshal(Request context) {
+    synchronized (this) {
+        copy = new Vector(interceptors);
+    }
+
+    for (Interceptor hook : copy) {
+        hook.onPreMarshalRequest(context);
+    }
+}
+@@ Driver.main(args)
+class CircleShape extends Circle implements Shape {
+    float getArea() {
+        return PI * getRadius() * getRadius();
+    }
+}
+
+class CircleShape2 implements Shape {
+    Circle circle;
+
+    float getArea() {
+        float r = circle.getRadius();
+        return PI * r * r;
+    }
+}
+@@ TwoWayAdapter adapter =
+class TwoWayAdapter implements ITarget, IAdaptee {
+    String estimate(int n) {
+        return target.estimate(n);
+    }
+
+    double precision(double a, double b) {
+        return adaptee.precision(a, b);
+    }
+}
+@@ void DrawAllShapes
+for (Shape shape : shapes) {
+    switch (shape.type) {
+        case SQUARE:
+            drawSquare(shape);
+            break;
+        case CIRCLE:
+            drawCircle(shape);
+            break;
+    }
+}
+@@ unitTest(new Rectangle())
+void unitTest(Rectangle r) {
+    r.setHeight(5);
+    r.setWidth(10);
+    assert r.getHeight() == 5;
+}
+
+unitTest(new Rectangle()); // Passes
+unitTest(new Square());    // Fails because height changed
+@@ class Copy {
+void copy(Reader reader, Writer writer) {
+    int c;
+    while ((c = reader.read()) != -1) {
+        writer.write(c);
+    }
+}
+@@ lab-A
+for (Shape shape : shapes) {
+    shape.draw(); // Circle, then Square
+}
+@@ lab-B
+if (loans < limit) {
+    borrow(copy);
+} else {
+    refuseLoan();
+}
+@@ lab-C
+if (state == COMMISSIONED && signed) {
+    state = ACTIVE;
+}
+@@ lab-D1
+controller.handleInput(24);
+model.setThreshold(24);
+view.update(model);
+@@ lab-D2
+subject.register(dial);
+subject.register(table);
+
+for (Observer observer : snapshot(subscribers)) {
+    observer.update(21);
+}
+@@ lab-D3
+if (output.unit.equals(requiredUnit)) {
+    connect(producer, consumer);
+} else {
+    reject("Unit mismatch");
+}
+@@ lab-E
+class BombedMazeGame extends MazeGame {
+    Room makeRoom() {
+        return new BombedRoom();
+    }
+}
+
+new BombedMazeGame().build();
+@@ lab-F
+Ticket ticket = new Header(new Footer(new Ticket()));
+print(ticket.render()); // Header | Ticket | Footer
+@@ lab-G
+void execute() {
+    before = lamp.on;
+    lamp.on = true;
+}
+
+void undo() {
+    lamp.on = before;
+}
+@@ lab-H
+membership.state = PENDING;
+membership.charge(50); // 50
+
+membership.state = ACTIVE;
+membership.charge(50); // 40
+@@ lab-I
+dispatcher.register(audit);
+Context context = new Context("/members", "GET");
+
+for (Hook hook : hooks) {
+    hook.handle(context);
+}
+
+resumeRequest();
+@@ lab-J
+context.payload = "member";
+tag(context); // Append "-v1"
+log(context); // Sees "member-v1"
+@@ lab-K
+double readCelsius() {
+    double f = sensor.readFahrenheit();
+    return (f - 32) * 5.0 / 9;
+}
+@@ lab-L
+double instability = 1.0 / (3 + 1);
+double abstractness = 1.0 / 2;
+double distance = abs(abstractness + instability - 1);
+@@ lab-M
+Invoice issue(String id) {
+    if (!invoices.containsKey(id)) {
+        invoices.put(id, new Invoice(id));
+    }
+    return invoices.get(id);
+}
+
+issue("signup-7");
+issue("signup-7"); // Retry returns the same invoice
+@@ class Formation implements Unit
+interface Unit {
+    void march();
+}
+
+class Formation implements Unit {
+    List<Unit> children;
+
+    void march() {
+        for (Unit child : children) {
+            child.march();
+        }
+    }
+}
+
+class Soldier implements Unit {
+    void march() {
+        print(name + " starts marching");
+    }
+}
+
+// The general can receive an army, squad or soldier.
+void orderMarch(Unit unit) {
+    unit.march();
+}
+
+@@ class MinedRoom extends Room
+// Inherited from MazeGame
+Maze createMaze() {
+    Room first = makeRoom(111);
+    Room second = makeRoom(222);
+    Door link = makeDoor(first, second);
+    return new Maze(first, second, link);
+}
+
+// Only the choice of parts changes
+class MinedMazeGame extends MazeGame {
+    Room makeRoom(int number) {
+        return new MinedRoom(number);
+    }
+
+    Door makeDoor(Room a, Room b) {
+        return new BoobyTrappedDoor(a, b);
+    }
+}
+
+@@ class LoanFactory {
+class LoanFactory {
+    static Loan createTermLoan(amount, risk, maturity) {
+        return new Loan(new CapitalStrategyTermLoan(),
+            amount, 0, risk, maturity, null);
+    }
+
+    static Loan createRevolver(amount, balance, risk, expiry) {
+        return new Loan(new CapitalStrategyRevolver(),
+            amount, balance, risk, null, expiry);
+    }
+
+    static Loan createRCTL(amount, balance, risk, maturity, expiry) {
+        return new Loan(new CapitalStrategyRCTL(),
+            amount, balance, risk, maturity, expiry);
+    }
+}

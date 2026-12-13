@@ -1,0 +1,8 @@
+flowchart LR
+  CM(["Campaign Manager"]) -->|"3: selectClient() / 4: selectCampaign() / 5: createNewAdvert()"| UI[":AddAdvertUI (boundary)"]
+  CT[":AddAdvert (control)"] -->|"2: startInterface()"| UI
+  UI -->|"3.1: showClientCampaigns() / 4.1: showCampaignAdverts() / 5.1: addNewAdvert()"| CT
+  CT -->|"1: *getClient() / 3.1.1: listCampaigns()"| CL[":Client (entity)"]
+  CT -->|"3.1.2: *getCampaignDetails() / 4.1.1: listAdverts() / 5.1.1: addNewAdvert()"| CA[":Campaign (entity)"]
+  CT -->|"4.1.2: *getAdvertDetails()"| AD[":Advert (entity)"]
+  CA -->|"5.1.1.1: createAdvert()"| NA["newAd:Advert"]

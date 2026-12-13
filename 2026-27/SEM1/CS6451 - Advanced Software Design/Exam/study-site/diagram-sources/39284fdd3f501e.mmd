@@ -1,0 +1,14 @@
+sequenceDiagram
+    participant U as Client
+    participant G as Gateway
+    participant M as Membership
+    participant B as Billing
+    U->>G: Sign up
+    G->>M: Create pending membership
+    M->>B: Issue invoice for request R
+    B->>B: Record invoice and request R
+    Note over M,B: First reply lost
+    M->>B: Retry with R
+    B-->>M: Existing invoice for R
+    M-->>G: Confirm membership
+    G-->>U: Membership and invoice

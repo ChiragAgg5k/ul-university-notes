@@ -1,0 +1,17 @@
+classDiagram
+  class MazeGame {
+    +createMaze() Maze
+    +makeMaze() Maze
+    +makeRoom(int) Room
+    +makeWall() Wall
+    +makeDoor(Room, Room) Door
+  }
+  class BombedMazeGame {
+    +makeRoom(int) Room
+    +makeWall() Wall
+  }
+  MazeGame <|-- BombedMazeGame
+  Wall <|-- BombedWall
+  Room <|-- RoomWithABomb
+  BombedMazeGame ..> BombedWall : creates
+  BombedMazeGame ..> RoomWithABomb : creates

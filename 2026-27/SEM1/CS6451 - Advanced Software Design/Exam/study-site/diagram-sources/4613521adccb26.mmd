@@ -1,0 +1,20 @@
+classDiagram
+  class Copy {
+    -itsReader
+    -itsWriter
+    copy()
+  }
+  class Reader {
+    <<interface>>
+    read() int
+  }
+  class Writer {
+    <<interface>>
+    write(char)
+  }
+  Copy --> Reader
+  Copy --> Writer
+  Reader <|.. KeyboardReader
+  Reader <|.. TapeReader
+  Writer <|.. PrinterWriter
+  Writer <|.. PunchWriter

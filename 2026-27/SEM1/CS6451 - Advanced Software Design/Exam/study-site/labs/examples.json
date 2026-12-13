@@ -1,0 +1,17 @@
+{
+  "A": ["Dispatch through an interface","The caller uses one operation. Each object's implementation supplies the behaviour.","Add another shape to the array and run it.","Caller","Circle","Square"],
+  "B": ["Borrow a library copy","A shared eligibility check runs on every loan. A conditional refusal can divert the normal flow.","Change loans from 5 to 6 to reach the refusal.","Request","Check limit","Outcome"],
+  "C": ["Trace a guarded transition","An event changes state only when the current state and guard both permit it.","Set signed to false and compare the final state.","Current state","Guard","New state"],
+  "D1": ["Follow an MVC update","The controller changes the model. The view reads the updated model when notified.","Change the requested threshold and follow its new value.","Controller","Model","View"],
+  "D2": ["Notify registered observers","A subject keeps a list of subscribers and sends an update to each one.","Remove the table subscriber before publishing.","Subject","Dial","Table"],
+  "D3": ["Check a component contract","Connecting two components requires agreement on units as well as a matching data type.","Change the producer unit to seconds to see the integration fail.","Producer","Consumer contract","Assembly"],
+  "E": ["Build a maze through a factory method","The inherited build algorithm calls a creation method that a subclass can override.","Replace BombedMazeGame with MazeGame at the final call.","Game","Creation method","Product"],
+  "F": ["Wrap a ticket with decorators","Each wrapper delegates to the next component, then adds its own output.","Swap the nesting of header and footer and compare the trace.","Base ticket","Footer","Header"],
+  "G": ["Execute and undo a command","The invoker holds a command. The command records the receiver's old state so it can undo the operation.","Start the lamp in the on state and check what undo restores.","Invoker","Command","Lamp"],
+  "H": ["Switch pricing behaviour with State","A membership delegates pricing to its current state. The same call changes behaviour after activation.","Change the active discount and run the same purchase again.","Membership","Pricing state","Charge"],
+  "I": ["Register and dispatch a hook","The framework reaches an interception point. The dispatcher calls the registered hooks before the request continues.","Register a second hook and step through both callbacks.","Framework","Dispatcher","Hook"],
+  "J": ["Trace a writer interception point","The framework exposes a mutable outgoing context. Each registered interceptor receives that same object in order.","Reverse the hooks array to see which payload the logger observes.","Outgoing context","Dispatcher","Interceptor"],
+  "K": ["Adapt a temperature sensor","The client calls a Celsius interface. The adapter delegates to the sensor and converts its Fahrenheit result.","Change the legacy reading from 68 to 32.","Client","Adapter","Sensor"],
+  "L": ["Calculate package distance","Incoming and outgoing dependencies determine instability. Combine it with abstractness to find distance from the main sequence.","Change outgoing to 3 and compare instability and distance.","Dependencies","Ratio","Distance"],
+  "M": ["Retry an invoice request","A service may commit a write even when its reply is lost. A stable request ID lets a retry find the existing invoice.","Give the retry a different request ID and count the writes.","Membership","Billing","Invoice store"]
+}

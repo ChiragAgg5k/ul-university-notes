@@ -1,0 +1,12 @@
+sequenceDiagram
+  actor U as User
+  participant C as Controller
+  participant M as Model
+  participant V as View
+  U->>C: handleEvent()
+  C->>M: service()
+  M->>M: notify()
+  M->>V: update()
+  V->>M: getData()
+  M->>C: update()
+  C->>M: getData()

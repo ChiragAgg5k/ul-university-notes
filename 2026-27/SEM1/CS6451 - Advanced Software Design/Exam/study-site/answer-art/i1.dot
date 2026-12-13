@@ -1,0 +1,9 @@
+digraph {
+  Application -> "Concrete Interceptor" [label="creates"];
+  Application -> Dispatcher [label="registers service"];
+  "Concrete Framework" -> Dispatcher [label="event"];
+  "Concrete Framework" -> "Context Object" [label="creates"];
+  Dispatcher -> Interceptor [label="calls with context"];
+  "Concrete Interceptor" -> Interceptor [style=dashed,arrowhead=empty,label="implements"];
+  "Concrete Interceptor" -> "Context Object" [label="reads or changes"];
+}

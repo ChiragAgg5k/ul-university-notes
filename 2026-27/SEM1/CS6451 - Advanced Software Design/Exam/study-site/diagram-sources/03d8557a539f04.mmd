@@ -1,0 +1,23 @@
+classDiagram
+  class Component {
+    <<abstract>>
+    +operation()*
+  }
+  class Decorator {
+    <<abstract>>
+    -component : Component
+    +operation()
+  }
+  class ConcreteDecoratorA {
+    -addedState
+    +operation()
+  }
+  class ConcreteDecoratorB {
+    +operation()
+    +addedBehavior()
+  }
+  Component <|-- ConcreteComponent
+  Component <|-- Decorator
+  Decorator o-- "1" Component : component
+  Decorator <|-- ConcreteDecoratorA
+  Decorator <|-- ConcreteDecoratorB

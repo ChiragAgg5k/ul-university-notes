@@ -1,0 +1,9 @@
+sequenceDiagram
+  participant C as Client
+  participant K as aCommand
+  participant I as anInvoker
+  participant R as aReceiver
+  C->>K: new LightOnCommand(light)
+  C->>I: setCommand(slot, on, off)
+  I->>K: execute()
+  K->>R: switchOn()

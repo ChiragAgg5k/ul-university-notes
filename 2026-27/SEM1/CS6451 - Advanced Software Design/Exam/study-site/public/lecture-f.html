@@ -1,0 +1,247 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Decorator and design principles · Software Design</title><link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any"><link rel="apple-touch-icon" href="apple-touch-icon.png"><script src="study.js"></script><link rel="stylesheet" href="components.css"><link rel="stylesheet" href="style.css"></head><body><a class="skip" href="#main">Skip to content</a><header><div class="bar"><a class="brand" href="index.html"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-layers lucide-layers-3" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"></path><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"></path><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"></path></svg>Software Design</a><nav aria-label="Study sections"><a href="index.html#lectures" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Lectures</a><a href="revision.html" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Revision sheet</a><a href="topics.html" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Priorities</a><a href="index.html#mocks" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Mock exams</a></nav><button data-slot="button" data-variant="outline" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 theme-toggle" aria-pressed="false" aria-label="Dark mode"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg> <span>Dark mode</span></button></div></header><main id="main"><div class="title"><a class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 lecture-back" href="index.html#lectures" data-slot="button" data-variant="ghost" data-size="sm"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>Back to lecture library</a><div class="lecture-letter">Lecture F</div><h1>Decorator and design principles</h1><p><a target="_blank" rel="noopener" href="https://learn.ul.ie/d2l/le/content/91675/viewContent/1437004/View">Open original lecture on Brightspace ↗</a> · 30 slides</p>
+</div><div class="layout"><article><section class="lab"><h3 id="worked-example">Wrap a ticket with decorators</h3><p>Each wrapper delegates to the next component, then adds its own output.</p><div class="lecture-graph" data-lecture="F" role="img" aria-label="Wrap a ticket with decorators"></div><dl class="trace-values"><div><dt>Base ticket</dt><dd><output>—</output></dd></div><div><dt>Footer</dt><dd><output>—</output></dd></div><div><dt>Header</dt><dd><output>—</output></dd></div></dl><div class="trace-counter"></div><p class="trace-caption" aria-live="polite"></p><div class="lab-controls"><button data-slot="button" data-variant="outline" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 prev-step" type="button">← Previous</button><button data-slot="button" data-variant="default" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 next-step" type="button">Next step →</button><button data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 play-steps" type="button" aria-pressed="false">Play</button></div><details class="code-editor"><summary>Edit and run JavaScript</summary><p>Swap the nesting of header and footer and compare the trace.</p><template><pre class="sourceCode java"><code class="sourceCode java"><span>Ticket ticket <span class="op">=</span> <span class="kw">new</span> <span class="fu">Header</span><span class="op">(</span><span class="kw">new</span> <span class="fu">Footer</span><span class="op">(</span><span class="kw">new</span> <span class="fu">Ticket</span><span class="op">()));</span></span>
+<span><span class="fu">print</span><span class="op">(</span>ticket<span class="op">.</span><span class="fu">render</span><span class="op">());</span> <span class="co">// Header | Ticket | Footer</span></span></code></pre></template><div class="snippet"><pre class="snippet-colors" aria-hidden="true" hidden></pre><textarea aria-label="JavaScript example" spellcheck="false">const trace =
+  globalThis.trace ??
+  ((node, value, message) =&gt; {
+    console.log(message, value);
+  });
+
+const ticket = () =&gt; {
+  trace(0, &quot;Ticket&quot;, &quot;The innermost component produces its text.&quot;);
+  return &quot;Ticket&quot;;
+};
+const footer = (inner) =&gt; () =&gt; {
+  const text = inner() + &quot; | Footer&quot;;
+  trace(1, text, &quot;The footer appends to the delegated result.&quot;);
+  return text;
+};
+const header = (inner) =&gt; () =&gt; {
+  const text = &quot;Header | &quot; + inner();
+  trace(2, text, &quot;The header prepends to the delegated result.&quot;);
+  return text;
+};
+header(footer(ticket))();
+</textarea></div><div class="lab-controls"><button data-slot="button" data-variant="default" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 run-example" type="button">Run example</button><button data-slot="button" data-variant="outline" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 reset-example" type="button">Reset code</button></div></details></section><script defer src="prism-js.min.js"></script><script defer src="cytoscape.min.js"></script><script defer src="lecture-graph.js"></script><script defer src="lab.js"></script><h2>Lecture notes</h2><details class="reading-section"><summary><h3 id="overview">Lecture overview</h3></summary><p>Inheritance is the obvious way to add features to a class, but it fixes the features at compile time and multiplies classes when features combine. Decorator is a <strong>structural</strong> pattern (about how objects are put together) that adds features at run time by wrapping one object inside another. The lecture then steps back and names four design principles that the patterns so far (Observer, Factory Method, Decorator) have in common. The sections cover: the problem and intent; structure; the pizza and sales-ticket code; consequences; and the four principles.</p>
+</details><details class="reading-section"><summary><h3 id="intent-and-the-problem-it-solves">Intent and the problem it solves</h3></summary>
+<p><strong>The problem.</strong> You want optional extras on an object, in any combination. Making one subclass per combination explodes in number, and you cannot change the extras once the object exists. <strong>Analogy:</strong> a coffee order. You don't have a separate menu item for "latte with oat milk, extra shot and caramel"; the barista starts with a coffee and adds each extra on top, and the price is the base plus each extra.</p>
+<p>GoF intent: <em>Attach additional responsibilities to an object dynamically. Decorators provide a flexible alternative to subclassing for extending functionality.</em> Also known as <strong>Wrapper</strong>. Responsibilities can be added and removed at run time without affecting other objects of the same class (s.3).</p>
+<p><strong>Combinatorial explosion</strong> (s.4–5). A pizza shop has 3 sizes and 4 toppings, each on or off. Subclassing needs 3 × 2^4 = 48 subclasses, and double cheese needs more. With decorators: 3 sizes + 1 abstract decorator + 4 toppings = 8 classes, and any combination (including double cheese) is built at run time.</p>
+<p>Takeaway: subclassing grows by multiplication, decorators by addition.</p>
+</details><details class="reading-section"><summary><h3 id="structure-and-collaborations">Structure and collaborations</h3></summary>
+<p>The trick is that a decorator is two things at once: it <em>is</em> a component (so it can be used anywhere a component can) and it <em>has</em> a component (the one it wraps). That lets decorators wrap decorators, like layers of an onion.</p>
+<figure class="diagram"><img src="fig/03d8557a539f04.svg" width="533" height="450" alt="Worked diagram for the section above"><a href="fig/03d8557a539f04.svg">Open full-size diagram ↗</a></figure>
+<p>A Decorator <strong>IS-A</strong> Component (inheritance, for type matching, so it can stand in for one and be wrapped itself) and <strong>HAS-A</strong> Component (aggregation, so it can wrap one). <code>Decorator.operation()</code> forwards to <code>component.operation()</code>; a concrete decorator adds behaviour before and/or after forwarding. The chain always ends at a ConcreteComponent, the real object at the centre (s.10).</p>
+<p>The call travels inwards through each wrapper to the core, and each wrapper adds its part on the way back out:</p>
+<figure class="diagram"><img src="fig/1414fa64fc69bc.svg" width="850" height="435" alt="Worked diagram for the section above"><a href="fig/1414fa64fc69bc.svg">Open full-size diagram ↗</a></figure>
+<p>Java I/O is the classic real example (s.9). <code>InputStream</code> is the component, <code>FileInputStream</code> a concrete component, and <code>BufferedInputStream</code> and <code>DataInputStream</code> are decorators via <code>FilterInputStream</code>: <code>new DataInputStream(new BufferedInputStream(new FileInputStream("data.bin")))</code> reads a file, adds buffering, then adds reading of typed values.</p>
+</details><details class="reading-section"><summary><h3 id="pizza-and-sales-ticket-code">Pizza and sales ticket code</h3></summary>
+<p>Two code examples. The pizza shows decorators adding to a result on the way back. The sales ticket shows that <em>where</em> a decorator does its work (before or after forwarding) decides the order of the output.</p>
+<p>Pizza (s.6–8): each decorator forwards, then adds its price on the way back. Sales ticket (s.15–19): a factory builds the chain; a header prints and then calls the next object in the chain (its "trailer"), a footer calls its trailer first and then prints.</p>
+<div class="sourceCode"><template><pre class="sourceCode java"><code class="sourceCode java"><span>Pizza pizza <span class="op">=</span> <span class="kw">new</span> <span class="fu">WithCheese</span><span class="op">(</span><span class="kw">new</span> <span class="fu">WithOlive</span><span class="op">(</span><span class="kw">new</span> <span class="fu">LargePizza</span><span class="op">()));</span></span>
+<span><span class="co">// Cheese adds 3, olives add 2, base costs 12.</span></span>
+<span><span class="fu">print</span><span class="op">(</span>pizza<span class="op">.</span><span class="fu">cost</span><span class="op">());</span> <span class="co">// 17</span></span>
+<span></span>
+<span>Ticket ticket <span class="op">=</span> <span class="kw">new</span> <span class="fu">Header1</span><span class="op">(</span><span class="kw">new</span> <span class="fu">Footer1</span><span class="op">(</span><span class="kw">new</span> <span class="fu">SalesTicket</span><span class="op">()));</span></span>
+<span>ticket<span class="op">.</span><span class="fu">prtTicket</span><span class="op">();</span> <span class="co">// Header, sales ticket, footer</span></span></code></pre></template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">public</span> <span class="kw">class</span> Main <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">static</span> <span class="dt">void</span> <span class="fu">main</span><span class="op">(</span><span class="bu">String</span><span class="op">[]</span> args<span class="op">)</span> <span class="kw">throws</span> <span class="bu">Exception</span> <span class="op">{</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span><span class="kw">new</span> <span class="fu">WithCheese</span><span class="op">(</span><span class="kw">new</span> <span class="fu">WithOlive</span><span class="op">(</span><span class="kw">new</span> <span class="fu">LargePizza</span><span class="op">())).</span><span class="fu">cost</span><span class="op">());</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span><span class="kw">new</span> <span class="fu">WithCheese</span><span class="op">(</span><span class="kw">new</span> <span class="fu">WithCheese</span><span class="op">(</span><span class="kw">new</span> <span class="fu">SmallPizza</span><span class="op">())).</span><span class="fu">cost</span><span class="op">());</span></span>
+<span>        <span class="kw">new</span> <span class="fu">Factory</span><span class="op">().</span><span class="fu">getComponent</span><span class="op">().</span><span class="fu">prtTicket</span><span class="op">();</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">abstract</span> <span class="kw">class</span> Pizza <span class="op">{</span></span>
+<span>    <span class="kw">abstract</span> <span class="dt">int</span> <span class="fu">cost</span><span class="op">();</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> SmallPizza <span class="kw">extends</span> Pizza <span class="op">{</span></span>
+<span>    <span class="dt">int</span> <span class="fu">cost</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> <span class="dv">8</span><span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> LargePizza <span class="kw">extends</span> Pizza <span class="op">{</span></span>
+<span>    <span class="dt">int</span> <span class="fu">cost</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> <span class="dv">12</span><span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> PizzaDecorator <span class="kw">extends</span> Pizza <span class="op">{</span> <span class="co">// IS-A Pizza</span></span>
+<span>    Pizza p<span class="op">;</span> <span class="co">// HAS-A Pizza</span></span>
+<span></span>
+<span>    <span class="fu">PizzaDecorator</span><span class="op">(</span>Pizza p<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="kw">this</span><span class="op">.</span><span class="fu">p</span> <span class="op">=</span> p<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="dt">int</span> <span class="fu">cost</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> p<span class="op">.</span><span class="fu">cost</span><span class="op">();</span></span>
+<span>    <span class="op">}</span> <span class="co">// forward</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> WithOlive <span class="kw">extends</span> PizzaDecorator <span class="op">{</span></span>
+<span>    <span class="fu">WithOlive</span><span class="op">(</span>Pizza p<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="kw">super</span><span class="op">(</span>p<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="dt">int</span> <span class="fu">cost</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> <span class="kw">super</span><span class="op">.</span><span class="fu">cost</span><span class="op">()</span> <span class="op">+</span> <span class="dv">2</span><span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> WithCheese <span class="kw">extends</span> PizzaDecorator <span class="op">{</span></span>
+<span>    <span class="fu">WithCheese</span><span class="op">(</span>Pizza p<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="kw">super</span><span class="op">(</span>p<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="dt">int</span> <span class="fu">cost</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> <span class="kw">super</span><span class="op">.</span><span class="fu">cost</span><span class="op">()</span> <span class="op">+</span> <span class="dv">3</span><span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="co">// new WithCheese(new WithOlive(new LargePizza())).cost()  == 12 + 2 + 3 = 17</span></span>
+<span><span class="co">// new WithCheese(new WithCheese(new SmallPizza())).cost() == 8 + 3 + 3 = 14</span></span>
+<span></span>
+<span><span class="kw">abstract</span> <span class="kw">class</span> <span class="bu">Component</span> <span class="op">{</span></span>
+<span>    <span class="kw">abstract</span> <span class="dt">void</span> <span class="fu">prtTicket</span><span class="op">();</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> SalesTicket <span class="kw">extends</span> <span class="bu">Component</span> <span class="op">{</span></span>
+<span>    <span class="dt">void</span> <span class="fu">prtTicket</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span><span class="st">&quot;SALES TICKET&quot;</span><span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">abstract</span> <span class="kw">class</span> TicketDecorator <span class="kw">extends</span> <span class="bu">Component</span> <span class="op">{</span></span>
+<span>    <span class="kw">private</span> <span class="dt">final</span> <span class="bu">Component</span> myTrailer<span class="op">;</span></span>
+<span></span>
+<span>    <span class="fu">TicketDecorator</span><span class="op">(</span><span class="bu">Component</span> c<span class="op">)</span> <span class="op">{</span></span>
+<span>        myTrailer <span class="op">=</span> c<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="dt">void</span> <span class="fu">callTrailer</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">if</span> <span class="op">(</span>myTrailer <span class="op">!=</span> <span class="kw">null</span><span class="op">)</span></span>
+<span>            myTrailer<span class="op">.</span><span class="fu">prtTicket</span><span class="op">();</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> Header1 <span class="kw">extends</span> TicketDecorator <span class="op">{</span></span>
+<span>    <span class="fu">Header1</span><span class="op">(</span><span class="bu">Component</span> c<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="kw">super</span><span class="op">(</span>c<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="dt">void</span> <span class="fu">prtTicket</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span><span class="st">&quot;HEADER 1&quot;</span><span class="op">);</span></span>
+<span>        <span class="fu">callTrailer</span><span class="op">();</span></span>
+<span>    <span class="op">}</span> <span class="co">// own output FIRST</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> Footer1 <span class="kw">extends</span> TicketDecorator <span class="op">{</span></span>
+<span>    <span class="fu">Footer1</span><span class="op">(</span><span class="bu">Component</span> c<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="kw">super</span><span class="op">(</span>c<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="dt">void</span> <span class="fu">prtTicket</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="fu">callTrailer</span><span class="op">();</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span><span class="st">&quot;FOOTER 1&quot;</span><span class="op">);</span></span>
+<span>    <span class="op">}</span> <span class="co">// own output LAST</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> Factory <span class="op">{</span> <span class="co">// builds the chain, separate from the parts</span></span>
+<span></span>
+<span>    <span class="bu">Component</span> <span class="fu">getComponent</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> <span class="kw">new</span> <span class="fu">Header1</span><span class="op">(</span><span class="kw">new</span> <span class="fu">Footer1</span><span class="op">(</span><span class="kw">new</span> <span class="fu">SalesTicket</span><span class="op">()));</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<p>Output of <code>new Factory().getComponent().prtTicket()</code>: HEADER 1 / SALES TICKET / FOOTER 1.</p>
+<p>With <code>Header2</code> and <code>Footer2</code> written the same way:</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Chain</th>
+<th>Prints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>new Header1(new Header2(new Footer1(new SalesTicket())))</code></td>
+<td>HEADER 1 / HEADER 2 / SALES TICKET / FOOTER 1</td>
+</tr>
+<tr>
+<td><code>new Footer2(new Header1(new Footer1(new SalesTicket())))</code></td>
+<td>HEADER 1 / SALES TICKET / FOOTER 1 / FOOTER 2</td>
+</tr>
+</tbody>
+</table></div>
+<p>Takeaway: headers print in chain order at the top; footers print in reverse chain order at the bottom (the outermost footer prints last).</p>
+<p><strong>Why not a control method or Strategy</strong> (s.12–14). The pattern should match the amount of variation:</p>
+<ul>
+<li>one optional header and footer: a control method in <code>SalesTicket.prtTicket()</code> is enough ("if header wanted, print it");</li>
+<li>choosing one of several headers: Strategy;</li>
+<li>several headers and footers in varying order: Decorator. It chains the behaviour in the required order and separates building the chain (the factory) from the chain's components.</li>
+</ul>
+</details><details class="reading-section"><summary><h3 id="consequences-and-uses">Consequences and uses</h3></summary>
+<p>Decorator's flexibility comes with costs, mostly around object identity and the number of small objects.</p>
+<ul>
+<li><strong>More flexible than static inheritance</strong>: add, remove and repeat responsibilities at run time (s.11).</li>
+<li><strong>Avoids feature-laden classes</strong> high in the hierarchy; you pay only for features you use.</li>
+<li><strong>A decorator is not identical to its component</strong>: <code>==</code> and <code>instanceof LargePizza</code> fail on a wrapped object, because the outer object is a <code>WithCheese</code>, not the pizza.</li>
+<li><strong>Lots of little objects</strong> that look alike: harder to learn and debug.</li>
+<li>Uses (s.21): checking pre- and postconditions (a decorator checks the contract, then forwards), I/O streams, encryption and decoding, compression, filtering.</li>
+</ul>
+</details><details class="reading-section"><summary><h3 id="four-design-principles-embodied-in-patterns">Four design principles embodied in patterns</h3></summary>
+<p>Observer, Factory Method and Decorator look different, but they rest on the same few principles. Knowing the principles lets you explain <em>why</em> a pattern works, which is what the exam asks (22/23 Q2a, 23/24 Q1d). They are later augmented by Martin's SOLID principles (lecture L). (s.29; also H s.32)</p>
+<p><strong>Memory aid · COPE</strong> helps you recall the four principles embodied in design patterns.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Principle</th>
+<th>Typified by</th>
+<th>How the pattern embodies it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>C</strong> — Composition over inheritance</td>
+<td><strong>Decorator</strong></td>
+<td>features are added by wrapping and forwarding to a held Component, not by a subclass per combination</td>
+</tr>
+<tr>
+<td><strong>O</strong> — Open/Closed</td>
+<td>all; e.g. <strong>Factory Method</strong></td>
+<td><code>MazeGame</code> is never edited; new mazes come from subclasses overriding factory methods</td>
+</tr>
+<tr>
+<td><strong>P</strong> — Program to interfaces</td>
+<td>all; typically <strong>Observer</strong></td>
+<td>the Subject knows observers only through the <code>Observer</code> interface (<code>update()</code>); concrete observer classes are never named</td>
+</tr>
+<tr>
+<td><strong>E</strong> — Encapsulate what varies</td>
+<td><strong>Factory Method</strong>, <strong>Decorator</strong></td>
+<td>Factory Method encapsulates which class is created; Decorator encapsulates which extra features an object has</td>
+</tr>
+</tbody>
+</table></div>
+<p>Takeaway: each principle is a way of keeping change local. Interfaces hide which class; delegation avoids class explosions; OCP means adding, not editing; encapsulating what varies puts each likely change in one place.</p>
+<p>Worked example (midterm 24/25 Q7): in the sales ticket what varies is the set and order of headers and footers, so each is its own decorator and the ordering lives in <code>Factory.getComponent()</code>; <code>SalesTicket</code> and the client never change. For 23/24 Q1d, use an example from your module project (e.g., the gym membership project). Its UI holds <code>MembershipService service = ServiceFactory.membershipService();</code> and never names the implementation, so the monolith service can be swapped for a REST client to the microservice without touching the UI.</p>
+</details><h3 id="check-yourself">Check yourself</h3>
+<div data-slot="card" class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm practice-card"><div data-slot="card-content" class="px-6 practice-prompt"><span class="question-number">Question 1</span><p>List four design principles embodied in design patterns. For each, name a pattern that demonstrates it and explain how. (22/23 Q2a)</p></div><details class="practice-answer"><summary>Answer</summary><div class="answer-body"><figure class="diagram answer-figure"><img src="answer-fig/f1.svg" width="554" height="133" alt="Each pattern makes a design principle concrete." loading="lazy"><figcaption>Each pattern makes a design principle concrete.</figcaption><a href="answer-fig/f1.svg">Open full-size diagram ↗</a></figure><p>Remember <strong>COPE</strong>.</p>
+<ul>
+<li><strong>C — Composition over inheritance.</strong> Decorator holds a Component and forwards calls, adding behaviour without a subclass for every combination.</li>
+<li><strong>O — Open/Closed.</strong> Factory Method lets subclasses override <code>makeWall()</code> or <code>makeRoom()</code> while <code>MazeGame.createMaze()</code> stays unchanged.</li>
+<li><strong>P — Program to interfaces.</strong> The subject calls <code>update()</code> on each <code>Observer</code> without naming any concrete observer.</li>
+<li><strong>E — Encapsulate what varies.</strong> Strategy puts each algorithm in its own object. Factory Method also encapsulates the choice of product class.</li>
+</ul>
+</div></details></div><div data-slot="card" class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm practice-card"><div data-slot="card-content" class="px-6 practice-prompt"><span class="question-number">Question 2</span><p>Draw the Decorator structure and explain why the decorator both inherits from and aggregates Component.</p></div><details class="practice-answer"><summary>Answer</summary><div class="answer-body"><figure class="diagram answer-figure"><img src="fig/03d8557a539f04.svg" width="533" height="450" alt="A decorator is a Component and also holds a Component to which it delegates." loading="lazy"><figcaption>A decorator is a Component and also holds a Component to which it delegates.</figcaption><a href="fig/03d8557a539f04.svg">Open full-size diagram ↗</a></figure><ul>
+<li>Abstract Component with <code>operation()</code>; ConcreteComponent and abstract Decorator inherit from it; Decorator aggregates one Component and its <code>operation()</code> calls <code>component.operation()</code>.</li>
+<li>ConcreteDecoratorA (addedState) and ConcreteDecoratorB (addedBehavior()) extend Decorator.</li>
+<li>Inheriting makes the decorator type-compatible, so it can be used wherever a Component is expected and can itself be wrapped.</li>
+<li>Aggregating lets it wrap any Component at run time and add behaviour before or after forwarding. The chain ends at a ConcreteComponent.</li>
+</ul>
+</div></details></div><div data-slot="card" class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm practice-card"><div data-slot="card-content" class="px-6 practice-prompt"><span class="question-number">Question 3</span><p>What does <code>new Header1(new Header2(new Footer1(new SalesTicket())))</code> print, and why? What would subclassing need for the pizza shop instead?</p></div><details class="practice-answer"><summary>Answer</summary><div class="answer-body"><figure class="diagram answer-figure"><img src="answer-fig/f3.svg" width="107" height="274" alt="Headers print on the way in. The footer prints after the ticket returns." loading="lazy"><figcaption>Headers print on the way in. The footer prints after the ticket returns.</figcaption><a href="answer-fig/f3.svg">Open full-size diagram ↗</a></figure><ul>
+<li>HEADER 1, HEADER 2, SALES TICKET, FOOTER 1.</li>
+<li>Each header prints and then calls its trailer; each footer calls its trailer first and then prints.</li>
+<li>So headers appear in chain order at the top and footers in reverse chain order at the bottom.</li>
+<li>For the pizza shop, subclassing needs a class per size and topping combination: 3 × 2^4 = 48 classes before double toppings, against 8 with decorators.</li>
+</ul>
+</div></details></div></article><aside><small>On this page</small><a href="#worked-example">Wrap a ticket with decorators</a><a href="#overview">Lecture overview</a><a href="#intent-and-the-problem-it-solves">Intent and the problem it solves</a><a href="#structure-and-collaborations">Structure and collaborations</a><a href="#pizza-and-sales-ticket-code">Pizza and sales ticket code</a><a href="#consequences-and-uses">Consequences and uses</a><a href="#four-design-principles-embodied-in-patterns">Four design principles embodied in patterns</a><a href="#check-yourself">Check yourself</a></aside></div></main><footer><span>Software Design · Autumn 2026 &nbsp; / &nbsp; Personal study guide · Original slides require UL sign-in.</span><span class="byline">Made by <a href="https://chiragaggarwal.tech/" target="_blank" rel="noopener">Chirag Aggarwal</a></span></footer></body></html>

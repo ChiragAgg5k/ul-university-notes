@@ -1,0 +1,10 @@
+digraph {
+  node [margin="0.15,0.10"]
+  algorithm [label="createMaze() stays the same\nConnect two rooms with a door"]
+  hooks [label="Factory methods\nmakeRoom() returns Room\nmakeDoor() returns Door",penwidth=2]
+  base [label="MazeGame\nRoom + Door"]
+  mined [label="MinedMazeGame\nMinedRoom + BoobyTrappedDoor"]
+  algorithm -> hooks [label=" calls"]
+  hooks -> base [label=" default"]
+  hooks -> mined [label=" overridden"]
+}

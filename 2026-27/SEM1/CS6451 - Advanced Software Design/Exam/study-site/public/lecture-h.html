@@ -1,0 +1,497 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Singleton, Composite, State, Strategy · Software Design</title><link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any"><link rel="apple-touch-icon" href="apple-touch-icon.png"><script src="study.js"></script><link rel="stylesheet" href="components.css"><link rel="stylesheet" href="style.css"></head><body><a class="skip" href="#main">Skip to content</a><header><div class="bar"><a class="brand" href="index.html"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-layers lucide-layers-3" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"></path><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"></path><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"></path></svg>Software Design</a><nav aria-label="Study sections"><a href="index.html#lectures" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Lectures</a><a href="revision.html" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Revision sheet</a><a href="topics.html" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Priorities</a><a href="index.html#mocks" data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5">Mock exams</a></nav><button data-slot="button" data-variant="outline" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 theme-toggle" aria-pressed="false" aria-label="Dark mode"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg> <span>Dark mode</span></button></div></header><main id="main"><div class="title"><a class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 lecture-back" href="index.html#lectures" data-slot="button" data-variant="ghost" data-size="sm"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>Back to lecture library</a><div class="lecture-letter">Lecture H</div><h1>Singleton, Composite, State, Strategy</h1><p><a target="_blank" rel="noopener" href="https://learn.ul.ie/d2l/le/content/91675/viewContent/1442059/View">Open original lecture on Brightspace ↗</a> · 34 slides</p>
+</div><div class="layout"><article><section class="lab"><h3 id="worked-example">Switch pricing behaviour with State</h3><p>A membership delegates pricing to its current state. The same call changes behaviour after activation.</p><div class="lecture-graph" data-lecture="H" role="img" aria-label="Switch pricing behaviour with State"></div><dl class="trace-values"><div><dt>Membership</dt><dd><output>—</output></dd></div><div><dt>Pricing state</dt><dd><output>—</output></dd></div><div><dt>Charge</dt><dd><output>—</output></dd></div></dl><div class="trace-counter"></div><p class="trace-caption" aria-live="polite"></p><div class="lab-controls"><button data-slot="button" data-variant="outline" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 prev-step" type="button">← Previous</button><button data-slot="button" data-variant="default" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 next-step" type="button">Next step →</button><button data-slot="button" data-variant="ghost" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 play-steps" type="button" aria-pressed="false">Play</button></div><details class="code-editor"><summary>Edit and run JavaScript</summary><p>Change the active discount and run the same purchase again.</p><template><pre class="sourceCode java"><code class="sourceCode java"><span>membership<span class="op">.</span><span class="fu">state</span> <span class="op">=</span> PENDING<span class="op">;</span></span>
+<span>membership<span class="op">.</span><span class="fu">charge</span><span class="op">(</span><span class="dv">50</span><span class="op">);</span> <span class="co">// 50</span></span>
+<span></span>
+<span>membership<span class="op">.</span><span class="fu">state</span> <span class="op">=</span> <span class="bu">ACTIVE</span><span class="op">;</span></span>
+<span>membership<span class="op">.</span><span class="fu">charge</span><span class="op">(</span><span class="dv">50</span><span class="op">);</span> <span class="co">// 40</span></span></code></pre></template><div class="snippet"><pre class="snippet-colors" aria-hidden="true" hidden></pre><textarea aria-label="JavaScript example" spellcheck="false">const trace =
+  globalThis.trace ??
+  ((node, value, message) =&gt; {
+    console.log(message, value);
+  });
+
+const pending = { name: &quot;Pending&quot;, price: (amount) =&gt; amount };
+const active = { name: &quot;Active&quot;, price: (amount) =&gt; amount * 0.8 };
+const membership = {
+  state: pending,
+  charge(amount) {
+    trace(0, amount, &quot;The client requests a charge.&quot;);
+    trace(1, this.state.name, &quot;Delegate pricing to the current state.&quot;);
+    trace(
+      2,
+      this.state.price(amount),
+      &quot;The current state determines the price.&quot;,
+    );
+  },
+};
+membership.charge(50);
+membership.state = active;
+membership.charge(50);
+</textarea></div><div class="lab-controls"><button data-slot="button" data-variant="default" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 run-example" type="button">Run example</button><button data-slot="button" data-variant="outline" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5 reset-example" type="button">Reset code</button></div></details></section><script defer src="prism-js.min.js"></script><script defer src="cytoscape.min.js"></script><script defer src="lecture-graph.js"></script><script defer src="lab.js"></script><h2>Lecture notes</h2><details class="reading-section"><summary><h3 id="overview">Lecture overview</h3></summary><p>This lecture covers four more GoF ("Gang of Four", the authors of the original <em>Design Patterns</em> book) patterns, each fixing a different everyday design problem. Singleton guarantees there is exactly one of something. Composite lets you treat a group of objects the same way as one object. State and Strategy both replace a big <code>if/switch</code> with objects you can swap, but for different reasons. The lecture ends with the GoF table that sorts every pattern by purpose and scope. Order below: Singleton, Composite (and its transparency vs safety choice), State, Strategy, the classification.</p>
+</details><details class="reading-section"><summary><h3 id="singleton-s79">Singleton (s.7–9)</h3></summary>
+<p><strong>The problem in plain words.</strong> Some things must exist exactly once in a program, and everyone must be able to reach that one copy. If two copies existed, they could disagree.</p>
+<p><strong>Analogy: a country's president.</strong> There is one at a time, and everyone reaches "the president" through the office, not by creating their own.</p>
+<p>Intent: ensure a class has <strong>only one instance</strong> and give global access to it.</p>
+<p>Agate example (s.8): company details must be held in one place and reachable by all objects. The obvious fix, a global variable holding the <code>Company</code> reference, would violate encapsulation (anyone could overwrite it). So use a <strong>class-scope (static)</strong> attribute and operation instead: <code>Company.getCompanyInstance()</code>. "Class scope" means the attribute belongs to the class itself, not to any one object, so there is only one of it.</p>
+<figure class="diagram"><img src="fig/1593a9d58123fd.svg" width="214" height="136" alt="Worked diagram for the section above"><a href="fig/1593a9d58123fd.svg">Open full-size diagram ↗</a></figure>
+<p>In the diagram <code>$</code> marks static members and <code>-</code> marks private ones. The private constructor is the key: nobody outside can call <code>new</code>.</p>
+<div class="sourceCode"><template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="dt">static</span> <span class="kw">synchronized</span> Company <span class="fu">getCompanyInstance</span><span class="op">()</span> <span class="op">{</span></span>
+<span>    <span class="cf">if</span> <span class="op">(</span>instance <span class="op">==</span> <span class="kw">null</span><span class="op">)</span> <span class="op">{</span></span>
+<span>        instance <span class="op">=</span> <span class="kw">new</span> <span class="fu">Company</span><span class="op">();</span></span>
+<span>    <span class="op">}</span></span>
+<span>    <span class="cf">return</span> instance<span class="op">;</span></span>
+<span><span class="op">}</span></span></code></pre></template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">public</span> <span class="kw">class</span> Main <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">static</span> <span class="dt">void</span> <span class="fu">main</span><span class="op">(</span><span class="bu">String</span><span class="op">[]</span> args<span class="op">)</span> <span class="kw">throws</span> <span class="bu">Exception</span> <span class="op">{</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span></span>
+<span>            Company<span class="op">.</span><span class="fu">getCompanyInstance</span><span class="op">()</span> <span class="op">==</span> Company<span class="op">.</span><span class="fu">getCompanyInstance</span><span class="op">());</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> Company <span class="op">{</span></span>
+<span>    <span class="kw">private</span> <span class="dt">static</span> Company companyInstance<span class="op">;</span> <span class="co">// class-scope attribute</span></span>
+<span>    <span class="kw">private</span> <span class="bu">String</span> companyName<span class="op">,</span> companyAddress<span class="op">;</span></span>
+<span></span>
+<span>    <span class="kw">private</span> <span class="fu">Company</span><span class="op">()</span> <span class="op">{</span></span>
+<span>    <span class="op">}</span> <span class="co">// nobody else can call new</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">static</span> <span class="kw">synchronized</span> Company <span class="fu">getCompanyInstance</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">if</span> <span class="op">(</span>companyInstance <span class="op">==</span> <span class="kw">null</span><span class="op">)</span></span>
+<span>            companyInstance <span class="op">=</span> <span class="kw">new</span> <span class="fu">Company</span><span class="op">();</span> <span class="co">// lazy creation</span></span>
+<span>        <span class="cf">return</span> companyInstance<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="bu">String</span> <span class="fu">getCompanyDetails</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> companyName <span class="op">+</span> <span class="st">&quot;, &quot;</span> <span class="op">+</span> companyAddress<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="co">// any client: Company.getCompanyInstance().getCompanyDetails();</span></span></code></pre></div>
+<p>"Lazy creation" means the object is built only the first time someone asks for it.</p>
+<p>Advantages (s.9):</p>
+<ul>
+<li><strong>Controlled access</strong> to the sole instance: all access goes through one method.</li>
+<li><strong>No global variables</strong> polluting the name space.</li>
+<li>The class <strong>can be subclassed</strong>: <code>getInstance()</code> can return a configured subclass.</li>
+</ul>
+<p><code>synchronized</code> stops two threads from both seeing <code>null</code> at the same moment and creating two instances.</p>
+</details><details class="reading-section"><summary><h3 id="composite-s1014">Composite (s.10–14)</h3></summary><figure class="parade">
+  <figcaption><strong>One order, a whole parade</strong>
+    The general calls <code>unit.march()</code>. Pick the army, a squad or one soldier.
+  </figcaption>
+  <div class="parade-stage">
+    <div class="parade-tree" role="group" aria-label="Choose who receives the march order"></div>
+    <div class="parade-board">
+      <svg viewBox="0 0 400 252" role="img" aria-label="Four ceremonial guards in two squads. Each starts marching in place when their call arrives.">
+        <defs>
+          <linearGradient id="square" x2="0" y2="1">
+            <stop stop-color="#181f2c"/><stop offset="1" stop-color="#34445a"/>
+          </linearGradient>
+          <pattern id="stones" width="48" height="14" patternUnits="userSpaceOnUse"><path d="M0 0H48M24 0V14" stroke="#667487" opacity=".26"/></pattern>
+          <g id="parade-leg">
+            <path d="M-1 0L0 43" stroke="#101827" stroke-width="12" stroke-linecap="round"/>
+            <path d="M-2 0L0 38" stroke="#d6b574" stroke-width="2"/>
+            <path d="M-6 28H6V40L15 44Q18 49 14 49H-6Z" fill="#080d16"/>
+            <path d="M-5 47H15" stroke="#788593"/>
+          </g>
+          <g id="parade-arm">
+            <path d="M0 0L1 32" stroke="currentColor" stroke-width="10" stroke-linecap="round"/>
+            <path d="M1 30V38" stroke="#f8f6e8" stroke-width="8" stroke-linecap="round"/>
+            <path d="M-4 23H6M-4 26H6" stroke="#e9c07c" stroke-width="2"/>
+          </g>
+          <g id="parade-coat">
+            <path d="M-12 -41Q-4 -46 8 -42L12 -28 10 1H-13Z" fill="currentColor"/>
+            <path d="M-12 -40L9 -16" stroke="#fff4dd" stroke-width="4"/>
+            <path d="M-13 -10H11" stroke="#f7eedc" stroke-width="6"/>
+            <path d="M5 -10H10" stroke="#b88d42" stroke-width="6"/>
+            <path d="M7 -34V-32M7 -27V-25M7 -20V-18M-12 -40H-3" stroke="#ffda91" stroke-width="3"/>
+            <path d="M-7 -61H11L12 -54 15 -50H11V-46Q11 -43 4 -44V-40H-6Z" fill="var(--skin)"/>
+            <path d="M-10 -64H7V-57H1V-51H-8Z" fill="#211e27"/>
+            <circle cx="8" cy="-54" r="1.2" fill="#191c23"/>
+            <path d="M-8 -42H7" stroke="#172034" stroke-width="5"/>
+            <path d="M-11 -59L-14 -81Q0 -86 13 -81L11 -59Z" fill="#111725" stroke="#566078"/>
+            <path d="M-11 -64H11M-13 -80Q0 -83 12 -80" stroke="#ddb771" stroke-width="2.5"/>
+            <circle cx="6" cy="-71" r="4" fill="#f3d48f"/>
+            <path d="M-11 -60H18L21 -56H-10Z" fill="#060d1b"/>
+          </g>
+        </defs>
+        <rect width="400" height="252" fill="url(#square)"/>
+        <rect y="170" width="400" height="82" fill="#445264"/>
+        <rect y="170" width="400" height="82" fill="url(#stones)"/>
+        <path d="M200 15V236" stroke="#94a3b8" stroke-dasharray="3 5" opacity=".45"/>
+        <g text-anchor="middle" fill="#e2e8f0" font-size="12" letter-spacing="2"><text x="100" y="27">ALPHA</text><text x="300" y="27">BRAVO</text></g>
+        <g class="parade-ranks"></g>
+      </svg>
+      <div class="parade-meter"><span></span></div>
+      <div class="parade-status"></div>
+    </div>
+  </div>
+  <div class="parade-controls">
+    <button type="button" class="parade-prev" aria-label="Previous call">←</button>
+    <button type="button" class="parade-toggle">Play</button>
+    <button type="button" class="parade-next" aria-label="Next call">→</button>
+    <button type="button" class="parade-reset">↺ Whole army</button>
+    <small></small>
+  </div>
+  <div class="parade-trace"><code></code><p></p></div>
+</figure>
+
+<h4 id="motivation">Motivation</h4>
+<p>A general wants to give one order, <code>march()</code>, whether addressing a single soldier, a squad or the entire army. The general should not have to know how many soldiers there are or walk down the chain of command.</p>
+<p><strong>Try it.</strong> Choose <strong>Army</strong>, <strong>Alpha squad</strong> and <strong>Soldier A1</strong> in turn. Each choice starts a fresh demonstration.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Who receives the order?</th>
+<th>Who marches?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Army</td>
+<td>All four soldiers</td>
+</tr>
+<tr>
+<td>Alpha squad</td>
+<td>Only A1 and A2</td>
+</tr>
+<tr>
+<td>Soldier A1</td>
+<td>Only A1</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="applicability">Applicability</h4>
+<p>Use <strong>Composite</strong> for a <strong>part-whole hierarchy</strong> when the client should treat individual objects and groups <strong>uniformly</strong>. Each squad is part of the army and a whole made up of soldiers.</p>
+<h4 id="structure">Structure</h4>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Parade example</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Client</td>
+<td>General</td>
+<td>Calls <code>unit.march()</code> once.</td>
+</tr>
+<tr>
+<td>Component</td>
+<td><code>Unit</code></td>
+<td>Declares the shared <code>march()</code> operation.</td>
+</tr>
+<tr>
+<td>Composite</td>
+<td>Army or squad</td>
+<td>Loops over its children and calls <code>child.march()</code> on each.</td>
+</tr>
+<tr>
+<td>Leaf</td>
+<td>Soldier</td>
+<td>Starts marching. The recursion stops here.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Where does the loop live?</strong> Inside each composite. Army calls Alpha first. Alpha calls A1 and A2, then returns. Army continues with Bravo. This is <strong>depth-first traversal</strong>.</p>
+<h4 id="how-to-draw-it">How to draw it</h4>
+<p>Both <code>Formation</code> and <code>Soldier</code> implement <code>Unit</code>. Draw the dashed arrows with hollow triangles pointing to <code>Unit</code>. Then add a second relationship from <code>Formation</code> to <code>Unit</code> with a hollow diamond at the formation end.</p>
+<figure class="diagram"><img src="fig/6cf5daf90ed89a.svg" width="418" height="557" alt="Worked diagram for the section above"><a href="fig/6cf5daf90ed89a.svg">Open full-size diagram ↗</a></figure>
+<p><strong>Why two arrows?</strong> A formation <strong>is a unit</strong> and <strong>holds units</strong>. The army and both squads are instances of the same class, <code>Formation</code>. That is how one squad can sit inside a larger formation.</p>
+<h4 id="trace-it-in-java">Trace it in Java</h4>
+<p>The general calls <code>orderMarch(army)</code>. Each formation loops over its children. Only the soldiers print a line.</p>
+<p><strong>Try changing the argument.</strong> In Full snippet, replace <code>army</code> with <code>alpha</code> for two lines or <code>a1</code> for one. The general’s method stays the same.</p>
+<div class="sourceCode"><template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">interface</span> Unit <span class="op">{</span></span>
+<span>    <span class="dt">void</span> <span class="fu">march</span><span class="op">();</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> Formation <span class="kw">implements</span> Unit <span class="op">{</span></span>
+<span>    <span class="bu">List</span><span class="op">&lt;</span>Unit<span class="op">&gt;</span> children<span class="op">;</span></span>
+<span></span>
+<span>    <span class="dt">void</span> <span class="fu">march</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">for</span> <span class="op">(</span>Unit child <span class="op">:</span> children<span class="op">)</span> <span class="op">{</span></span>
+<span>            child<span class="op">.</span><span class="fu">march</span><span class="op">();</span></span>
+<span>        <span class="op">}</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> Soldier <span class="kw">implements</span> Unit <span class="op">{</span></span>
+<span>    <span class="dt">void</span> <span class="fu">march</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="fu">print</span><span class="op">(</span>name <span class="op">+</span> <span class="st">&quot; starts marching&quot;</span><span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="co">// The general can receive an army, squad or soldier.</span></span>
+<span><span class="dt">void</span> <span class="fu">orderMarch</span><span class="op">(</span>Unit unit<span class="op">)</span> <span class="op">{</span></span>
+<span>    unit<span class="op">.</span><span class="fu">march</span><span class="op">();</span></span>
+<span><span class="op">}</span></span></code></pre></template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">import</span> <span class="im">java</span><span class="op">.</span><span class="im">util</span><span class="op">.</span><span class="im">List</span><span class="op">;</span></span>
+<span></span>
+<span><span class="kw">public</span> <span class="kw">class</span> Main <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">static</span> <span class="dt">void</span> <span class="fu">main</span><span class="op">(</span><span class="bu">String</span><span class="op">[]</span> args<span class="op">)</span> <span class="op">{</span></span>
+<span>        Soldier a1 <span class="op">=</span> <span class="kw">new</span> <span class="fu">Soldier</span><span class="op">(</span><span class="st">&quot;A1&quot;</span><span class="op">);</span></span>
+<span>        Soldier a2 <span class="op">=</span> <span class="kw">new</span> <span class="fu">Soldier</span><span class="op">(</span><span class="st">&quot;A2&quot;</span><span class="op">);</span></span>
+<span>        Soldier b1 <span class="op">=</span> <span class="kw">new</span> <span class="fu">Soldier</span><span class="op">(</span><span class="st">&quot;B1&quot;</span><span class="op">);</span></span>
+<span>        Soldier b2 <span class="op">=</span> <span class="kw">new</span> <span class="fu">Soldier</span><span class="op">(</span><span class="st">&quot;B2&quot;</span><span class="op">);</span></span>
+<span></span>
+<span>        Formation alpha <span class="op">=</span> <span class="kw">new</span> <span class="fu">Formation</span><span class="op">(</span><span class="bu">List</span><span class="op">.</span><span class="fu">of</span><span class="op">(</span>a1<span class="op">,</span> a2<span class="op">));</span></span>
+<span>        Formation bravo <span class="op">=</span> <span class="kw">new</span> <span class="fu">Formation</span><span class="op">(</span><span class="bu">List</span><span class="op">.</span><span class="fu">of</span><span class="op">(</span>b1<span class="op">,</span> b2<span class="op">));</span></span>
+<span>        Formation army <span class="op">=</span> <span class="kw">new</span> <span class="fu">Formation</span><span class="op">(</span><span class="bu">List</span><span class="op">.</span><span class="fu">of</span><span class="op">(</span>alpha<span class="op">,</span> bravo<span class="op">));</span></span>
+<span></span>
+<span>        General general <span class="op">=</span> <span class="kw">new</span> <span class="fu">General</span><span class="op">();</span></span>
+<span>        general<span class="op">.</span><span class="fu">orderMarch</span><span class="op">(</span>army<span class="op">);</span> <span class="co">// Try alpha or a1 instead.</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">interface</span> Unit <span class="op">{</span></span>
+<span>    <span class="dt">void</span> <span class="fu">march</span><span class="op">();</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> General <span class="op">{</span></span>
+<span>    <span class="dt">void</span> <span class="fu">orderMarch</span><span class="op">(</span>Unit unit<span class="op">)</span> <span class="op">{</span></span>
+<span>        unit<span class="op">.</span><span class="fu">march</span><span class="op">();</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> Formation <span class="kw">implements</span> Unit <span class="op">{</span></span>
+<span>    <span class="kw">private</span> <span class="dt">final</span> <span class="bu">List</span><span class="op">&lt;</span>Unit<span class="op">&gt;</span> children<span class="op">;</span></span>
+<span></span>
+<span>    <span class="fu">Formation</span><span class="op">(</span><span class="bu">List</span><span class="op">&lt;</span>Unit<span class="op">&gt;</span> children<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="kw">this</span><span class="op">.</span><span class="fu">children</span> <span class="op">=</span> <span class="bu">List</span><span class="op">.</span><span class="fu">copyOf</span><span class="op">(</span>children<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">march</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">for</span> <span class="op">(</span>Unit child <span class="op">:</span> children<span class="op">)</span> <span class="op">{</span></span>
+<span>            child<span class="op">.</span><span class="fu">march</span><span class="op">();</span></span>
+<span>        <span class="op">}</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> Soldier <span class="kw">implements</span> Unit <span class="op">{</span></span>
+<span>    <span class="kw">private</span> <span class="dt">final</span> <span class="bu">String</span> name<span class="op">;</span></span>
+<span></span>
+<span>    <span class="fu">Soldier</span><span class="op">(</span><span class="bu">String</span> name<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="kw">this</span><span class="op">.</span><span class="fu">name</span> <span class="op">=</span> name<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">march</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span>name <span class="op">+</span> <span class="st">&quot; starts marching&quot;</span><span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+</details><details class="reading-section"><summary><h3 id="composite-transparency-versus-safety-s1519">Composite: transparency versus safety (s.15–19)</h3></summary>
+<p><strong>Can you add a soldier to another soldier?</strong> You can put A1 and A2 in a squad, but A1 cannot contain A2.</p>
+<p>In the Java example, both <code>Soldier</code> and <code>Formation</code> can <code>march()</code>. Only <code>Formation</code> accepts a list of units. Java accepts <code>new Formation(List.of(a1, a2))</code> and rejects <code>new Soldier(List.of(a1, a2))</code> because a soldier’s constructor expects a name. This compile-time check is what <strong>safety</strong> means here.</p>
+<h4 id="what-if-we-wanted-to-add-soldiers-later">What if we wanted to add soldiers later?</h4>
+<p>The example sets up each squad when it is created. If we added an <code>add(Unit child)</code> method, we would have two choices.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Safety</th>
+<th>Transparency</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Where does <code>add()</code> belong?</td>
+<td>Only on <code>Formation</code></td>
+<td>On <code>Unit</code>, so every unit has it</td>
+</tr>
+<tr>
+<td><code>alpha.add(a2)</code></td>
+<td>Adds A2 to the squad</td>
+<td>Adds A2 to the squad</td>
+</tr>
+<tr>
+<td><code>a1.add(a2)</code></td>
+<td>Java rejects the call at compile time</td>
+<td>The call compiles. A soldier must ignore it or report an error.</td>
+</tr>
+<tr>
+<td>Trade-off</td>
+<td>The caller must know it has a formation to add a child.</td>
+<td>The caller can use one interface, even for operations that make no sense on a leaf.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Exam tip.</strong> Both designs let the general call <code>unit.march()</code>. The difference is <strong>who can manage children</strong> with <code>add()</code>, <code>remove()</code> or <code>getChild()</code>.</p>
+<p>If the caller only has a <code>Unit</code>, it can check <code>unit instanceof Formation</code> before adding a child. Another option from slide 19 is <code>getComposite()</code>, which returns the formation itself for a group and <code>null</code> for a leaf.</p>
+</details><details class="reading-section"><summary><h3 id="state-s2022">State (s.20–22)</h3></summary><figure class="book-source"><a href="https://uol.primo.exlibrisgroup.com/nde/fulldisplay?vid=353UOL_INST:353UOL_NDE1&amp;docid=alma991002797039703496&amp;context=L&amp;lang=en" target="_blank" rel="noopener"><img loading="lazy" src="books/fowler.jpg" alt="Open Refactoring: Improving the Design of Existing Code ↗"></a><figcaption><b><a href="https://uol.primo.exlibrisgroup.com/nde/fulldisplay?vid=353UOL_INST:353UOL_NDE1&amp;docid=alma991002797039703496&amp;context=L&amp;lang=en" target="_blank" rel="noopener">Refactoring: Improving the Design of Existing Code ↗</a></b><span>Martin Fowler</span>In the movie rental example, each price category takes responsibility for calculating its own charge.<small>UL Library · Print · 005.14 FOW </small></figcaption></figure>
+<p><strong>The problem in plain words.</strong> An object behaves differently depending on what "mode" it is in, so it seems to change class at run time. The naive code checks the mode in every method with a big conditional. Every new mode means editing every one of those conditionals.</p>
+<p><strong>Analogy: a vending machine.</strong> Pressing "dispense" does nothing with no coin inserted, gives a snack with a coin, and refunds when sold out. Same button, different behaviour, depending on the machine's state.</p>
+<p>Agate example: <code>Campaign.calcCosts()</code> is a conditional:</p>
+<pre class="text"><code>IF COMMISSIONED {a;b;c} IF ACTIVE {d;e;f} IF COMPLETED {g;h;i} IF PAID {j;k;l}</code></pre>
+<p>Every new state edits this method and every other method that switches on state.</p>
+<p><strong>Solution:</strong> move each branch into a subclass of an abstract state. The context (<code>Campaign</code>) holds a reference to its current state object and delegates to it. On a transition it swaps in a different state object.</p>
+<figure class="diagram"><img src="fig/6e083faa281c88.svg" width="505" height="408" alt="Worked diagram for the section above"><a href="fig/6e083faa281c88.svg">Open full-size diagram ↗</a></figure>
+<p>Takeaway: <code>Campaign.calcCosts()</code> becomes <code>ref.calcCosts()</code>. A new state is a new subclass; no existing <code>if</code> to edit.</p>
+<p>The same refactoring ("replace type code with State/Strategy", 22/23 Q3b) fixes Fowler's movie rental. There, <code>Customer.statement()</code> switches on <code>Movie.priceCode</code> (regular, children's, new release) to work out charges. After the refactoring, <code>Movie</code> holds a <code>Price</code> object, and each category's subclass overrides the charge and the frequent-renter points. A new category is a new subclass, and <code>statement()</code>/<code>htmlStatement()</code> never change.</p>
+<div class="sourceCode"><template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">class</span> Movie <span class="op">{</span></span>
+<span>    Price price<span class="op">;</span></span>
+<span></span>
+<span>    <span class="dt">double</span> <span class="fu">getCharge</span><span class="op">(</span><span class="dt">int</span> days<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> price<span class="op">.</span><span class="fu">getCharge</span><span class="op">(</span>days<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span>movie<span class="op">.</span><span class="fu">price</span> <span class="op">=</span> <span class="kw">new</span> <span class="fu">RegularPrice</span><span class="op">();</span></span>
+<span><span class="fu">print</span><span class="op">(</span>movie<span class="op">.</span><span class="fu">getCharge</span><span class="op">(</span><span class="dv">3</span><span class="op">));</span> <span class="co">// 3.50</span></span>
+<span>movie<span class="op">.</span><span class="fu">price</span> <span class="op">=</span> <span class="kw">new</span> <span class="fu">NewReleasePrice</span><span class="op">();</span></span>
+<span><span class="fu">print</span><span class="op">(</span>movie<span class="op">.</span><span class="fu">getCharge</span><span class="op">(</span><span class="dv">3</span><span class="op">));</span> <span class="co">// 9.00</span></span></code></pre></template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">public</span> <span class="kw">class</span> Main <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">static</span> <span class="dt">void</span> <span class="fu">main</span><span class="op">(</span><span class="bu">String</span><span class="op">[]</span> args<span class="op">)</span> <span class="kw">throws</span> <span class="bu">Exception</span> <span class="op">{</span></span>
+<span>        Movie movie <span class="op">=</span> <span class="kw">new</span> <span class="fu">Movie</span><span class="op">(</span><span class="st">&quot;Example&quot;</span><span class="op">,</span> Movie<span class="op">.</span><span class="fu">REGULAR</span><span class="op">);</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span>movie<span class="op">.</span><span class="fu">getCharge</span><span class="op">(</span><span class="dv">3</span><span class="op">));</span></span>
+<span>        movie<span class="op">.</span><span class="fu">setPriceCode</span><span class="op">(</span>Movie<span class="op">.</span><span class="fu">NEW_RELEASE</span><span class="op">);</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span>movie<span class="op">.</span><span class="fu">getCharge</span><span class="op">(</span><span class="dv">3</span><span class="op">));</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> Movie <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">static</span> <span class="dt">final</span> <span class="dt">int</span> CHILDRENS <span class="op">=</span> <span class="dv">2</span><span class="op">,</span> NEW_RELEASE <span class="op">=</span> <span class="dv">1</span><span class="op">,</span> REGULAR <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span>    <span class="kw">private</span> <span class="dt">final</span> <span class="bu">String</span> title<span class="op">;</span></span>
+<span>    <span class="kw">private</span> Price price<span class="op">;</span> <span class="co">// state object</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="fu">Movie</span><span class="op">(</span><span class="bu">String</span> title<span class="op">,</span> <span class="dt">int</span> priceCode<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="kw">this</span><span class="op">.</span><span class="fu">title</span> <span class="op">=</span> title<span class="op">;</span></span>
+<span>        <span class="fu">setPriceCode</span><span class="op">(</span>priceCode<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">setPriceCode</span><span class="op">(</span><span class="dt">int</span> priceCode<span class="op">)</span> <span class="op">{</span> <span class="co">// the one remaining switch</span></span>
+<span>        <span class="cf">switch</span> <span class="op">(</span>priceCode<span class="op">)</span> <span class="op">{</span></span>
+<span>            <span class="cf">case</span> REGULAR<span class="op">:</span></span>
+<span>                price <span class="op">=</span> <span class="kw">new</span> <span class="fu">RegularPrice</span><span class="op">();</span></span>
+<span>                <span class="cf">break</span><span class="op">;</span></span>
+<span>            <span class="cf">case</span> CHILDRENS<span class="op">:</span></span>
+<span>                price <span class="op">=</span> <span class="kw">new</span> <span class="fu">ChildrensPrice</span><span class="op">();</span></span>
+<span>                <span class="cf">break</span><span class="op">;</span></span>
+<span>            <span class="cf">case</span> NEW_RELEASE<span class="op">:</span></span>
+<span>                price <span class="op">=</span> <span class="kw">new</span> <span class="fu">NewReleasePrice</span><span class="op">();</span></span>
+<span>                <span class="cf">break</span><span class="op">;</span></span>
+<span>            <span class="kw">default</span><span class="op">:</span></span>
+<span>                <span class="cf">throw</span> <span class="kw">new</span> <span class="bu">IllegalArgumentException</span><span class="op">(</span><span class="st">&quot;Incorrect price code&quot;</span><span class="op">);</span></span>
+<span>        <span class="op">}</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">double</span> <span class="fu">getCharge</span><span class="op">(</span><span class="dt">int</span> daysRented<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> price<span class="op">.</span><span class="fu">getCharge</span><span class="op">(</span>daysRented<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">int</span> <span class="fu">getFrequentRenterPoints</span><span class="op">(</span><span class="dt">int</span> daysRented<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> price<span class="op">.</span><span class="fu">getFrequentRenterPoints</span><span class="op">(</span>daysRented<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">abstract</span> <span class="kw">class</span> Price <span class="op">{</span></span>
+<span>    <span class="kw">abstract</span> <span class="dt">double</span> <span class="fu">getCharge</span><span class="op">(</span><span class="dt">int</span> daysRented<span class="op">);</span></span>
+<span></span>
+<span>    <span class="dt">int</span> <span class="fu">getFrequentRenterPoints</span><span class="op">(</span><span class="dt">int</span> daysRented<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> RegularPrice <span class="kw">extends</span> Price <span class="op">{</span></span>
+<span>    <span class="dt">double</span> <span class="fu">getCharge</span><span class="op">(</span><span class="dt">int</span> d<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> d <span class="op">&gt;</span> <span class="dv">2</span> <span class="op">?</span> <span class="dv">2</span> <span class="op">+</span> <span class="op">(</span>d <span class="op">-</span> <span class="dv">2</span><span class="op">)</span> <span class="op">*</span> <span class="fl">1.5</span> <span class="op">:</span> <span class="dv">2</span><span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> ChildrensPrice <span class="kw">extends</span> Price <span class="op">{</span></span>
+<span>    <span class="dt">double</span> <span class="fu">getCharge</span><span class="op">(</span><span class="dt">int</span> d<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> d <span class="op">&gt;</span> <span class="dv">3</span> <span class="op">?</span> <span class="fl">1.5</span> <span class="op">+</span> <span class="op">(</span>d <span class="op">-</span> <span class="dv">3</span><span class="op">)</span> <span class="op">*</span> <span class="fl">1.5</span> <span class="op">:</span> <span class="fl">1.5</span><span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> NewReleasePrice <span class="kw">extends</span> Price <span class="op">{</span></span>
+<span>    <span class="dt">double</span> <span class="fu">getCharge</span><span class="op">(</span><span class="dt">int</span> d<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> d <span class="op">*</span> <span class="dv">3</span><span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="dt">int</span> <span class="fu">getFrequentRenterPoints</span><span class="op">(</span><span class="dt">int</span> d<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> d <span class="op">&gt;</span> <span class="dv">1</span> <span class="op">?</span> <span class="dv">2</span> <span class="op">:</span> <span class="dv">1</span><span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<p>One switch remains, in <code>setPriceCode()</code>, because something has to turn the code into an object. It is now in one place instead of in every method.</p>
+</details><details class="reading-section"><summary><h3 id="strategy-s2324">Strategy (s.23–24)</h3></summary>
+<p><strong>The problem in plain words.</strong> You have several ways (algorithms) to do the same job and want to pick one at run time without <code>if</code>s everywhere.</p>
+<p><strong>Analogy: getting to the airport.</strong> Car, bus or train all achieve "get to the airport". You choose one based on cost or time; the trip itself does not care which.</p>
+<p>Strategy has the <strong>same structure as State</strong> (a context holding a reference to an abstract class with swappable subclasses) but a <strong>different intent</strong>: a <strong>family of interchangeable algorithms</strong>, chosen by the client.</p>
+<p>Slide example: <code>Context.learn()</code> calls <code>ref.evolve()</code> on an abstract <code>EvolutionaryComputation</code> with subclasses GeneticAlgorithms, GeneticProgramming, GrammaticalEvolution, EvolutionaryStrategies.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>State</th>
+<th>Strategy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Varies</td>
+<td>behaviour by internal state</td>
+<td>the algorithm</td>
+</tr>
+<tr>
+<td>Who swaps the object</td>
+<td>the context itself, on transitions</td>
+<td>usually the client, by configuration</td>
+</tr>
+<tr>
+<td>Example</td>
+<td><code>Campaign.calcCosts()</code></td>
+<td><code>Context.learn()</code> calls <code>evolve()</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Takeaway: if you are asked to tell them apart, the class diagrams look identical. The difference is <strong>why</strong> the object changes and <strong>who</strong> changes it.</p>
+</details><details class="reading-section"><summary><h3 id="gof-classification-s2931">GoF classification (s.29–31)</h3></summary><figure class="book-source"><a href="https://uol.primo.exlibrisgroup.com/nde/fulldisplay?vid=353UOL_INST:353UOL_NDE1&amp;docid=alma991001642029703496&amp;context=L&amp;lang=en" target="_blank" rel="noopener"><img loading="lazy" src="books/gof.jpg" alt="Open Design Patterns: Elements of Reusable Object-Oriented Software ↗"></a><figcaption><b><a href="https://uol.primo.exlibrisgroup.com/nde/fulldisplay?vid=353UOL_INST:353UOL_NDE1&amp;docid=alma991001642029703496&amp;context=L&amp;lang=en" target="_blank" rel="noopener">Design Patterns: Elements of Reusable Object-Oriented Software ↗</a></b><span>Erich Gamma, Richard Helm, Ralph Johnson and John Vlissides</span>The Gang of Four (GoF) catalogued 23 patterns, including Observer, Command and Factory Method.<small>UL Library · Print · 005.12 GAM </small></figcaption></figure>
+<p>The GoF sort every pattern on two axes, so you can say where a pattern sits in one line.</p>
+<ul>
+<li><strong>Purpose</strong> (what it is for): <strong>creational</strong> (creating objects), <strong>structural</strong> (composing groups of objects), <strong>behavioural</strong> (how objects communicate).</li>
+<li><strong>Scope</strong> (how it is built): <strong>class</strong> patterns use inheritance, fixed at compile time; <strong>object</strong> patterns use delegation (one object forwarding work to another it holds), so relationships can change at run time and are more flexible.</li>
+</ul>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Scope \ Purpose</th>
+<th>Creational</th>
+<th>Structural</th>
+<th>Behavioural</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Class</td>
+<td>Factory Method</td>
+<td>Adapter (class)</td>
+<td>Interpreter, Template Method</td>
+</tr>
+<tr>
+<td>Object</td>
+<td>Abstract Factory, Builder, Prototype, Singleton</td>
+<td>Adapter (object), Bridge, Composite, Decorator, Facade, Flyweight, Proxy</td>
+<td>Chain of Responsibility, Command, Iterator, Mediator, Memento, Observer, State, Strategy, Visitor</td>
+</tr>
+</tbody>
+</table></div>
+<p>Takeaway: most patterns are object patterns. Adapter is the only one in both rows (lecture K).</p>
+</details><h3 id="check-yourself">Check yourself</h3>
+<div data-slot="card" class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm practice-card"><div data-slot="card-content" class="px-6 practice-prompt"><span class="question-number">Question 1</span><p>Describe the pattern that "composes objects into tree structures to represent part-whole hierarchies" under Motivation, Applicability and Structure. (Final 23/24 Q2a)</p></div><details class="practice-answer"><summary>Answer</summary><div class="answer-body"><figure class="diagram answer-figure"><img src="answer-fig/h1.svg" width="428" height="286" alt="The client uses Component. The hollow triangle shows that Leaf and Composite are both Components. The diamond shows that a Composite can hold zero or more Components." loading="lazy"><figcaption>The client uses Component. The hollow triangle shows that Leaf and Composite are both Components. The diamond shows that a Composite can hold zero or more Components.</figcaption><a href="answer-fig/h1.svg">Open full-size diagram ↗</a></figure><ul>
+<li>Composite. Motivation: many structures are trees of individuals and groups (soldiers, squads and the army); clients should not need type tests to tell one object from a group.</li>
+<li><strong>Applicability.</strong> represent part-whole hierarchies, and let clients treat individual and composite objects uniformly.</li>
+<li><strong>Structure.</strong> abstract <code>Component</code> declares the operation (and, for transparency, <code>add/remove/getChild</code>).</li>
+<li><code>Leaf</code> implements the operation.</li>
+<li><code>Composite</code> inherits from <code>Component</code>, aggregates <code>0..*</code> Components and implements the operation by forwarding it to each child.</li>
+<li><code>Client</code> depends only on <code>Component</code>.</li>
+</ul>
+</div></details></div><div data-slot="card" class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm practice-card"><div data-slot="card-content" class="px-6 practice-prompt"><span class="question-number">Question 2</span><p>How would you draw and implement the army hierarchy? Justify safety or transparency.</p></div><details class="practice-answer"><summary>Answer</summary><div class="answer-body"><figure class="diagram"><img src="fig/6cf5daf90ed89a.svg" width="418" height="557" alt="Worked diagram for the section above"><a href="fig/6cf5daf90ed89a.svg">Open full-size diagram ↗</a></figure><ul>
+<li><strong>Structure.</strong> Both <code>Formation</code> and <code>Soldier</code> implement <code>Unit</code>. A formation holds zero or more units. The general only needs the <code>Unit</code> interface.</li>
+<li><strong>Behaviour.</strong> A formation calls <code>march()</code> on each child. A soldier performs the action directly.</li>
+<li><strong>Safety.</strong> Only formations can hold children. The compiler prevents treating a soldier as a container.</li>
+<li><a href="past-papers.html#final-23-24-q2b">Apply the same structure to the original 23/24 Q2b–c</a>.</li>
+</ul>
+</div></details></div><div data-slot="card" class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm practice-card"><div data-slot="card-content" class="px-6 practice-prompt"><span class="question-number">Question 3</span><p>Refactor the movie rental so new categories and <code>htmlStatement()</code> can be added: name the pattern, draw it and write <code>Movie</code>. (Final 22/23 Q3b)</p></div><details class="practice-answer"><summary>Answer</summary><div class="answer-body"><figure class="diagram answer-figure"><img src="answer-fig/h3.svg" width="462" height="274" alt="Movie delegates price calculations to the current Price object." loading="lazy"><figcaption>Movie delegates price calculations to the current Price object.</figcaption><a href="answer-fig/h3.svg">Open full-size diagram ↗</a></figure><ul>
+<li>State (or Strategy).</li>
+<li><strong>Diagram.</strong> <code>Customer</code> 1 → <code>*</code> <code>Rental</code> → 1 <code>Movie</code>; <code>Movie</code> → 1 abstract <code>Price</code> with <code>getCharge(daysRented)</code> and <code>getFrequentRenterPoints(daysRented)</code>; <code>RegularPrice</code>, <code>ChildrensPrice</code> and <code>NewReleasePrice</code> extend <code>Price</code>.</li>
+<li><code>Movie</code> keeps the price code constants, sets the right <code>Price</code> in <code>setPriceCode()</code> and delegates <code>getCharge()</code> and <code>getFrequentRenterPoints()</code> to it.</li>
+<li><code>statement()</code> and <code>htmlStatement()</code> just call <code>movie.getCharge(days)</code>, so a new category is one new <code>Price</code> subclass and no switch in <code>Customer</code>.</li>
+</ul>
+</div></details></div><script defer src="composite.js"></script></article><aside><small>On this page</small><a href="#worked-example">Switch pricing behaviour with State</a><a href="#overview">Lecture overview</a><a href="#singleton-s79">Singleton (s.7–9)</a><a href="#composite-s1014">Composite (s.10–14)</a><a href="#composite-transparency-versus-safety-s1519">Composite: transparency versus safety (s.15–19)</a><a href="#state-s2022">State (s.20–22)</a><a href="#strategy-s2324">Strategy (s.23–24)</a><a href="#gof-classification-s2931">GoF classification (s.29–31)</a><a href="#check-yourself">Check yourself</a></aside></div></main><footer><span>Software Design · Autumn 2026 &nbsp; / &nbsp; Personal study guide · Original slides require UL sign-in.</span><span class="byline">Made by <a href="https://chiragaggarwal.tech/" target="_blank" rel="noopener">Chirag Aggarwal</a></span></footer></body></html>

@@ -1,0 +1,3 @@
+digraph {
+DrawAllShapes -> Shape [label="draw()"]; Circle -> Shape [arrowhead=empty]; Square -> Shape [arrowhead=empty]; Triangle -> Shape [arrowhead=empty,label="new"]
+}

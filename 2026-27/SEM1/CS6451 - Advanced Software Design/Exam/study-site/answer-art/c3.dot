@@ -1,0 +1,3 @@
+digraph {
+"Rectangle client" -> "setHeight(4)" -> "setWidth(5)"; "setWidth(5)" -> "Rectangle: 5 × 4" [label="expected"]; "setWidth(5)" -> "Square: 5 × 5" [label="substituted"]
+}

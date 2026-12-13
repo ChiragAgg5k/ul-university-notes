@@ -1,0 +1,3 @@
+digraph {
+subgraph cluster_p {label="P"; A; B;subgraph cluster_r {label="R";C}} subgraph cluster_q {label="Q";E} A -> E [style=dashed,label="type of foo"]
+}

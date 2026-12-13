@@ -1,0 +1,24 @@
+stateDiagram-v2
+  [*] --> Initialising
+  Initialising --> Idle
+  Idle --> [*] : shutdown()
+  Idle --> Binding
+  state Binding {
+    [*] --> CreationOfProxy
+    CreationOfProxy --> Connecting
+    Connecting --> [*]
+  }
+  Binding --> Idle
+  Binding --> BindError
+  BindError --> Idle
+  Idle --> SendingAndReceiving
+  state SendingAndReceiving {
+    [*] --> Marshalling
+    Marshalling --> Transporting
+    Transporting --> ReceivingResult
+    ReceivingResult --> Demarshalling
+    Demarshalling --> [*]
+  }
+  SendingAndReceiving --> Idle
+  SendingAndReceiving --> TransportError
+  TransportError --> Idle

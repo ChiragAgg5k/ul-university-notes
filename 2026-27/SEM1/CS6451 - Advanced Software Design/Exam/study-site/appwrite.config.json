@@ -1,0 +1,19 @@
+{
+  "projectId": "chirag-project-prod",
+  "endpoint": "https://sgp.cloud.appwrite.io/v1",
+  "sites": [
+    {
+      "$id": "software-design-study",
+      "name": "Software Design Study Guide",
+      "framework": "other",
+      "enabled": true,
+      "logging": true,
+      "buildRuntime": "static-1",
+      "adapter": "static",
+      "outputDirectory": "./",
+      "path": "public",
+      "buildCommand": "",
+      "installCommand": ""
+    }
+  ]
+}

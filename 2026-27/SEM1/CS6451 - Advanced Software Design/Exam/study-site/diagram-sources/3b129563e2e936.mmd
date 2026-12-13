@@ -1,0 +1,21 @@
+stateDiagram-v2
+  [*] --> Commissioned : / assignManager() assignStaff()
+  Commissioned --> Active : authorised(authorisationCode) [contract signed] / setCampaignActive()
+  Commissioned --> Completed : campaignCancelled / calculateCosts() prepareFinalStatement()
+  state Active {
+    [*] --> Survey
+    Survey --> Evaluation : surveyComplete
+    Evaluation --> Survey : runSurvey
+    --
+    [*] --> AdvertPreparation
+    AdvertPreparation --> Scheduling : advertsApproved / authorise
+    Scheduling --> RunningAdverts : confirmSchedule
+    RunningAdverts --> AdvertPreparation : extendCampaign / modifyBudget
+  }
+  Active --> Suspended : suspendCampaign() / stopAdverts
+  Suspended --> Active : resumeCampaign (to H in each region)
+  Active --> Completed : campaignCompleted / prepareFinalStatement()
+  Completed --> Completed : paymentReceived(payment) [paymentDue - payment > 0]
+  Completed --> Paid : paymentReceived(payment) [paymentDue - payment = 0]
+  Completed --> Paid : paymentReceived(payment) [paymentDue - payment < 0] / generateRefund
+  Paid --> [*] : archiveCampaign / unassignStaff() unassignManager()

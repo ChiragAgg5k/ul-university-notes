@@ -1,0 +1,10 @@
+sequenceDiagram
+  participant S as aConcreteSubject
+  participant O1 as aConcreteObserver
+  participant O2 as anotherConcreteObserver
+  O1->>S: setState()
+  S->>S: notify()
+  S->>O1: update()
+  O1->>S: getState()
+  S->>O2: update()
+  O2->>S: getState()
