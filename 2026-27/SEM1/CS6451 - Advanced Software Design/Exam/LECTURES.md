@@ -5189,6 +5189,11 @@ Why it fails: `Rectangle.setWidth` promises height unchanged (a **postcondition*
 
 DIP says important high-level code (the "policy", what the program is for) should not depend on low-level details (which device, which database). Both should depend on an interface in between. It is called *inversion* because the usual arrow, policy → detail, is turned so that the detail points up to the interface.
 
+**The principle in full** (Martin). Write both halves:
+
+1. High-level modules should not depend on low-level modules. Both should depend on abstractions.
+2. Abstractions should not depend on details. Details should depend on abstractions.
+
 (s.24–30) If OCP is the **goal** of architecture, DIP is the **mechanism**.
 
 **The copy story.** `copy()` reads the keyboard and writes the printer; then a global `tapeReader` flag is added, then a `tapePunch` flag, each a new conditional. The high-level policy (copy characters) depends on low-level devices: rigid and fragile. The fix (C's `getchar`/`putchar` over the `FILE` abstraction is the same idea):

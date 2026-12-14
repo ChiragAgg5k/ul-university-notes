@@ -872,7 +872,22 @@
 </tr>
 </tbody>
 </table></div>
-<p><strong>DIP</strong> (23/24 Q1c). High-level policy should not depend on low-level detail; both should depend on an abstraction. Diagram: <code>Copy</code> uses the <code>Reader</code> and <code>Writer</code> interfaces; <code>KeyboardReader</code> and <code>PrinterWriter</code> implement them, so the detail arrows point up to the interfaces. Benefits: the policy is reusable with new devices; a change to a detail does not ripple upward; easy to test with stubs. OCP is the goal, DIP is the mechanism.</p>
+<p><strong>DIP: Dependency Inversion Principle</strong> (23/24 Q1c). The D in SOLID. The statement has two halves:</p>
+<ol type="1">
+<li>High-level modules should not depend on low-level modules. Both should depend on abstractions.</li>
+<li>Abstractions should not depend on details. Details should depend on abstractions.</li>
+</ol>
+<ul>
+<li><strong>High-level</strong> is the policy, what the program is for ("copy characters"). <strong>Low-level</strong> is the detail (which keyboard, which printer).</li>
+<li><strong>Example:</strong> <code>copy()</code> reads the keyboard and writes the printer directly; each new device adds a flag and a conditional. Fix: <code>Copy</code> depends on the <code>Reader</code> and <code>Writer</code> interfaces, and the devices implement them.</li>
+<li><strong>Why "inversion":</strong> the dependency used to run from policy down to device; now the device points up at an interface.</li>
+</ul>
+<figure class="diagram"><img src="fig/4613521adccb26.svg" width="638" height="390" alt="Worked diagram for the section above"><a href="fig/4613521adccb26.svg">Open full-size diagram ↗</a></figure>
+<ul>
+<li><strong>Benefits:</strong> the policy is reusable with any device and closed to new ones; details are added or replaced without touching it; easy to test with stubs; no flag-driven conditionals.</li>
+<li><strong>Implication (s.30):</strong> do not derive from, associate with or depend on concrete classes. Exceptions: object creation (localise it in factories) and non-volatile classes such as <code>String</code>.</li>
+<li>OCP is the goal; DIP is the mechanism.</li>
+</ul>
 <p><strong>Four design principles</strong> (22/23 Q2a, 23/24 Q1d): the COPE table under <a href="#patterns-at-a-glance">Patterns at a glance</a>.</p>
 <p><strong>Weak packaging</strong> (23/24 Q1f, 4 marks). A component ships with little more than its operation signatures, so its assumptions stay <strong>implicit</strong>: about the component itself (services required, who controls execution), its relationships (interaction style, sync or async), the architecture it expects and the processes it assumes. Two components with conflicting assumptions do not fit even when signatures match (<strong>architectural mismatch</strong>), so developers build monolithically.</p>
 <p><strong>MVC and why the view owns its controller:</strong> see <a href="#mvc">MVC</a>. The controller is one-to-one with its view and interprets input in terms of that view's widgets; the view creates it in <code>makeController()</code> (a Factory Method); a subclass can install a different controller (Strategy).</p>

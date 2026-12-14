@@ -1530,7 +1530,41 @@ Three or four lines each. These are the items that have appeared in Q1.
 | manage complexity | cost of maintaining them (they go stale) |
 | test the design before building; bugs are cheaper to fix | managers rewarded for code, not design |
 
-**DIP** (23/24 Q1c). High-level policy should not depend on low-level detail; both should depend on an abstraction. Diagram: `Copy` uses the `Reader` and `Writer` interfaces; `KeyboardReader` and `PrinterWriter` implement them, so the detail arrows point up to the interfaces. Benefits: the policy is reusable with new devices; a change to a detail does not ripple upward; easy to test with stubs. OCP is the goal, DIP is the mechanism.
+**DIP: Dependency Inversion Principle** (23/24 Q1c). The D in SOLID. The statement has two halves:
+
+1. High-level modules should not depend on low-level modules. Both should depend on abstractions.
+2. Abstractions should not depend on details. Details should depend on abstractions.
+
+- **High-level** is the policy, what the program is for ("copy characters"). **Low-level** is the detail (which keyboard, which printer).
+- **Example:** `copy()` reads the keyboard and writes the printer directly; each new device adds a flag and a conditional. Fix: `Copy` depends on the `Reader` and `Writer` interfaces, and the devices implement them.
+- **Why "inversion":** the dependency used to run from policy down to device; now the device points up at an interface.
+
+```mermaid
+classDiagram
+  class Copy {
+    -itsReader
+    -itsWriter
+    copy()
+  }
+  class Reader {
+    <<interface>>
+    read() int
+  }
+  class Writer {
+    <<interface>>
+    write(char)
+  }
+  Copy --> Reader
+  Copy --> Writer
+  Reader <|.. KeyboardReader
+  Reader <|.. TapeReader
+  Writer <|.. PrinterWriter
+  Writer <|.. PunchWriter
+```
+
+- **Benefits:** the policy is reusable with any device and closed to new ones; details are added or replaced without touching it; easy to test with stubs; no flag-driven conditionals.
+- **Implication (s.30):** do not derive from, associate with or depend on concrete classes. Exceptions: object creation (localise it in factories) and non-volatile classes such as `String`.
+- OCP is the goal; DIP is the mechanism.
 
 **Four design principles** (22/23 Q2a, 23/24 Q1d): the COPE table under [Patterns at a glance](#patterns-at-a-glance).
 

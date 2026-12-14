@@ -211,6 +211,11 @@ trace(2, d.toFixed(2), `A = ${a}. Distance = |A + I − 1|.`);
 <p>Why it fails: <code>Rectangle.setWidth</code> promises height unchanged (a <strong>postcondition</strong>: what a method guarantees after it runs); Square, which keeps width and height equal, weakens that postcondition. Patching clients with <code>typeid</code> checks violates OCP: <strong>violating LSP is tantamount to violating OCP</strong> (s.22).</p>
 </details><details class="reading-section"><summary><h3 id="dip-dependency-inversion-principle">DIP: Dependency Inversion Principle</h3></summary>
 <p>DIP says important high-level code (the "policy", what the program is for) should not depend on low-level details (which device, which database). Both should depend on an interface in between. It is called <em>inversion</em> because the usual arrow, policy → detail, is turned so that the detail points up to the interface.</p>
+<p><strong>The principle in full</strong> (Martin). Write both halves:</p>
+<ol type="1">
+<li>High-level modules should not depend on low-level modules. Both should depend on abstractions.</li>
+<li>Abstractions should not depend on details. Details should depend on abstractions.</li>
+</ol>
 <p>(s.24–30) If OCP is the <strong>goal</strong> of architecture, DIP is the <strong>mechanism</strong>.</p>
 <p><strong>The copy story.</strong> <code>copy()</code> reads the keyboard and writes the printer; then a global <code>tapeReader</code> flag is added, then a <code>tapePunch</code> flag, each a new conditional. The high-level policy (copy characters) depends on low-level devices: rigid and fragile. The fix (C's <code>getchar</code>/<code>putchar</code> over the <code>FILE</code> abstraction is the same idea):</p>
 <div class="sourceCode"><template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="dt">void</span> <span class="fu">copy</span><span class="op">(</span><span class="bu">Reader</span> reader<span class="op">,</span> <span class="bu">Writer</span> writer<span class="op">)</span> <span class="op">{</span></span>
