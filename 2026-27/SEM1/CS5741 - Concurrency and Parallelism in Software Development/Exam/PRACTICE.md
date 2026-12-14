@@ -1,4 +1,4 @@
-Practice questions in the style of Quiz 2, which "mimics the final exam": four options, one correct, one point each. 41 questions across all ten lectures, then 23 on the labs (Q42–Q64). Click an option to check it.
+Practice questions in the style of Quiz 2, which "mimics the final exam": four options, one correct, one point each. 41 questions across all ten lectures, then 23 on the labs (Q42–Q64). Pick an option for each question, then press **Submit** at the end to see your score and the answers to the ones you missed.
 
 ## L1 · Overview and terminology
 
