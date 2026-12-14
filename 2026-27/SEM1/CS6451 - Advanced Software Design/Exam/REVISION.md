@@ -869,18 +869,16 @@ An **architectural pattern** (POSA2), bigger than a GoF class-level pattern.
 classDiagram
   class Interceptor {
     <<interface>>
-    +onPreMarshalRequest(UnmarshaledRequest)
-    +onPostMarshalRequest(MarshaledRequest)
+    +eventCallback(ContextObject)
   }
   class Dispatcher {
     +register(Interceptor)
     +remove(Interceptor)
-    +dispatch(context)
+    +dispatch(ContextObject)
   }
   ConcreteFramework "1" *-- "*" Dispatcher : owns
   Dispatcher o-- "0..*" Interceptor : callbacks
   Interceptor <|.. ConcreteInterceptor
-  Interceptor <|.. Dispatcher
   ConcreteInterceptor ..> ContextObject : uses
   ConcreteFramework ..> ContextObject : creates
   ContextObject --> ConcreteFramework : query and control
