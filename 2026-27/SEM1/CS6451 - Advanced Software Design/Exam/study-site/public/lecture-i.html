@@ -176,32 +176,26 @@ trace(
 </ul>
 </details><details class="reading-section"><summary><h3 id="structure-s14">Structure (s.14)</h3></summary>
 <p>The class diagram shows the six participants and how they connect. You should be able to draw it from memory. Before reading it, recall the four ideas above: the <strong>framework</strong> owns <strong>dispatchers</strong>, the <strong>application</strong> creates <strong>interceptors</strong> and registers them with a dispatcher, and interceptors talk to the framework only through a <strong>context</strong>.</p>
-<p>The POSA2 class diagram, as drawn on the slide:</p>
-<figure class="diagram"><img src="fig/f0fadbdd2eb21b.svg" width="456" height="872" alt="Worked diagram for the section above"><a href="fig/f0fadbdd2eb21b.svg">Open full-size diagram ↗</a></figure>
+<p>The diagram to learn. It uses the same names as the Java later in this lecture (<code>eventCallback</code>, <code>dispatch</code>) and matches the <a href="revision.html#interceptor">revision sheet</a>:</p>
+<figure class="diagram"><img src="fig/587a6d2dbe9da2.svg" width="715" height="726" alt="Worked diagram for the section above"><a href="fig/587a6d2dbe9da2.svg">Open full-size diagram ↗</a></figure>
 <p>How to read it, relationship by relationship:</p>
 <ul>
-<li><strong>ConcreteFramework composes <code>*</code> Dispatchers</strong> (filled diamond on the framework). The framework owns its dispatchers; there can be one per interception group (a set of related interception points, defined in J step 2).</li>
-<li><strong>ConcreteFramework depends on Context</strong> (dashed arrow): it creates context objects when events fire and implements the operations the context exposes (<code>access_internals()</code>).</li>
-<li><strong>Dispatcher associates with <code>1..*</code> Interceptor</strong>: it keeps a list of registered interceptors, typed by the abstract interface, never by concrete class.</li>
+<li><strong>ConcreteFramework owns <code>*</code> Dispatchers</strong> (composition: filled diamond on the framework). There can be one dispatcher per interception group (a set of related interception points, defined in J step 2).</li>
+<li><strong>Dispatcher holds <code>0..*</code> Interceptors</strong> (aggregation: hollow diamond on the dispatcher). The list is typed by the interface, never by a concrete class.</li>
 <li><strong>ConcreteInterceptor realises Interceptor</strong> (dashed line, hollow triangle).</li>
-<li><strong>ConcreteInterceptor <code>&lt;&lt;uses&gt;&gt;</code> Context</strong>: inside a callback it reads and changes framework state through the context.</li>
-<li><strong>Interceptor depends on Context</strong>: the callback signatures take a context parameter.</li>
-<li><strong>Application composes <code>*</code> ConcreteInterceptors</strong> and <strong><code>&lt;&lt;register&gt;&gt;</code> / <code>&lt;&lt;remove&gt;&gt;</code>s</strong> them with the Dispatcher.</li>
+<li><strong>ConcreteInterceptor uses ContextObject</strong> (dashed arrow): inside a callback it reads and changes framework state through the context.</li>
+<li><strong>ConcreteFramework creates ContextObject</strong> (dashed arrow) when an event fires.</li>
+<li><strong>ContextObject points back at ConcreteFramework</strong> (solid arrow, "query and control"): it reads and steers the framework on the interceptor's behalf.</li>
+<li><strong>Application creates ConcreteInterceptor and registers it with the Dispatcher</strong> (two dashed arrows).</li>
 </ul>
 <p>Takeaway: there is <strong>no arrow from the framework to any concrete interceptor</strong>. The framework knows only dispatchers and contexts. That missing arrow is the whole point: new services never change the framework.</p>
-<p>A simpler sketch for drawing by hand:</p>
-<pre class="text"><code>              &lt;&lt;register&gt;&gt;/&lt;&lt;remove&gt;&gt;
- Application -------------------------------&gt; Dispatcher &lt;&gt;---- ConcreteFramework
-     |&lt;&gt;                                       | list      (1)   *   | service()
-     | *                                       | 1..*                | event()
- ConcreteInterceptor - - - - -|&gt; &lt;&lt;interface&gt;&gt; Interceptor           | access_internals()
-     | event1_callback()             event1_callback()               |
-     | event2_callback()             event2_callback()               | creates
-     |                                                               v
-     +------------------- &lt;&lt;uses&gt;&gt; ---------------------------&gt; Context
-                                                                set_value()
-                                                                get_value()
-                                                                consume_service()</code></pre>
+<p><strong>Drawing it by hand.</strong> Use three rows, as above: Interceptor and ContextObject on top, ConcreteInterceptor and Dispatcher in the middle, Application and ConcreteFramework at the bottom. Three mistakes to avoid:</p>
+<ol type="1">
+<li>The aggregation diamond sits on the <strong>Dispatcher</strong> and the line ends at the <strong>Interceptor interface</strong>, not at ConcreteInterceptor.</li>
+<li>Framework to Dispatcher is <strong>composition</strong> (filled diamond), not a dashed arrow.</li>
+<li>ConcreteInterceptor to Interceptor is a <strong>dashed</strong> line; a solid line would mean extending a class.</li>
+</ol>
+<p><strong>What the slide has that you can leave out</strong> (s.14). The POSA2 diagram on the slide writes the callbacks as <code>event1_callback()</code> and <code>event2_callback()</code>, one per interception point. It also lists <code>set_value()</code>, <code>get_value()</code> and <code>consume_service()</code> on the context, <code>service()</code>, <code>event()</code> and <code>access_internals()</code> on the framework, and <code>iterate_list()</code> on the dispatcher. It draws Application as composing its concrete interceptors. If a question asks for the POSA2 method names, use those.</p>
 </details><details class="reading-section"><summary><h3 id="participants-as-crc-cards-s1517">Participants as CRC cards (s.15–17)</h3></summary>
 <p>The slides give each participant as a <strong>CRC card</strong> (Class-Responsibility-Collaborator): a small card naming the class, what it is responsible for, and which other classes it works with. It is the "who does what" view of the same six classes you just saw in the diagram.</p>
 <div class="tablewrap"><table>
@@ -482,12 +476,14 @@ trace(
 <li><strong>Context Object</strong> exposes the state and operations a callback can use for this event.</li>
 <li><strong>Application</strong> runs on the framework, creates concrete interceptors and registers them.</li>
 </ul>
-</div></details></div><div data-slot="card" class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm practice-card"><div data-slot="card-content" class="px-6 practice-prompt"><span class="question-number">Question 2</span><p>Draw the structural (class) diagram of Interceptor.</p></div><details class="practice-answer"><summary>Answer</summary><div class="answer-body"><figure class="diagram answer-figure"><img src="fig/f0fadbdd2eb21b.svg" width="456" height="872" alt="The six Interceptor participants and the relationships to reproduce in a class diagram." loading="lazy"><figcaption>The six Interceptor participants and the relationships to reproduce in a class diagram.</figcaption><a href="fig/f0fadbdd2eb21b.svg">Open full-size diagram ↗</a></figure><ul>
-<li>Six classes. <code>ConcreteFramework</code> (<code>service()</code>, <code>event()</code>, <code>access_internals()</code>) composes <code>*</code> <code>Dispatcher</code>s and has a dependency to <code>Context</code> (it creates contexts).</li>
-<li><code>Dispatcher</code> (list of interceptors; <code>dispatch()</code>, <code>register()</code>, <code>remove()</code>, <code>iterate_list()</code>) has an association to <code>1..*</code> <code>Interceptor</code>.</li>
-<li><code>Interceptor</code> is an interface with abstract <code>event1_callback()</code>, <code>event2_callback()</code>, depending on <code>Context</code>.</li>
-<li><code>ConcreteInterceptor</code> realises <code>Interceptor</code> and has a <code>&lt;&lt;uses&gt;&gt;</code> association to <code>Context</code> (<code>set_value()</code>, <code>get_value()</code>, <code>consume_service()</code>).</li>
-<li><code>Application</code> (<code>do_work()</code>) composes <code>*</code> <code>ConcreteInterceptor</code>s and has <code>&lt;&lt;register&gt;&gt;</code>/<code>&lt;&lt;remove&gt;&gt;</code> associations to <code>Dispatcher</code>.</li>
+</div></details></div><div data-slot="card" class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm practice-card"><div data-slot="card-content" class="px-6 practice-prompt"><span class="question-number">Question 2</span><p>Draw the structural (class) diagram of Interceptor.</p></div><details class="practice-answer"><summary>Answer</summary><div class="answer-body"><figure class="diagram answer-figure"><img src="fig/587a6d2dbe9da2.svg" width="715" height="726" alt="The six Interceptor participants and the relationships to reproduce in a class diagram." loading="lazy"><figcaption>The six Interceptor participants and the relationships to reproduce in a class diagram.</figcaption><a href="fig/587a6d2dbe9da2.svg">Open full-size diagram ↗</a></figure><ul>
+<li>Six classes. <code>ConcreteFramework</code> owns <code>*</code> <code>Dispatcher</code>s (composition) and creates <code>ContextObject</code>s (dashed arrow).</li>
+<li><code>Dispatcher</code> (<code>register(Interceptor)</code>, <code>remove(Interceptor)</code>, <code>dispatch(ContextObject)</code>) holds <code>0..*</code> <code>Interceptor</code>s (aggregation), typed by the interface.</li>
+<li><code>Interceptor</code> is an interface with <code>eventCallback(ContextObject)</code>.</li>
+<li><code>ConcreteInterceptor</code> realises <code>Interceptor</code> (dashed line, hollow triangle) and uses <code>ContextObject</code>.</li>
+<li><code>ContextObject</code> points back at <code>ConcreteFramework</code> to query and control it.</li>
+<li><code>Application</code> creates <code>ConcreteInterceptor</code>s and registers them with the <code>Dispatcher</code>.</li>
+<li>The slide's POSA2 names (<code>event1_callback()</code>, <code>get_value()</code>, <code>consume_service()</code>, <code>access_internals()</code>) are also acceptable.</li>
 </ul>
 </div></details></div><div data-slot="card" class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm practice-card"><div data-slot="card-content" class="px-6 practice-prompt"><span class="question-number">Question 3</span><p>Give the benefits and liabilities of Interceptor, with an example of layer symmetry and of an interception cascade.</p></div><details class="practice-answer"><summary>Answer</summary><div class="answer-body"><figure class="diagram answer-figure"><img src="answer-fig/i3.svg" width="185" height="204" alt="A remote logger can trigger its own interception point indefinitely." loading="lazy"><figcaption>A remote logger can trigger its own interception point indefinitely.</figcaption><a href="answer-fig/i3.svg">Open full-size diagram ↗</a></figure><ul>
 <li><strong>Benefits.</strong> extensibility and flexibility (evolve without breaking APIs); separation of the functional path from the meta path; monitoring and control of the framework (unobtrusive logging); layer symmetry; reusability of general-purpose interceptors.</li>

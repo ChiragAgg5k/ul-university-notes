@@ -867,6 +867,7 @@ An **architectural pattern** (POSA2), bigger than a GoF class-level pattern.
 
 ```mermaid
 classDiagram
+  direction BT
   class Interceptor {
     <<interface>>
     +eventCallback(ContextObject)
@@ -876,14 +877,14 @@ classDiagram
     +remove(Interceptor)
     +dispatch(ContextObject)
   }
-  ConcreteFramework "1" *-- "*" Dispatcher : owns
-  Dispatcher o-- "0..*" Interceptor : callbacks
-  Interceptor <|.. ConcreteInterceptor
-  ConcreteInterceptor ..> ContextObject : uses
-  ConcreteFramework ..> ContextObject : creates
-  ContextObject --> ConcreteFramework : query and control
   Application ..> ConcreteInterceptor : creates
   Application ..> Dispatcher : registers
+  ConcreteFramework "1" *-- "*" Dispatcher : owns
+  ConcreteInterceptor ..|> Interceptor
+  Dispatcher o-- "0..*" Interceptor : callbacks
+  ConcreteInterceptor ..> ContextObject : uses
+  ConcreteFramework ..> ContextObject : creates
+  ConcreteFramework <-- ContextObject : query and control
 ```
 
 | Participant (I s.15–17) | Does | Collaborates with |

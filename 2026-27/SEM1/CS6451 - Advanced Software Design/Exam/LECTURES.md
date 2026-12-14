@@ -3156,77 +3156,49 @@ In detail:
 
 The class diagram shows the six participants and how they connect. You should be able to draw it from memory. Before reading it, recall the four ideas above: the **framework** owns **dispatchers**, the **application** creates **interceptors** and registers them with a dispatcher, and interceptors talk to the framework only through a **context**.
 
-The POSA2 class diagram, as drawn on the slide:
+The diagram to learn. It uses the same names as the Java later in this lecture (`eventCallback`, `dispatch`) and matches the [revision sheet](revision.html#interceptor):
 
 ```mermaid
 classDiagram
-  class Context {
-    set_value()
-    get_value()
-    consume_service()
-  }
-  class ConcreteFramework {
-    service()
-    event()
-    access_internals()
-  }
-  class Dispatcher {
-    list of interceptors
-    dispatch()
-    register()
-    remove()
-    iterate_list()
-  }
-  class Application {
-    do_work()
-  }
-  class ConcreteInterceptor {
-    event1_callback()
-    event2_callback()
-  }
+  direction BT
   class Interceptor {
     <<interface>>
-    event1_callback()*
-    event2_callback()*
+    +eventCallback(ContextObject)
   }
-  ConcreteFramework ..> Context : creates
-  ConcreteFramework *-- "*" Dispatcher
-  Application *-- "*" ConcreteInterceptor
-  Application --> Dispatcher : register and remove
-  ConcreteInterceptor --> Context : uses
-  Interceptor ..> Context
-  Interceptor <|.. ConcreteInterceptor
-  Dispatcher --> "1..*" Interceptor
+  class Dispatcher {
+    +register(Interceptor)
+    +remove(Interceptor)
+    +dispatch(ContextObject)
+  }
+  Application ..> ConcreteInterceptor : creates
+  Application ..> Dispatcher : registers
+  ConcreteFramework "1" *-- "*" Dispatcher : owns
+  ConcreteInterceptor ..|> Interceptor
+  Dispatcher o-- "0..*" Interceptor : callbacks
+  ConcreteInterceptor ..> ContextObject : uses
+  ConcreteFramework ..> ContextObject : creates
+  ConcreteFramework <-- ContextObject : query and control
 ```
 
 How to read it, relationship by relationship:
 
-- **ConcreteFramework composes `*` Dispatchers** (filled diamond on the framework). The framework owns its dispatchers; there can be one per interception group (a set of related interception points, defined in J step 2).
-- **ConcreteFramework depends on Context** (dashed arrow): it creates context objects when events fire and implements the operations the context exposes (`access_internals()`).
-- **Dispatcher associates with `1..*` Interceptor**: it keeps a list of registered interceptors, typed by the abstract interface, never by concrete class.
+- **ConcreteFramework owns `*` Dispatchers** (composition: filled diamond on the framework). There can be one dispatcher per interception group (a set of related interception points, defined in J step 2).
+- **Dispatcher holds `0..*` Interceptors** (aggregation: hollow diamond on the dispatcher). The list is typed by the interface, never by a concrete class.
 - **ConcreteInterceptor realises Interceptor** (dashed line, hollow triangle).
-- **ConcreteInterceptor `<<uses>>` Context**: inside a callback it reads and changes framework state through the context.
-- **Interceptor depends on Context**: the callback signatures take a context parameter.
-- **Application composes `*` ConcreteInterceptors** and **`<<register>>` / `<<remove>>`s** them with the Dispatcher.
+- **ConcreteInterceptor uses ContextObject** (dashed arrow): inside a callback it reads and changes framework state through the context.
+- **ConcreteFramework creates ContextObject** (dashed arrow) when an event fires.
+- **ContextObject points back at ConcreteFramework** (solid arrow, "query and control"): it reads and steers the framework on the interceptor's behalf.
+- **Application creates ConcreteInterceptor and registers it with the Dispatcher** (two dashed arrows).
 
 Takeaway: there is **no arrow from the framework to any concrete interceptor**. The framework knows only dispatchers and contexts. That missing arrow is the whole point: new services never change the framework.
 
-A simpler sketch for drawing by hand:
+**Drawing it by hand.** Use three rows, as above: Interceptor and ContextObject on top, ConcreteInterceptor and Dispatcher in the middle, Application and ConcreteFramework at the bottom. Three mistakes to avoid:
 
-```text
-              <<register>>/<<remove>>
- Application -------------------------------> Dispatcher <>---- ConcreteFramework
-     |<>                                       | list      (1)   *   | service()
-     | *                                       | 1..*                | event()
- ConcreteInterceptor - - - - -|> <<interface>> Interceptor           | access_internals()
-     | event1_callback()             event1_callback()               |
-     | event2_callback()             event2_callback()               | creates
-     |                                                               v
-     +------------------- <<uses>> ---------------------------> Context
-                                                                set_value()
-                                                                get_value()
-                                                                consume_service()
-```
+1. The aggregation diamond sits on the **Dispatcher** and the line ends at the **Interceptor interface**, not at ConcreteInterceptor.
+2. Framework to Dispatcher is **composition** (filled diamond), not a dashed arrow.
+3. ConcreteInterceptor to Interceptor is a **dashed** line; a solid line would mean extending a class.
+
+**What the slide has that you can leave out** (s.14). The POSA2 diagram on the slide writes the callbacks as `event1_callback()` and `event2_callback()`, one per interception point. It also lists `set_value()`, `get_value()` and `consume_service()` on the context, `service()`, `event()` and `access_internals()` on the framework, and `iterate_list()` on the dispatcher. It draws Application as composing its concrete interceptors. If a question asks for the POSA2 method names, use those.
 
 ### Participants as CRC cards (s.15–17)
 
@@ -3489,11 +3461,13 @@ The slides use `Vector`, `addElement` and `removeElement` (J s.26); `ArrayList` 
 
 **Answer.**
 
-- Six classes. `ConcreteFramework` (`service()`, `event()`, `access_internals()`) composes `*` `Dispatcher`s and has a dependency to `Context` (it creates contexts).
-- `Dispatcher` (list of interceptors; `dispatch()`, `register()`, `remove()`, `iterate_list()`) has an association to `1..*` `Interceptor`.
-- `Interceptor` is an interface with abstract `event1_callback()`, `event2_callback()`, depending on `Context`.
-- `ConcreteInterceptor` realises `Interceptor` and has a `<<uses>>` association to `Context` (`set_value()`, `get_value()`, `consume_service()`).
-- `Application` (`do_work()`) composes `*` `ConcreteInterceptor`s and has `<<register>>`/`<<remove>>` associations to `Dispatcher`.
+- Six classes. `ConcreteFramework` owns `*` `Dispatcher`s (composition) and creates `ContextObject`s (dashed arrow).
+- `Dispatcher` (`register(Interceptor)`, `remove(Interceptor)`, `dispatch(ContextObject)`) holds `0..*` `Interceptor`s (aggregation), typed by the interface.
+- `Interceptor` is an interface with `eventCallback(ContextObject)`.
+- `ConcreteInterceptor` realises `Interceptor` (dashed line, hollow triangle) and uses `ContextObject`.
+- `ContextObject` points back at `ConcreteFramework` to query and control it.
+- `Application` creates `ConcreteInterceptor`s and registers them with the `Dispatcher`.
+- The slide's POSA2 names (`event1_callback()`, `get_value()`, `consume_service()`, `access_internals()`) are also acceptable.
 
 **Q3.** Give the benefits and liabilities of Interceptor, with an example of layer symmetry and of an interception cascade.
 
