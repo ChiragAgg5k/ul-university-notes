@@ -869,8 +869,7 @@ Cover the right-hand column, say the answer, then check. Bold words are the ones
 | Three forces | **Add** services without restructuring · **don't break** existing applications · **watch and steer** (monitor and control) |
 | Six participants | Concrete Framework · Interceptor · Concrete Interceptor · Dispatcher · Context Object · Application |
 | Sequence senders | **F, A, A** then **F, F, D, I, C** |
-| Eight messages | create dispatcher · create interceptor · attach · create context · callback(context) · event_callback(context) · get_value() · access_internals() |
-| Seven steps | Model framework · interception points · context objects · interceptors · dispatchers · callbacks in the framework · concrete interceptors |
+| Seven implementation steps | 1 **Model** the internal behaviour of the framework · 2 Identify and model **interception points** · 3 Specify the **context objects** · 4 Specify the **interceptors** · 5 Specify the **dispatchers** · 6 Implement the **callback mechanisms** in the concrete framework · 7 Implement the **concrete interceptors** |
 | Five benefits (E-S-M-L-R) | **Extensibility** · **Separation of concerns** (functional vs meta path) · **Monitoring and control** · **Layer symmetry** (encrypt on client, decrypt on server) · **Reusability** (one logger, many apps) |
 | Three liabilities | **Complex design** · **malicious or erroneous interceptors** · **interception cascades** (infinite recursion) |
 | Class diagram traps | Aggregation diamond on **Dispatcher**, ending at the **Interceptor interface** · Framework **composes** Dispatchers · realisation is **dashed** |
