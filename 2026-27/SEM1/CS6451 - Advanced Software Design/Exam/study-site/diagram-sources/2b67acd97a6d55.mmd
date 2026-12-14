@@ -1,0 +1,7 @@
+flowchart LR
+  O1(["add premium<br/>surcharge"]) --> D1["booking charge"]
+  O2(["charge late-<br/>cancellation fee"]) --> D1
+  O3(["charge<br/>no-show fee"]) --> D1
+  D1 -. "Rule 5: same kind of operation,<br/>same output" .-> M(["charge booking fee"])
+  M --> D2["booking charge"]
+  D2 -. "Step 4 (team): charges<br/>belong to the account" .-> S["Billing service"]

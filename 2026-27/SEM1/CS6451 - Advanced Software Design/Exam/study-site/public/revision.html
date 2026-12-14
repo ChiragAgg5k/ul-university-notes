@@ -1036,37 +1036,109 @@ After:    Copy ───────&gt; Reader (interface) &lt;─────�
 <li>Explain which services your team actually deployed and why. Distinguish the paper’s result from your team’s design decisions.</li>
 <li>Compare the same decision with a method that uses different evidence.</li>
 </ol>
-<p><strong>Worked example (Chen et al. and the gym membership project)</strong></p>
-<ul>
-<li><strong>Input.</strong> The team drew a purified data-flow diagram for each feature, showing which operations consumed or produced each piece of data.</li>
-<li><strong>Rule.</strong> The premium surcharge, late fee and no-show fee all produce a booking charge. Chen’s Rule 5 allowed the team to merge those operations. Each remaining operation and its output became a candidate.</li>
-<li><strong>Result.</strong> Four diagrams yielded 28 candidate occurrences (8 + 9 + 5 + 6), or <strong>18 distinct candidates</strong> after removing overlaps. <a href="https://github.com/CS6451-Advanced-Software-Design/Gym-Membership/blob/v2.0.0/report/part2/sections/02-porting-approach.md">Gym project decomposition</a></li>
-<li><strong>Team decision.</strong> The team grouped candidates by data ownership and deployed <strong>four business services</strong> behind a gateway: Member, Membership, Scheduling and Billing. Scheduling owned bookings, so it handled attendance and called Billing for a no-show fee.</li>
-<li><strong>Paper distinction.</strong> Chen’s 2017 procedure ends at fine-grained candidates. The gym team chose the final service boundaries. Li et al.’s 2019 follow-up explicitly clusters operations with their data stores. <a href="https://github.com/CS6451-Advanced-Software-Design/Gym-Membership/blob/v2.0.0/report/part2/sections/06-approach-evaluation.md">Gym project evaluation</a> · <a href="https://doi.org/10.1016/j.jss.2019.07.008">Li et al.</a></li>
-</ul>
+<h4 id="what-the-team-did-chens-method-plus-one-step-of-its-own">What the team did: Chen's method plus one step of its own</h4>
+<p>Chen, Li and Li (2017) split a monolith by <strong>following its data instead of its classes</strong>. Two operations that produce the same kind of data belong together, and the place where data changes hands is a good place to cut.</p>
+<figure class="diagram"><img src="fig/968533bff21fd5.svg" width="1180" height="235" alt="Worked diagram for the section above"><a href="fig/968533bff21fd5.svg">Open full-size diagram ↗</a></figure>
 <div class="tablewrap"><table>
 <thead>
 <tr>
-<th>Example method</th>
-<th>What drives the proposed boundary?</th>
+<th>Step</th>
+<th>What happens</th>
+<th>Gym project</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://doi.org/10.1109/APSEC.2017.53">Chen et al.</a></td>
-<td>Follow business data through operations. In the gym example, the common booking-charge output explains the fee merge.</td>
+<td>1 Purified DFD</td>
+<td>Draw each operation as a verb (oval) and each piece of data as a noun (box). Leave out data stores and external actors. Rule 1: one processing step per operation. Rule 2: names come from the business logic.</td>
+<td>One diagram per Part 1 feature. <code>signUp()</code> was one long method; drawn out, it touched a member, a plan, a membership and an invoice.</td>
 </tr>
 <tr>
-<td><a href="https://servicecutter.github.io/">Service Cutter</a></td>
-<td>Model fine-grained domain elements, weight coupling criteria such as shared lifecycle and security requirements, then cluster the resulting graph. The priorities you choose influence the cut.</td>
+<td>2 Condense</td>
+<td>Rule 3: one output per operation. Rule 4: each data item comes from one type of operation. <strong>Rule 5: merge operations of the same kind that produce the same data.</strong></td>
+<td>The premium surcharge, late-cancellation fee and no-show fee all produce a booking charge, so they merged into one <code>charge booking fee</code> operation.</td>
 </tr>
 <tr>
-<td><a href="https://doi.org/10.1109/ICWS.2017.61">Mazlami et al.</a></td>
-<td>Build a coupling graph from evidence in the codebase and its evolution. For example, classes that repeatedly change together can be candidates to keep together.</td>
+<td>3 Candidates</td>
+<td>Each remaining operation plus its output is one candidate. The paper says these are the most fine-grained candidates, not final services.</td>
+<td>28 occurrences across four diagrams (Membership 8, Billing 9, Member 5, Scheduling 6), <strong>18 distinct</strong> after removing overlaps.</td>
+</tr>
+<tr>
+<td>4 Group (team)</td>
+<td>Not in the 2017 paper. Put candidates that create or change the same data in the same service.</td>
+<td><strong>Member, Membership, Scheduling, Billing</strong>, plus a gateway for a single entry point.</td>
 </tr>
 </tbody>
 </table></div>
-<p><strong>Rehearse from memory.</strong> Sketch one boundary from your module project (e.g., three gym fees → one charge candidate → Billing). Explain which step came from the paper you chose and which step your team decided.</p>
+<p>Sources: <a href="https://github.com/CS6451-Advanced-Software-Design/Gym-Membership/blob/v2.0.0/report/part2/sections/02-porting-approach.md">Gym project decomposition</a> · <a href="https://github.com/CS6451-Advanced-Software-Design/Gym-Membership/blob/v2.0.0/report/part2/sections/06-approach-evaluation.md">Gym project evaluation</a> · <a href="https://doi.org/10.1109/APSEC.2017.53">Chen et al.</a></p>
+<h4 id="the-one-decision-to-draw-three-fees-become-one-candidate">The one decision to draw: three fees become one candidate</h4>
+<figure class="diagram"><img src="fig/2b67acd97a6d55.svg" width="1431" height="312" alt="Worked diagram for the section above"><a href="fig/2b67acd97a6d55.svg">Open full-size diagram ↗</a></figure>
+<ul>
+<li><strong>Ovals are operations, boxes are data.</strong> That is all the notation a purified DFD has, so it is quick to draw.</li>
+<li><strong>The paper's part:</strong> Rule 5 merges the three fee operations because they produce the same data.</li>
+<li><strong>The team's part:</strong> putting that candidate in Billing, and deciding that Scheduling records attendance and calls Billing for the no-show fee.</li>
+</ul>
+<p><strong>Where the paper stopped helping.</strong> Attendance was first planned for Member, which would have called Scheduling over HTTP. Scheduling already held the booking and already called Billing for its other fees, so moving attendance there removed a whole HTTP call. Chen's rules did not say which option was better; the team talked it through. Other choices the rules did not make: notifications stayed as an adapter inside each service (too small for a service of its own), and Membership and Billing still call each other at sign-up.</p>
+<h4 id="how-other-methods-would-draw-the-same-boundary">How other methods would draw the same boundary</h4>
+<p>All three methods end with a grouping. They differ in <strong>what evidence goes in</strong> and <strong>who or what decides the cut</strong>.</p>
+<figure class="diagram"><img src="fig/adf6d3bbee5b34.svg" width="744" height="777" alt="Worked diagram for the section above"><a href="fig/adf6d3bbee5b34.svg">Open full-size diagram ↗</a></figure>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th></th>
+<th><a href="https://doi.org/10.1109/APSEC.2017.53">Chen et al.</a></th>
+<th><a href="https://servicecutter.github.io/">Service Cutter</a></th>
+<th><a href="https://doi.org/10.1109/ICWS.2017.61">Mazlami et al.</a></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Evidence</strong></td>
+<td>How business data flows through operations</td>
+<td>A domain model plus requirements: use cases, owners, security, consistency</td>
+<td>The existing code and its commit history</td>
+</tr>
+<tr>
+<td><strong>Unit that gets grouped</strong></td>
+<td>Operation with its output data</td>
+<td><strong>Nanoentity</strong>: a single attribute or operation, finer than an entity</td>
+<td>Class</td>
+</tr>
+<tr>
+<td><strong>What decides the cut</strong></td>
+<td>Merge rules, then people</td>
+<td>A clustering algorithm over a weighted graph. The priorities you set per criterion change the result</td>
+<td>A clustering algorithm over the coupling graph</td>
+</tr>
+<tr>
+<td><strong>Coupling means</strong></td>
+<td>Producing the same data</td>
+<td>16 criteria, e.g. same identity and lifecycle, shared owner, consistency, security</td>
+<td>Classes that <strong>change together</strong> (logical), use the <strong>same vocabulary</strong> (semantic) or are edited by the <strong>same developers</strong> (contributor)</td>
+</tr>
+<tr>
+<td><strong>Setup cost</strong></td>
+<td>One hand-drawn diagram</td>
+<td>An entity-relationship model and scores for the criteria</td>
+<td>A real commit history; nothing to draw</td>
+</tr>
+<tr>
+<td><strong>Main weakness</strong></td>
+<td>Step 1 is manual and another person might draw it differently. Stops at candidates. Says nothing about data ownership</td>
+<td>The scores are still someone's judgement, made earlier and in a tool</td>
+<td>Only sees what the code already does. A young or tangled history gives weak evidence, and it says nothing about requirements</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>The same decision under each method</strong> (where should attendance and the booking fees live?):</p>
+<ul>
+<li><strong>Chen:</strong> the rules merge the three fees but are silent on attendance. The team decided by talking it through.</li>
+<li><strong>Service Cutter:</strong> it would measure the answer. Booking and attendance data share identity and lifecycle and are used by the same use cases, so their nanoentities would score as tightly coupled and cluster together. It would need an entity-relationship model and scored criteria first.</li>
+<li><strong>Mazlami et al.:</strong> it would look at the Part 1 commits. If the booking and attendance classes kept changing together, it would group them. It only works from a real history, so it suits a mature monolith better than a one-semester project.</li>
+</ul>
+<p><strong>Why Chen's method fitted this project.</strong> It needs one diagram that every team member can read and trace back to a use case, and four people could agree on four services and a gateway in one afternoon. It would be worth rethinking for a much larger system, where not every ownership question stays a quick conversation and a measured method such as Service Cutter pays back its setup cost.</p>
+<p><strong>Model answer to rehearse (about 120 words).</strong> "We used Chen et al. (2017), which decomposes by data flow. We drew a purified data-flow diagram per feature, with operations as ovals and data as boxes. Rule 5 merges operations of the same kind with the same output, so our premium surcharge, late-cancellation fee and no-show fee became one <code>charge booking fee</code> candidate. The method gave 18 fine-grained candidates and stops there, so we added a step: group candidates by data ownership, giving Member, Membership, Scheduling and Billing behind a gateway. Service Cutter (Gysel et al., 2016) works differently: it scores 16 coupling criteria between nanoentities and clusters a weighted graph, so the cut is computed, not argued, but it needs an entity-relationship model and scores that are still judgement calls."</p>
+<p><strong>Rehearse from memory.</strong> Draw the three-fees diagram above, then say which step came from the paper and which the team decided. Then name one thing Service Cutter needs that Chen's method does not.</p>
 <h3 id="mvc">MVC</h3>
 <ul>
 <li>Model: core data and logic; View: shows it, observes Model; Controller: input for its View (D1 s.20)</li>

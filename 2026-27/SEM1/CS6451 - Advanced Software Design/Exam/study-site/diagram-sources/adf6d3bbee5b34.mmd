@@ -1,0 +1,14 @@
+flowchart TB
+  subgraph chen["Chen et al. (2017): follow the data"]
+    direction LR
+    c1["Use cases and<br/>business logic"] --> c2["Purified DFD,<br/>drawn by hand"] --> c3["Merge rules<br/>3 to 5"] --> c4["Fine-grained candidates;<br/>people group them"]
+  end
+  subgraph sc["Service Cutter (Gysel et al., 2016): score the coupling"]
+    direction LR
+    s1["Entity-relationship model<br/>+ use cases, roles,<br/>security zones"] --> s2["Nanoentities scored on<br/>16 coupling criteria,<br/>with priorities"] --> s3["Weighted graph,<br/>clustering algorithm"] --> s4["Suggested<br/>service cuts"]
+  end
+  subgraph maz["Mazlami et al. (2017): mine the code history"]
+    direction LR
+    m1["The monolith's<br/>version-control<br/>history"] --> m2["Class graph weighted by<br/>logical, semantic or<br/>contributor coupling"] --> m3["Graph clustering<br/>algorithm"] --> m4["Classes grouped<br/>into services"]
+  end
+  chen ~~~ sc ~~~ maz

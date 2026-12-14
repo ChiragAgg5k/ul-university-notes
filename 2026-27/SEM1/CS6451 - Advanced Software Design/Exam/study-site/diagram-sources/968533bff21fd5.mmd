@@ -1,0 +1,12 @@
+flowchart LR
+  subgraph paper["From the paper"]
+    direction LR
+    A["Use cases and<br/>Part 1 service classes"] --> B["Step 1<br/>Purified data-flow diagram<br/>(drawn by hand)"]
+    B --> C["Step 2<br/>Condense with<br/>Rules 3, 4 and 5"]
+    C --> D["Step 3<br/>18 fine-grained<br/>candidates"]
+  end
+  subgraph team["Added by the team"]
+    direction LR
+    E["Step 4<br/>Group candidates by<br/>who owns the data"] --> F["4 business services<br/>+ API gateway"]
+  end
+  D --> E
