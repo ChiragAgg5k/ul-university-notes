@@ -840,35 +840,30 @@ COMPONENT (development view, TYPES)       DEPLOYMENT (physical view, INSTANCES)
 
 ## Cheat sheet
 
-### Your paper and microservice boundaries
+### Exam focus
 
-**Exam prompt (paraphrased).** How did you use the paper you chose (e.g., Chen et al., 2017) to identify microservices in your module project (e.g., the gym membership project)? How would another method draw those boundaries?
+Q1 (12 marks) is compulsory; then answer two of Q2–Q5 (14 marks each). The two long questions are 28 of the 40 marks, so this sheet puts three long-question topics first. Learn all three and answer the best two.
 
-**Build your answer around one decision.**
+| Long question | Why | Be able to produce from memory |
+| --- | --- | --- |
+| [Interceptor](#interceptor) | the lecturer said a question is likely (M s.25) | context and forces, six participants, eight-message sequence, seven steps, Java, consequences |
+| [Command](#command) | long question on both past finals | participants, remote control with undo in Java, Replace Conditional Dispatcher |
+| [Factory Method](#factory-method) | full Q5 on both past finals | structure, maze refactor, dependency firewall, creation versus factory method |
 
-1. Name the evidence your paper uses and show one example from your project.
-2. Apply the paper’s rule to that example. Identify the candidate boundary it suggested.
-3. Explain which services your team actually deployed and why. Distinguish the paper’s result from your team’s design decisions.
-4. Compare the same decision with a method that uses different evidence.
+Every long answer earns its marks from the same three things: **a diagram, Java code and consequences**.
 
-**Worked example (Chen et al. and the gym membership project)**
-
-- **Input.** The team drew a purified data-flow diagram for each feature, showing which operations consumed or produced each piece of data.
-- **Rule.** The premium surcharge, late fee and no-show fee all produce a booking charge. Chen’s Rule 5 allowed the team to merge those operations. Each remaining operation and its output became a candidate.
-- **Result.** Four diagrams yielded 28 candidate occurrences (8 + 9 + 5 + 6), or **18 distinct candidates** after removing overlaps. [Gym project decomposition](https://github.com/CS6451-Advanced-Software-Design/Gym-Membership/blob/v2.0.0/report/part2/sections/02-porting-approach.md)
-- **Team decision.** The team grouped candidates by data ownership and deployed **four business services** behind a gateway: Member, Membership, Scheduling and Billing. Scheduling owned bookings, so it handled attendance and called Billing for a no-show fee.
-- **Paper distinction.** Chen’s 2017 procedure ends at fine-grained candidates. The gym team chose the final service boundaries. Li et al.’s 2019 follow-up explicitly clusters operations with their data stores. [Gym project evaluation](https://github.com/CS6451-Advanced-Software-Design/Gym-Membership/blob/v2.0.0/report/part2/sections/06-approach-evaluation.md) · [Li et al.](https://doi.org/10.1016/j.jss.2019.07.008)
-
-| Example method | What drives the proposed boundary? |
-| --- | --- |
-| [Chen et al.](https://doi.org/10.1109/APSEC.2017.53) | Follow business data through operations. In the gym example, the common booking-charge output explains the fee merge. |
-| [Service Cutter](https://servicecutter.github.io/) | Model fine-grained domain elements, weight coupling criteria such as shared lifecycle and security requirements, then cluster the resulting graph. The priorities you choose influence the cut. |
-| [Mazlami et al.](https://doi.org/10.1109/ICWS.2017.61) | Build a coupling graph from evidence in the codebase and its evolution. For example, classes that repeatedly change together can be candidates to keep together. |
-
-**Rehearse from memory.** Sketch one boundary from your module project (e.g., three gym fees → one charge candidate → Billing). Explain which step came from the paper you chose and which step your team decided.
-
+For Q1, learn the [short answers](#q1-short-answers) as three or four lines each. Everything under [Lower priority](#lower-priority) is a skim only.
 
 ### Interceptor
+
+An **architectural pattern** (POSA2), bigger than a GoF class-level pattern.
+
+- **Context:** developing frameworks that can be extended transparently.
+- **Forces:** add, don't break, watch and steer.
+  1. Integrate additional out-of-band services (logging, security, timing) **without restructuring** the architecture.
+  2. Integration must **not affect existing** services or applications.
+  3. Applications may need to **monitor and control** the framework's behaviour.
+- **Solution:** the framework announces chosen events, outsiders register for them, and the framework calls them back with a context object they use to read and steer it.
 
 ```mermaid
 classDiagram
@@ -902,6 +897,32 @@ classDiagram
 | Context Object | read state, control behaviour | Concrete Framework |
 | Application | creates and registers interceptors | Dispatcher, Concrete Interceptor |
 
+**Sequence: eight messages.** Senders go **F, A, A**, then **F, F, D, I, C**.
+
+```mermaid
+sequenceDiagram
+  participant A as Application
+  participant CI as ConcreteInterceptor
+  participant CO as ContextObject
+  participant D as Dispatcher
+  participant F as ConcreteFramework
+  F->>D: 1 create
+  A->>CI: 2 create
+  A->>D: 3 attach(interceptor)
+  Note right of F: event() arrives
+  F->>CO: 4 create
+  F->>D: 5 callback(context)
+  loop each registered interceptor
+    D->>CI: 6 event_callback(context)
+    CI->>CO: 7 get_value()
+    CO->>F: 8 access_internals()
+  end
+```
+
+- The **framework** creates both the dispatcher and the context object.
+- The interceptor **never calls the framework directly**; it goes through the context.
+- One sentence covers the rest: "the interceptor can also call `consume_service()` on the context to change the framework's behaviour."
+
 ```text
 7 STEPS (I s.22, J s.11)
 1 Model framework       composite state machine of intercept-able behaviour
@@ -922,6 +943,83 @@ classDiagram
 | PostMarshalOutRequest | start latency timer | Reader |
 | PreMarshalInReply | stop latency timer | Reader |
 | PostMarshalInReply | postconditions, decrypt, validate | Reader + Writer |
+
+**Smallest Java version: write this first.** The comment numbers match the eight messages.
+
+```java
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) throws Exception {
+        ConcreteFramework framework = new ConcreteFramework();
+        Interceptor logger = new LoggingInterceptor(); // 2 create
+        framework.dispatcher.register(logger); // 3 attach
+        framework.event("credit(100)");
+    }
+}
+
+interface Interceptor {
+    void eventCallback(ContextObject context);
+}
+
+class ContextObject {
+    private final ConcreteFramework framework;
+
+    ContextObject(ConcreteFramework framework) {
+        this.framework = framework;
+    }
+
+    String getValue() {
+        return framework.accessInternals(); // 8 access_internals
+    }
+}
+
+class Dispatcher {
+    private final List<Interceptor> interceptors = new ArrayList<>();
+
+    public synchronized void register(Interceptor i) {
+        interceptors.add(i);
+    }
+
+    public synchronized void remove(Interceptor i) {
+        interceptors.remove(i);
+    }
+
+    public void dispatch(ContextObject context) {
+        List<Interceptor> copy;
+        synchronized (this) {
+            copy = new ArrayList<>(interceptors);
+        }
+        for (Interceptor i : copy) i.eventCallback(context); // 6 event_callback
+    }
+}
+
+class ConcreteFramework {
+    final Dispatcher dispatcher = new Dispatcher(); // 1 create
+    private String request;
+
+    void event(String request) {
+        this.request = request;
+        ContextObject context = new ContextObject(this); // 4 create
+        dispatcher.dispatch(context); // 5 callback
+        System.out.println("framework carries on with " + request);
+    }
+
+    String accessInternals() {
+        return request;
+    }
+}
+
+class LoggingInterceptor implements Interceptor {
+    public void eventCallback(ContextObject context) {
+        System.out.println("log: " + context.getValue()); // 7 get_value
+    }
+}
+```
+
+`dispatch` loops over a **copy** for two reasons: the list can change during the loop (an interceptor removes itself, another thread registers one), and the lock is not held while third-party code runs.
+
+**The ORB version**, with lecture J's names:
 
 ```java
 import java.util.*;
@@ -1065,21 +1163,411 @@ class Request implements UnmarshaledRequest {
 | layer symmetry: client transform, server inverse | |
 | reusability | |
 
+Benefits in order: **E-S-M-L-R**. Cascade example: a logging interceptor sends its log through the same ORB, which triggers the interceptor again.
+
 - Known uses: all middleware, Glassfish, Tomcat, SharePoint, IE plugins (I s.21)
 - Links: Observer (registration), Command (callback), Strategy (order), Singleton (`theInstance()`), Proxy (dispatcher)
 
-### Broker
+| Command | Interceptor |
+| --- | --- |
+| Command, `execute()` | Interceptor, `eventCallback(context)` |
+| ConcreteCommand | ConcreteInterceptor |
+| Invoker | Dispatcher |
+| Client | Application |
+| Receiver | the framework, reached through the context |
 
-```text
-Client -> Stub (client-side proxy) -> ORB (client) ~~~ ORB (server) -> Skeleton (server-side proxy) -> remote method
-          generated from IDL          marshal                          unmarshal
-ORB = kernel: marshalling, connection management, security          (I s.6, J s.4)
+### Command
+
+**Intent (GoF):** "Encapsulates a request as an object, thereby letting you parameterise clients with different requests, queue or log requests, and support undoable operations."
+
+| Participant | Remote example | Job |
+| --- | --- | --- |
+| Command | `Command` | declares `execute()` and `undo()` |
+| ConcreteCommand | `LightOnCommand` | binds a receiver to an action; `execute()` calls it |
+| Invoker | `RemoteControl` | asks the command to carry out the request |
+| Receiver | `Light`, `TV` | performs the real operation |
+| Client | `main()` | creates receivers and commands; registers them with the invoker |
+
+```mermaid
+classDiagram
+  class RemoteControl {
+    onCommands[]
+    offCommands[]
+    undoCommand
+    setCommand(slot, on, off)
+    onButtonPushed(slot)
+    offButtonPushed(slot)
+    undoButtonPushed()
+  }
+  class Command {
+    <<interface>>
+    execute()
+    undo()
+  }
+  class Light {
+    switchOn()
+    switchOff()
+  }
+  RemoteControl o-- "*" Command
+  Command <|.. LightOnCommand
+  Command <|.. LightOffCommand
+  Command <|.. TVOnCommand
+  Command <|.. TVOffCommand
+  Command <|.. NoCommand
+  LightOnCommand --> Light
+  LightOffCommand --> Light
+  TVOnCommand --> TV
+  TVOffCommand --> TV
 ```
 
-- POSA1 participants (not in slides): Client, Server, Broker, client/server proxies, Bridge
-- Pros (not in slides): location transparency, portability, interoperability
-- Cons (not in slides): indirection cost, fault tolerance, debugging
-- Interceptor plugs out-of-band services into the ORB
+**Remote control with undo** (22/23 Q2b–c, 23/24 Q3a). `Command` is an interface because the receivers differ (`Light`, `TV`).
+
+```java
+public class Main {
+    public static void main(String[] args) throws Exception {
+        RemoteControl remote = new RemoteControl(2);
+        Light light = new Light();
+        remote.setCommand(0, new LightOnCommand(light), new LightOffCommand(light));
+        remote.onButtonPushed(0); // Light is on
+        remote.undoButtonPushed(); // Light is off
+    }
+}
+
+interface Command {
+    void execute();
+    void undo();
+}
+
+class Light { // receiver
+    void switchOn() {
+        System.out.println("Light is on");
+    }
+
+    void switchOff() {
+        System.out.println("Light is off");
+    }
+}
+
+class LightOnCommand implements Command {
+    private final Light light;
+
+    LightOnCommand(Light light) {
+        this.light = light;
+    }
+
+    public void execute() {
+        light.switchOn();
+    }
+
+    public void undo() {
+        light.switchOff();
+    }
+}
+
+class LightOffCommand implements Command {
+    private final Light light;
+
+    LightOffCommand(Light light) {
+        this.light = light;
+    }
+
+    public void execute() {
+        light.switchOff();
+    }
+
+    public void undo() {
+        light.switchOn();
+    }
+}
+
+class NoCommand implements Command { // null object
+    public void execute() {
+    }
+
+    public void undo() {
+    }
+}
+
+class RemoteControl { // invoker
+    private final Command[] onCommands;
+    private final Command[] offCommands;
+    private Command undoCommand;
+
+    RemoteControl(int slots) {
+        onCommands = new Command[slots];
+        offCommands = new Command[slots];
+        Command none = new NoCommand();
+        for (int i = 0; i < slots; i++) {
+            onCommands[i] = none;
+            offCommands[i] = none;
+        }
+        undoCommand = none;
+    }
+
+    void setCommand(int slot, Command on, Command off) {
+        onCommands[slot] = on;
+        offCommands[slot] = off;
+    }
+
+    void onButtonPushed(int slot) {
+        onCommands[slot].execute();
+        undoCommand = onCommands[slot];
+    }
+
+    void offButtonPushed(int slot) {
+        offCommands[slot].execute();
+        undoCommand = offCommands[slot];
+    }
+
+    void undoButtonPushed() {
+        undoCommand.undo();
+    }
+}
+```
+
+- **Undo is two things:** every command knows its own opposite (`undo()`), and the invoker remembers the last command it ran (`undoCommand`).
+- **`NoCommand` is a null object:** it does nothing and fills empty slots, so the remote never checks for `null`.
+- **Undo that needs state:** a ceiling fan's off command saves `prevSpeed = fan.getSpeed()` in `execute()` and restores it in `undo()`.
+
+**Consequences:** decoupling (invoker from receiver); commands are first-class objects (store, pass, queue, log); composite commands (macros); easy to add commands (a new class, nothing existing changes).
+
+**Replace Conditional Dispatcher with Command** (Kerievsky; 22/23 Q3a, 23/24 Q3c). The problem is one method with an `if/else` chain on an action name, edited for every new action.
+
+1. Extract each branch into its own method (Extract Method).
+2. Move each method into its own class with `execute()` (Extract Class).
+3. Give the classes a common type: an interface or abstract class declaring `execute()`.
+4. Build a map from action name to command object, filled once in the constructor.
+5. Replace the chain with a lookup, then `execute()`.
+
+```java
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) throws Exception {
+        CatalogApp app = new CatalogApp();
+        System.out.println(app.executeActionAndGetResponse("NEW_WORKSHOP", Map.of("name", "Design")));
+        System.out.println(app.executeActionAndGetResponse("RENAME", Map.of()));
+    }
+}
+
+abstract class Handler { // Command
+    protected final CatalogApp app; // receiver
+
+    Handler(CatalogApp app) {
+        this.app = app;
+    }
+
+    abstract String execute(Map<String, String> parameters);
+}
+
+class NewWorkshopHandler extends Handler { // ConcreteCommand
+    NewWorkshopHandler(CatalogApp app) {
+        super(app);
+    }
+
+    String execute(Map<String, String> parameters) {
+        app.catalog.add(parameters.get("name"));
+        return app.catalog.toString();
+    }
+}
+
+class AllWorkshopsHandler extends Handler {
+    AllWorkshopsHandler(CatalogApp app) {
+        super(app);
+    }
+
+    String execute(Map<String, String> parameters) {
+        return app.catalog.toString();
+    }
+}
+
+class CatalogApp { // invoker
+    final List<String> catalog = new ArrayList<>();
+    private final Map<String, Handler> handlers = new HashMap<>();
+
+    CatalogApp() {
+        handlers.put("NEW_WORKSHOP", new NewWorkshopHandler(this));
+        handlers.put("ALL_WORKSHOPS", new AllWorkshopsHandler(this));
+    }
+
+    String executeActionAndGetResponse(String actionName, Map<String, String> parameters) {
+        Handler handler = handlers.get(actionName);
+        if (handler == null) {
+            return "Unknown action";
+        }
+        return handler.execute(parameters);
+    }
+}
+```
+
+- **Benefit:** a new action is one new class and one `put` line; the dispatch method never changes. Each action is small and testable alone.
+- **Cost:** one class per action; overkill for a short chain that rarely changes.
+- **Abstract class or interface?** Abstract class here because every handler shares one receiver (`CatalogApp`); an interface when receivers differ, as on the remote.
+- The real paper returns a `HandlerResponse` from `execute()`; use the type the question's code uses.
+
+### Factory Method
+
+**Intent (GoF):** "Define an interface for creating an object, but let subclasses decide which class to instantiate. Factory Method lets a class defer instantiation to subclasses." Also known as Virtual Constructor.
+
+```mermaid
+classDiagram
+  class Product {
+    <<abstract>>
+  }
+  class Creator {
+    <<abstract>>
+    +factoryMethod() Product*
+    +anOperation()
+  }
+  class ConcreteCreator {
+    +factoryMethod() Product
+  }
+  Product <|-- ConcreteProduct
+  Creator <|-- ConcreteCreator
+  ConcreteCreator ..> ConcreteProduct : creates
+```
+
+Notes for the diagram: `anOperation()` does `product = factoryMethod()`; `ConcreteCreator.factoryMethod()` does `return new ConcreteProduct()`.
+
+| Participant | Job | In the maze |
+| --- | --- | --- |
+| Product | interface of the objects created | `Room`, `Wall`, `Door` |
+| ConcreteProduct | implements it | `RoomWithABomb`, `BombedWall` |
+| Creator | declares the factory method and calls it in its own operations | `MazeGame` |
+| ConcreteCreator | overrides it to return a ConcreteProduct | `BombedMazeGame` |
+
+**Consequences:** gives subclasses a hook to swap in an extended product; connects parallel class hierarchies; weak coupling between the client and the product family. The catch: products must share a base class or interface.
+
+**Maze game** (22/23 Q5, 23/24 Q5). Before, `createMaze()` calls `new Maze`, `new Room(111)`, `new Door(r1, r2)` and `new Wall` directly, so a new kind of maze means rewriting it. The refactor replaces each `new` with an overridable `make...()` method that returns the default product.
+
+```java
+public class Main {
+    public static void main(String[] args) throws Exception {
+        MazeGame game = new BombedMazeGame();
+        game.createMaze();
+    }
+}
+
+class Room {
+    Room(int number) {
+    }
+}
+
+class Wall {}
+
+class Door {
+    Door(Room a, Room b) {
+    }
+}
+
+class RoomWithABomb extends Room {
+    RoomWithABomb(int number) {
+        super(number);
+    }
+}
+
+class BombedWall extends Wall {}
+
+class MazeGame { // Creator
+    void createMaze() { // the same for every kind of maze
+        Room r1 = makeRoom(111);
+        Room r2 = makeRoom(222);
+        Door door = makeDoor(r1, r2);
+        Wall wall = makeWall();
+        System.out.println(r1.getClass().getSimpleName() + ", " + wall.getClass().getSimpleName());
+    }
+
+    Room makeRoom(int number) { // factory methods with defaults
+        return new Room(number);
+    }
+
+    Wall makeWall() {
+        return new Wall();
+    }
+
+    Door makeDoor(Room a, Room b) {
+        return new Door(a, b);
+    }
+}
+
+class BombedMazeGame extends MazeGame { // ConcreteCreator
+    Room makeRoom(int number) {
+        return new RoomWithABomb(number);
+    }
+
+    Wall makeWall() {
+        return new BombedWall();
+    }
+}
+```
+
+Only `MazeGame` changes and subclasses are added; `Room`, `Wall`, `Door` and `Maze` are untouched.
+
+**Dependency firewall.** `createMaze()` and the code that plays the game depend only on `Room`, `Wall` and `Door`, never on `BombedWall`. New concrete classes go in behind the factory methods, so the change does not spread to the code that uses them. This is the open-closed principle: `MazeGame` is closed for modification and open for extension.
+
+**Mined maze scenario** (23/24 Q5b, 22/23 Q5c). Add `MinedRoom extends Room`, `BoobyTrappedDoor extends Door`, and `MinedMazeGame` overriding `makeRoom` and `makeDoor`. Nothing existing is edited.
+
+| | Creation method | Factory method |
+| --- | --- | --- |
+| What it is | any method, static or not, that creates and returns an object | a non-static method returning an abstract type, overridden in a hierarchy |
+| Can a subclass change what is created? | not if static | yes |
+| Example | `Loan.createTermLoan(...)` | `makeRoom()` |
+
+All factory methods are creation methods, but not all creation methods are factory methods. **Replace Constructors with Creation Methods:** `Loan` has five overloaded constructors that do not say which loan you get; fix with one private full constructor plus named static methods such as `createTermLoan` and `createRevolver`.
+
+### Q1 short answers
+
+Three or four lines each. These are the items that have appeared in Q1.
+
+**Software architecture** (22/23 Q1a). Bass, Clements and Kazman: "the **structure or structures** of the system, which comprise **software elements**, the **externally visible properties** of those elements, and the **relationships** among them." Sketch three packages for the gym project: `ui` uses `business` uses `data`, each depending only on the one below.
+
+**Good software** (23/24 Q1a). Usable, reliable, affordable, flexible, available. Stevens and Pooley: "A good system consists of **encapsulated modules** with **high cohesion** and **managed dependencies** that are at the **correct level of abstraction**. The services provided by the system are clearly specified through **interfaces**."
+
+**UML benefits and liabilities** (23/24 Q1b).
+
+| Benefits | Liabilities |
+| --- | --- |
+| reason about the problem, explore solutions | cost of learning the notation |
+| communicate, especially in distributed teams | cost of producing designs |
+| manage complexity | cost of maintaining them (they go stale) |
+| test the design before building; bugs are cheaper to fix | managers rewarded for code, not design |
+
+**DIP** (23/24 Q1c). High-level policy should not depend on low-level detail; both should depend on an abstraction. Diagram: `Copy` uses the `Reader` and `Writer` interfaces; `KeyboardReader` and `PrinterWriter` implement them, so the detail arrows point up to the interfaces. Benefits: the policy is reusable with new devices; a change to a detail does not ripple upward; easy to test with stubs. OCP is the goal, DIP is the mechanism.
+
+**Four design principles** (22/23 Q2a, 23/24 Q1d): the COPE table under [Patterns at a glance](#patterns-at-a-glance).
+
+**Weak packaging** (23/24 Q1f, 4 marks). A component ships with little more than its operation signatures, so its assumptions stay **implicit**: about the component itself (services required, who controls execution), its relationships (interaction style, sync or async), the architecture it expects and the processes it assumes. Two components with conflicting assumptions do not fit even when signatures match (**architectural mismatch**), so developers build monolithically.
+
+**MVC and why the view owns its controller:** see [MVC](#mvc). The controller is one-to-one with its view and interprets input in terms of that view's widgets; the view creates it in `makeController()` (a Factory Method); a subclass can install a different controller (Strategy).
+
+**Your paper:** the next section.
+
+### Your paper and microservice boundaries
+
+**Exam prompt (paraphrased).** How did you use the paper you chose (e.g., Chen et al., 2017) to identify microservices in your module project (e.g., the gym membership project)? How would another method draw those boundaries?
+
+**Build your answer around one decision.**
+
+1. Name the evidence your paper uses and show one example from your project.
+2. Apply the paper’s rule to that example. Identify the candidate boundary it suggested.
+3. Explain which services your team actually deployed and why. Distinguish the paper’s result from your team’s design decisions.
+4. Compare the same decision with a method that uses different evidence.
+
+**Worked example (Chen et al. and the gym membership project)**
+
+- **Input.** The team drew a purified data-flow diagram for each feature, showing which operations consumed or produced each piece of data.
+- **Rule.** The premium surcharge, late fee and no-show fee all produce a booking charge. Chen’s Rule 5 allowed the team to merge those operations. Each remaining operation and its output became a candidate.
+- **Result.** Four diagrams yielded 28 candidate occurrences (8 + 9 + 5 + 6), or **18 distinct candidates** after removing overlaps. [Gym project decomposition](https://github.com/CS6451-Advanced-Software-Design/Gym-Membership/blob/v2.0.0/report/part2/sections/02-porting-approach.md)
+- **Team decision.** The team grouped candidates by data ownership and deployed **four business services** behind a gateway: Member, Membership, Scheduling and Billing. Scheduling owned bookings, so it handled attendance and called Billing for a no-show fee.
+- **Paper distinction.** Chen’s 2017 procedure ends at fine-grained candidates. The gym team chose the final service boundaries. Li et al.’s 2019 follow-up explicitly clusters operations with their data stores. [Gym project evaluation](https://github.com/CS6451-Advanced-Software-Design/Gym-Membership/blob/v2.0.0/report/part2/sections/06-approach-evaluation.md) · [Li et al.](https://doi.org/10.1016/j.jss.2019.07.008)
+
+| Example method | What drives the proposed boundary? |
+| --- | --- |
+| [Chen et al.](https://doi.org/10.1109/APSEC.2017.53) | Follow business data through operations. In the gym example, the common booking-charge output explains the fee merge. |
+| [Service Cutter](https://servicecutter.github.io/) | Model fine-grained domain elements, weight coupling criteria such as shared lifecycle and security requirements, then cluster the resulting graph. The priorities you choose influence the cut. |
+| [Mazlami et al.](https://doi.org/10.1109/ICWS.2017.61) | Build a coupling graph from evidence in the codebase and its evolution. For example, classes that repeatedly change together can be candidates to keep together. |
+
+**Rehearse from memory.** Sketch one boundary from your module project (e.g., three gym fees → one charge candidate → Billing). Explain which step came from the paper you chose and which step your team decided.
 
 ### MVC
 
@@ -1102,6 +1590,16 @@ sequenceDiagram
   M->>C: update()
   C->>M: getData()
 ```
+
+### SOLID
+
+| | Principle | Lecture L example |
+| --- | --- | --- |
+| S | one reason to change (s.7) | one business function per class |
+| O | extend by adding code, not editing (s.9) | `DrawAllShapes` switch → `shape.Draw()` |
+| L | subtypes usable via base interface (s.17) | Square/Rectangle fails `unitTest` |
+| I | many client-specific interfaces (s.31) | segregate polluted interface |
+| D | depend on abstractions (s.24) | `copy(Reader, Writer)` |
 
 ### Patterns at a glance
 
@@ -1134,15 +1632,22 @@ Replace Constructors with Creation Methods   5 Loan ctors -> Loan.createTermLoan
 Replace switch with polymorphism             Fowler ch.1: Movie price code -> Price subclasses (State)
 ```
 
-### SOLID
+### Lower priority
 
-| | Principle | Lecture L example |
-| --- | --- | --- |
-| S | one reason to change (s.7) | one business function per class |
-| O | extend by adding code, not editing (s.9) | `DrawAllShapes` switch → `shape.Draw()` |
-| L | subtypes usable via base interface (s.17) | Square/Rectangle fails `unitTest` |
-| I | many client-specific interfaces (s.31) | segregate polluted interface |
-| D | depend on abstractions (s.24) | `copy(Reader, Writer)` |
+Skim only. These have appeared as part-questions, and none is one of the three long-question topics above.
+
+### Broker
+
+```text
+Client -> Stub (client-side proxy) -> ORB (client) ~~~ ORB (server) -> Skeleton (server-side proxy) -> remote method
+          generated from IDL          marshal                          unmarshal
+ORB = kernel: marshalling, connection management, security          (I s.6, J s.4)
+```
+
+- POSA1 participants (not in slides): Client, Server, Broker, client/server proxies, Bridge
+- Pros (not in slides): location transparency, portability, interoperability
+- Cons (not in slides): indirection cost, fault tolerance, debugging
+- Interceptor plugs out-of-band services into the ORB
 
 ### Martin metrics
 

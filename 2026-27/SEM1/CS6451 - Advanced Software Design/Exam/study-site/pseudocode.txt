@@ -70,6 +70,24 @@ class BombedMazeGame extends MazeGame {
         return new BombedWall();
     }
 }
+@@ MazeGame game = new BombedMazeGame()
+class MazeGame {
+    void createMaze() {
+        Room r1 = makeRoom(111);
+        Room r2 = makeRoom(222);
+        Door door = makeDoor(r1, r2);
+        Wall wall = makeWall();
+    }
+
+    Room makeRoom(int n)          { return new Room(n); }
+    Wall makeWall()               { return new Wall(); }
+    Door makeDoor(Room a, Room b) { return new Door(a, b); }
+}
+
+class BombedMazeGame extends MazeGame {
+    Room makeRoom(int n) { return new RoomWithABomb(n); }
+    Wall makeWall()      { return new BombedWall(); }
+}
 @@ class GameFactory {
 MazeGame createGame(GameType type) {
     switch (type) {
