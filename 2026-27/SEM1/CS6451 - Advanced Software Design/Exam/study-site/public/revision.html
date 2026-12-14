@@ -27,7 +27,7 @@
 </tbody>
 </table></div>
 <p>Every long answer earns its marks from the same three things: <strong>a diagram, Java code and consequences</strong>.</p>
-<p>For Q1, learn the <a href="#q1-short-answers">short answers</a> as three or four lines each. Everything under <a href="#lower-priority">Lower priority</a> is a skim only.</p>
+<p>For Q1, learn the <a href="#q1-short-answers">short answers</a> as three or four lines each. Cite the source with each one: <a href="#books-and-authors">books and authors</a>. Everything under <a href="#lower-priority">Lower priority</a> is a skim only.</p>
 <h3 id="interceptor">Interceptor</h3>
 <p>An <strong>architectural pattern</strong> (POSA2), bigger than a GoF class-level pattern.</p>
 <ul>
@@ -905,6 +905,128 @@ After:    Copy ───────&gt; Reader (interface) &lt;─────�
 <p><strong>Weak packaging</strong> (23/24 Q1f, 4 marks). A component ships with little more than its operation signatures, so its assumptions stay <strong>implicit</strong>: about the component itself (services required, who controls execution), its relationships (interaction style, sync or async), the architecture it expects and the processes it assumes. Two components with conflicting assumptions do not fit even when signatures match (<strong>architectural mismatch</strong>), so developers build monolithically.</p>
 <p><strong>MVC and why the view owns its controller:</strong> see <a href="#mvc">MVC</a>. The controller is one-to-one with its view and interprets input in terms of that view's widgets; the view creates it in <code>makeController()</code> (a Factory Method); a subclass can install a different controller (Strategy).</p>
 <p><strong>Your paper:</strong> the next section.</p>
+<h3 id="books-and-authors">Books and authors</h3>
+<p>Cite the surname next to the idea: it shows the marker where the answer comes from. Titles are here for orientation; in the exam the surname is enough.</p>
+<p><strong>The eight to know cold</strong></p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Cite as</th>
+<th>Book or paper</th>
+<th>What it gives you</th>
+<th>Lecture</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Schmidt et al. (POSA2)</strong></td>
+<td><em>Pattern-Oriented Software Architecture</em>, vol. 2</td>
+<td><strong>Interceptor</strong>: participants, sequence, seven steps, consequences</td>
+<td>I, J</td>
+</tr>
+<tr>
+<td><strong>GoF</strong> (Gamma, Helm, Johnson, Vlissides)</td>
+<td><em>Design Patterns</em></td>
+<td><strong>Command</strong> and <strong>Factory Method</strong>: intent, participants, consequences. Also Observer, Composite, State, Strategy, Adapter, Decorator, Singleton</td>
+<td>D2, E, F, G, H, K</td>
+</tr>
+<tr>
+<td><strong>Kerievsky</strong></td>
+<td><em>Refactoring to Patterns</em></td>
+<td><strong>Replace Conditional Dispatcher with Command</strong>; <strong>creation method vs factory method</strong>; Replace Constructors with Creation Methods</td>
+<td>E, G</td>
+</tr>
+<tr>
+<td><strong>Bass, Clements and Kazman</strong></td>
+<td><em>Software Architecture in Practice</em></td>
+<td>Definition of <strong>software architecture</strong>: structure or structures, elements, externally visible properties, relationships</td>
+<td>D1</td>
+</tr>
+<tr>
+<td><strong>Stevens and Pooley</strong></td>
+<td><em>Using UML</em></td>
+<td><strong>Good software</strong>: encapsulated modules, high cohesion, managed dependencies, correct level of abstraction, services specified through interfaces</td>
+<td>A</td>
+</tr>
+<tr>
+<td><strong>Greenfield and Short (2004)</strong></td>
+<td><em>Software Factories</em></td>
+<td><strong>Weak packaging</strong>, architectural mismatch, monolithic construction</td>
+<td>D3</td>
+</tr>
+<tr>
+<td><strong>Martin</strong> ("Uncle Bob")</td>
+<td><em>Agile Software Development: Principles, Patterns, and Practices</em></td>
+<td><strong>SOLID</strong>, the two-part <strong>DIP</strong> statement, design smells, metrics I, A and D</td>
+<td>L</td>
+</tr>
+<tr>
+<td><strong>Chen et al. (2017)</strong></td>
+<td>Dataflow-driven microservice decomposition paper</td>
+<td><strong>Your paper</strong>: data-flow diagrams to candidate services, Rule 5. Li et al. (2019) is the follow-up</td>
+<td>Project</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>How to remember them</strong></p>
+<ul>
+<li><strong>Your three long questions use three books.</strong> Interceptor is POSA2. Command and Factory Method are GoF. The refactorings attached to both are Kerievsky.</li>
+<li><strong>POSA is architecture, GoF is design.</strong> POSA patterns shape a whole system (Interceptor, Broker, MVC); GoF patterns shape a few classes.</li>
+<li><strong>Each Q1 definition has one name.</strong> Architecture is Bass. Good software is Stevens and Pooley. Weak packaging is Greenfield and Short. DIP is Martin.</li>
+<li><strong>Two authors, one topic each, in pairs:</strong> Stevens and Pooley define a <em>good system</em>; Greenfield and Short explain why systems are <em>not assembled from parts</em>.</li>
+</ul>
+<p><strong>Others that appear in the notes</strong> (lower priority)</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Cite as</th>
+<th>What it gives you</th>
+<th>Lecture</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Buschmann et al. (POSA1)</td>
+<td>MVC and Broker as architectural patterns</td>
+<td>D1</td>
+</tr>
+<tr>
+<td>Fowler</td>
+<td>Movie rental refactoring: the <code>priceCode</code> switch becomes State</td>
+<td>H</td>
+</tr>
+<tr>
+<td>Meyer</td>
+<td>Design by Contract; Open-Closed Principle; "demand no more, promise no less"</td>
+<td>A, C, L</td>
+</tr>
+<tr>
+<td>Liskov (and Wing)</td>
+<td>Liskov Substitution Principle, behavioural subtyping</td>
+<td>C, L</td>
+</tr>
+<tr>
+<td>Parnas</td>
+<td>Information hiding: a module hides one design decision likely to change</td>
+<td>A</td>
+</tr>
+<tr>
+<td>Mancoridis et al.</td>
+<td>MQ, the modularisation quality score</td>
+<td>A</td>
+</tr>
+<tr>
+<td>Bennett et al.</td>
+<td>Agate case study: use cases, class and sequence diagrams</td>
+<td>B, C, H</td>
+</tr>
+<tr>
+<td>Alexander</td>
+<td>The original idea of a pattern: a problem plus a reusable core solution</td>
+<td>H</td>
+</tr>
+</tbody>
+</table></div>
 <span id="chen-and-microservice-boundaries"></span><h3 id="your-paper-and-microservice-boundaries">Your paper and microservice boundaries</h3>
 <p><strong>Exam prompt (paraphrased).</strong> How did you use the paper you chose (e.g., Chen et al., 2017) to identify microservices in your module project (e.g., the gym membership project)? How would another method draw those boundaries?</p>
 <p><strong>Build your answer around one decision.</strong></p>
@@ -1146,4 +1268,4 @@ STATE     event(args) [guard] / action    when(cond)  after(30 days)
           composite, concurrent regions (dashed), (H) shallow history
 PACKAGE   P::R::C    &lt;&lt;import&gt;&gt; unqualified   &lt;&lt;access&gt;&gt; Q::E
 COMPONENT --O provided (lollipop)   --( required (socket)</code></pre>
-</article><aside><small>On this page</small><a href="#exam-focus">Exam focus</a><a href="#interceptor">Interceptor</a><a href="#command">Command</a><a href="#factory-method">Factory Method</a><a href="#q1-short-answers">Q1 short answers</a><a href="#your-paper-and-microservice-boundaries">Your paper and microservice boundaries</a><a href="#mvc">MVC</a><a href="#solid">SOLID</a><a href="#patterns-at-a-glance">Patterns at a glance</a><a href="#lower-priority">Lower priority</a><a href="#broker">Broker</a><a href="#martin-metrics">Martin metrics</a><a href="#uml-notation">UML notation</a></aside></div></main><footer><span>Software Design · Autumn 2026 &nbsp; / &nbsp; Personal study guide · Original slides require UL sign-in.</span><span class="byline">Made by <a href="https://chiragaggarwal.tech/" target="_blank" rel="noopener">Chirag Aggarwal</a></span></footer></body></html>
+</article><aside><small>On this page</small><a href="#exam-focus">Exam focus</a><a href="#interceptor">Interceptor</a><a href="#command">Command</a><a href="#factory-method">Factory Method</a><a href="#q1-short-answers">Q1 short answers</a><a href="#books-and-authors">Books and authors</a><a href="#your-paper-and-microservice-boundaries">Your paper and microservice boundaries</a><a href="#mvc">MVC</a><a href="#solid">SOLID</a><a href="#patterns-at-a-glance">Patterns at a glance</a><a href="#lower-priority">Lower priority</a><a href="#broker">Broker</a><a href="#martin-metrics">Martin metrics</a><a href="#uml-notation">UML notation</a></aside></div></main><footer><span>Software Design · Autumn 2026 &nbsp; / &nbsp; Personal study guide · Original slides require UL sign-in.</span><span class="byline">Made by <a href="https://chiragaggarwal.tech/" target="_blank" rel="noopener">Chirag Aggarwal</a></span></footer></body></html>

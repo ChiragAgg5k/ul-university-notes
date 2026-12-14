@@ -852,7 +852,7 @@ Q1 (12 marks) is compulsory; then answer two of Q2–Q5 (14 marks each). The two
 
 Every long answer earns its marks from the same three things: **a diagram, Java code and consequences**.
 
-For Q1, learn the [short answers](#q1-short-answers) as three or four lines each. Everything under [Lower priority](#lower-priority) is a skim only.
+For Q1, learn the [short answers](#q1-short-answers) as three or four lines each. Cite the source with each one: [books and authors](#books-and-authors). Everything under [Lower priority](#lower-priority) is a skim only.
 
 ### Interceptor
 
@@ -1576,6 +1576,43 @@ After:    Copy ───────> Reader (interface) <─────── 
 **MVC and why the view owns its controller:** see [MVC](#mvc). The controller is one-to-one with its view and interprets input in terms of that view's widgets; the view creates it in `makeController()` (a Factory Method); a subclass can install a different controller (Strategy).
 
 **Your paper:** the next section.
+
+### Books and authors
+
+Cite the surname next to the idea: it shows the marker where the answer comes from. Titles are here for orientation; in the exam the surname is enough.
+
+**The eight to know cold**
+
+| Cite as | Book or paper | What it gives you | Lecture |
+| --- | --- | --- | --- |
+| **Schmidt et al. (POSA2)** | *Pattern-Oriented Software Architecture*, vol. 2 | **Interceptor**: participants, sequence, seven steps, consequences | I, J |
+| **GoF** (Gamma, Helm, Johnson, Vlissides) | *Design Patterns* | **Command** and **Factory Method**: intent, participants, consequences. Also Observer, Composite, State, Strategy, Adapter, Decorator, Singleton | D2, E, F, G, H, K |
+| **Kerievsky** | *Refactoring to Patterns* | **Replace Conditional Dispatcher with Command**; **creation method vs factory method**; Replace Constructors with Creation Methods | E, G |
+| **Bass, Clements and Kazman** | *Software Architecture in Practice* | Definition of **software architecture**: structure or structures, elements, externally visible properties, relationships | D1 |
+| **Stevens and Pooley** | *Using UML* | **Good software**: encapsulated modules, high cohesion, managed dependencies, correct level of abstraction, services specified through interfaces | A |
+| **Greenfield and Short (2004)** | *Software Factories* | **Weak packaging**, architectural mismatch, monolithic construction | D3 |
+| **Martin** ("Uncle Bob") | *Agile Software Development: Principles, Patterns, and Practices* | **SOLID**, the two-part **DIP** statement, design smells, metrics I, A and D | L |
+| **Chen et al. (2017)** | Dataflow-driven microservice decomposition paper | **Your paper**: data-flow diagrams to candidate services, Rule 5. Li et al. (2019) is the follow-up | Project |
+
+**How to remember them**
+
+- **Your three long questions use three books.** Interceptor is POSA2. Command and Factory Method are GoF. The refactorings attached to both are Kerievsky.
+- **POSA is architecture, GoF is design.** POSA patterns shape a whole system (Interceptor, Broker, MVC); GoF patterns shape a few classes.
+- **Each Q1 definition has one name.** Architecture is Bass. Good software is Stevens and Pooley. Weak packaging is Greenfield and Short. DIP is Martin.
+- **Two authors, one topic each, in pairs:** Stevens and Pooley define a *good system*; Greenfield and Short explain why systems are *not assembled from parts*.
+
+**Others that appear in the notes** (lower priority)
+
+| Cite as | What it gives you | Lecture |
+| --- | --- | --- |
+| Buschmann et al. (POSA1) | MVC and Broker as architectural patterns | D1 |
+| Fowler | Movie rental refactoring: the `priceCode` switch becomes State | H |
+| Meyer | Design by Contract; Open-Closed Principle; "demand no more, promise no less" | A, C, L |
+| Liskov (and Wing) | Liskov Substitution Principle, behavioural subtyping | C, L |
+| Parnas | Information hiding: a module hides one design decision likely to change | A |
+| Mancoridis et al. | MQ, the modularisation quality score | A |
+| Bennett et al. | Agate case study: use cases, class and sequence diagrams | B, C, H |
+| Alexander | The original idea of a pattern: a problem plus a reusable core solution | H |
 
 ### Your paper and microservice boundaries
 
