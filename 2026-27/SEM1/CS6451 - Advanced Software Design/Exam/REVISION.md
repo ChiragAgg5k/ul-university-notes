@@ -1539,27 +1539,12 @@ Three or four lines each. These are the items that have appeared in Q1.
 - **Example:** `copy()` reads the keyboard and writes the printer directly; each new device adds a flag and a conditional. Fix: `Copy` depends on the `Reader` and `Writer` interfaces, and the devices implement them.
 - **Why "inversion":** the dependency used to run from policy down to device; now the device points up at an interface.
 
-```mermaid
-classDiagram
-  class Copy {
-    -itsReader
-    -itsWriter
-    copy()
-  }
-  class Reader {
-    <<interface>>
-    read() int
-  }
-  class Writer {
-    <<interface>>
-    write(char)
-  }
-  Copy --> Reader
-  Copy --> Writer
-  Reader <|.. KeyboardReader
-  Reader <|.. TapeReader
-  Writer <|.. PrinterWriter
-  Writer <|.. PunchWriter
+```text
+Before:   Copy ───────> Keyboard
+          Copy ───────> Printer
+
+After:    Copy ───────> Reader (interface) <─────── Keyboard
+          Copy ───────> Writer (interface) <─────── Printer
 ```
 
 - **Benefits:** the policy is reusable with any device and closed to new ones; details are added or replaced without touching it; easy to test with stubs; no flag-driven conditionals.

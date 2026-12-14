@@ -882,7 +882,11 @@
 <li><strong>Example:</strong> <code>copy()</code> reads the keyboard and writes the printer directly; each new device adds a flag and a conditional. Fix: <code>Copy</code> depends on the <code>Reader</code> and <code>Writer</code> interfaces, and the devices implement them.</li>
 <li><strong>Why "inversion":</strong> the dependency used to run from policy down to device; now the device points up at an interface.</li>
 </ul>
-<figure class="diagram"><img src="fig/4613521adccb26.svg" width="638" height="390" alt="Worked diagram for the section above"><a href="fig/4613521adccb26.svg">Open full-size diagram ↗</a></figure>
+<pre class="text"><code>Before:   Copy ───────&gt; Keyboard
+          Copy ───────&gt; Printer
+
+After:    Copy ───────&gt; Reader (interface) &lt;─────── Keyboard
+          Copy ───────&gt; Writer (interface) &lt;─────── Printer</code></pre>
 <ul>
 <li><strong>Benefits:</strong> the policy is reusable with any device and closed to new ones; details are added or replaced without touching it; easy to test with stubs; no flag-driven conditionals.</li>
 <li><strong>Implication (s.30):</strong> do not derive from, associate with or depend on concrete classes. Exceptions: object creation (localise it in factories) and non-volatile classes such as <code>String</code>.</li>
