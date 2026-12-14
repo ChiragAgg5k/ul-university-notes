@@ -812,6 +812,15 @@
 <span>    <span class="op">}</span></span>
 <span><span class="op">}</span></span></code></pre></div>
 <p>Only <code>MazeGame</code> changes and subclasses are added; <code>Room</code>, <code>Wall</code>, <code>Door</code> and <code>Maze</code> are untouched.</p>
+<p><strong>How a factory method changes which class is created.</strong> <code>createMaze()</code> never says <code>new</code>. It calls <code>makeRoom(111)</code> on itself, and Java runs the version of <code>makeRoom</code> that belongs to the object's actual class.</p>
+<figure class="diagram"><img src="fig/8d92b7556706c2.svg" width="526" height="854" alt="Worked diagram for the section above"><a href="fig/8d92b7556706c2.svg">Open full-size diagram ↗</a></figure>
+<ol type="1">
+<li>The client chooses the creator once: <code>new MazeGame()</code> or <code>new BombedMazeGame()</code>.</li>
+<li><code>createMaze()</code> is inherited unchanged, so the same code runs for both.</li>
+<li>Its call to <code>makeRoom(111)</code> is polymorphic: the object's class decides which version runs, and that version contains the <code>new</code>.</li>
+<li>Either way the result comes back typed as <code>Room</code>, so <code>createMaze()</code> works with it without knowing the concrete class.</li>
+</ol>
+<p>The creator's class is the switch. Change the one line that creates the game, and every product it makes changes with it.</p>
 <p><strong>Dependency firewall.</strong> <code>createMaze()</code> and the code that plays the game depend only on <code>Room</code>, <code>Wall</code> and <code>Door</code>, never on <code>BombedWall</code>. New concrete classes go in behind the factory methods, so the change does not spread to the code that uses them. This is the open-closed principle: <code>MazeGame</code> is closed for modification and open for extension.</p>
 <p><strong>Mined maze scenario</strong> (23/24 Q5b, 22/23 Q5c). Add <code>MinedRoom extends Room</code>, <code>BoobyTrappedDoor extends Door</code>, and <code>MinedMazeGame</code> overriding <code>makeRoom</code> and <code>makeDoor</code>. Nothing existing is edited.</p>
 <div class="tablewrap"><table>

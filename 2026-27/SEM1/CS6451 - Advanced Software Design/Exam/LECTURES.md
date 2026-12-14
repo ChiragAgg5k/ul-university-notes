@@ -1594,6 +1594,24 @@ classDiagram
   BombedMazeGame ..> RoomWithABomb : creates
 ```
 
+**How a factory method changes which class is created.** `createMaze()` never says `new`. It calls `makeRoom(111)` on itself, and the language runs the version of `makeRoom` that belongs to the object's actual class.
+
+```mermaid
+flowchart TD
+  A["createMaze(), written once in MazeGame,<br/>calls makeRoom(111)"] --> B{"Which class is<br/>the game object?"}
+  B -->|"new MazeGame()"| C["MazeGame.makeRoom runs:<br/>return new Room(111)"]
+  B -->|"new BombedMazeGame()"| D["BombedMazeGame.makeRoom runs:<br/>return new RoomWithABomb(111)"]
+  C --> E["createMaze() receives a Room<br/>and carries on, unaware which kind"]
+  D --> E
+```
+
+1. The client chooses the creator once: `new MazeGame()` or `new BombedMazeGame()`.
+2. `createMaze()` is inherited unchanged, so the same code runs for both.
+3. Its call to `makeRoom(111)` is polymorphic: the object's class decides which version runs, and that version contains the `new`.
+4. Either way the result comes back typed as `Room`, so `createMaze()` works with it without knowing the concrete class.
+
+The creator's class is the switch. Change the one line that creates the game, and every product it makes changes with it.
+
 ### Dependency firewall and supporting change
 
 The refactoring above pays off when requirements change again. This section shows why: the factory methods form a wall that dependencies on new classes cannot cross. A **firewall** in a building stops fire spreading from one section to the next; here it stops a change spreading into existing code.

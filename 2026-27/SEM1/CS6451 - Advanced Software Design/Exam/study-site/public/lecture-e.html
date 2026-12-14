@@ -232,6 +232,15 @@ new BombedMazeGame().build();
 <p>(The slide declares every factory method as returning <code>Maze*</code>; each should return its own product.) In Java the same shape: <code>Wall makeWall() { return new Wall(); }</code> in <code>MazeGame</code>, overridden with <code>@Override Wall makeWall() { return new BombedWall(); }</code>.</p>
 <p>Mapping to the participants: Creator <code>MazeGame</code>, ConcreteCreator <code>BombedMazeGame</code>, Products <code>MapSite</code>/<code>Room</code>/<code>Wall</code>/<code>Door</code>/<code>Maze</code>, ConcreteProducts <code>BombedWall</code>, <code>RoomWithABomb</code>.</p>
 <figure class="diagram"><img src="fig/a8ed1171fd567e.svg" width="468" height="451" alt="Worked diagram for the section above"><a href="fig/a8ed1171fd567e.svg">Open full-size diagram ↗</a></figure>
+<p><strong>How a factory method changes which class is created.</strong> <code>createMaze()</code> never says <code>new</code>. It calls <code>makeRoom(111)</code> on itself, and the language runs the version of <code>makeRoom</code> that belongs to the object's actual class.</p>
+<figure class="diagram"><img src="fig/8d92b7556706c2.svg" width="526" height="854" alt="Worked diagram for the section above"><a href="fig/8d92b7556706c2.svg">Open full-size diagram ↗</a></figure>
+<ol type="1">
+<li>The client chooses the creator once: <code>new MazeGame()</code> or <code>new BombedMazeGame()</code>.</li>
+<li><code>createMaze()</code> is inherited unchanged, so the same code runs for both.</li>
+<li>Its call to <code>makeRoom(111)</code> is polymorphic: the object's class decides which version runs, and that version contains the <code>new</code>.</li>
+<li>Either way the result comes back typed as <code>Room</code>, so <code>createMaze()</code> works with it without knowing the concrete class.</li>
+</ol>
+<p>The creator's class is the switch. Change the one line that creates the game, and every product it makes changes with it.</p>
 </details><details class="reading-section"><summary><h3 id="dependency-firewall-and-supporting-change">Dependency firewall and supporting change</h3></summary>
 <p>The refactoring above pays off when requirements change again. This section shows why: the factory methods form a wall that dependencies on new classes cannot cross. A <strong>firewall</strong> in a building stops fire spreading from one section to the next; here it stops a change spreading into existing code.</p>
 <p><code>CreateMaze()</code> and the code that plays the game depend only on <code>MapSite</code>, <code>Room</code>, <code>Wall</code>, <code>Door</code>, never on <code>BombedWall</code> (s.39). New concrete classes are added behind the factory methods, and the change does not cross into the code that uses them: a <strong>dependency firewall</strong>. <code>MazeGame</code> is closed for modification and open for extension. That is the <strong>Open Closed Principle (OCP)</strong>: you extend behaviour by adding new code, not by editing working code.</p>

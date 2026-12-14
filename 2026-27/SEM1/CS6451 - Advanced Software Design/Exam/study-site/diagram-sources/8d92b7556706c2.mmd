@@ -1,0 +1,6 @@
+flowchart TD
+  A["createMaze(), written once in MazeGame,<br/>calls makeRoom(111)"] --> B{"Which class is<br/>the game object?"}
+  B -->|"new MazeGame()"| C["MazeGame.makeRoom runs:<br/>return new Room(111)"]
+  B -->|"new BombedMazeGame()"| D["BombedMazeGame.makeRoom runs:<br/>return new RoomWithABomb(111)"]
+  C --> E["createMaze() receives a Room<br/>and carries on, unaware which kind"]
+  D --> E

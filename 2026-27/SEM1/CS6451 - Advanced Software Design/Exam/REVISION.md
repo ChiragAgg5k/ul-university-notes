@@ -1501,6 +1501,24 @@ class BombedMazeGame extends MazeGame { // ConcreteCreator
 
 Only `MazeGame` changes and subclasses are added; `Room`, `Wall`, `Door` and `Maze` are untouched.
 
+**How a factory method changes which class is created.** `createMaze()` never says `new`. It calls `makeRoom(111)` on itself, and Java runs the version of `makeRoom` that belongs to the object's actual class.
+
+```mermaid
+flowchart TD
+  A["createMaze(), written once in MazeGame,<br/>calls makeRoom(111)"] --> B{"Which class is<br/>the game object?"}
+  B -->|"new MazeGame()"| C["MazeGame.makeRoom runs:<br/>return new Room(111)"]
+  B -->|"new BombedMazeGame()"| D["BombedMazeGame.makeRoom runs:<br/>return new RoomWithABomb(111)"]
+  C --> E["createMaze() receives a Room<br/>and carries on, unaware which kind"]
+  D --> E
+```
+
+1. The client chooses the creator once: `new MazeGame()` or `new BombedMazeGame()`.
+2. `createMaze()` is inherited unchanged, so the same code runs for both.
+3. Its call to `makeRoom(111)` is polymorphic: the object's class decides which version runs, and that version contains the `new`.
+4. Either way the result comes back typed as `Room`, so `createMaze()` works with it without knowing the concrete class.
+
+The creator's class is the switch. Change the one line that creates the game, and every product it makes changes with it.
+
 **Dependency firewall.** `createMaze()` and the code that plays the game depend only on `Room`, `Wall` and `Door`, never on `BombedWall`. New concrete classes go in behind the factory methods, so the change does not spread to the code that uses them. This is the open-closed principle: `MazeGame` is closed for modification and open for extension.
 
 **Mined maze scenario** (23/24 Q5b, 22/23 Q5c). Add `MinedRoom extends Room`, `BoobyTrappedDoor extends Door`, and `MinedMazeGame` overriding `makeRoom` and `makeDoor`. Nothing existing is edited.
