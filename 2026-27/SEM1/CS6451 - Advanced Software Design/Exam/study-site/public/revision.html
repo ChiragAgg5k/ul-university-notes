@@ -30,219 +30,284 @@
 <p>For Q1, learn the <a href="#q1-short-answers">short answers</a> as three or four lines each. Cite the source with each one: <a href="#books-and-authors">books and authors</a>. Everything under <a href="#lower-priority">Lower priority</a> is a skim only.</p>
 <p>Short on time? Use the <a href="#night-before-cards">night-before cards</a>.</p>
 <h3 id="night-before-cards">Night-before cards</h3>
-<p>Cover the right-hand column, say the answer, then check. Bold words are the ones a marker looks for.</p>
-<p><strong>Interceptor</strong></p>
-<div class="tablewrap"><table>
-<thead>
-<tr>
-<th>Prompt</th>
-<th>Answer</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Kind of pattern and source</td>
-<td><strong>Architectural</strong> pattern, Schmidt et al. (<strong>POSA2</strong>)</td>
-</tr>
-<tr>
-<td>Context</td>
-<td>Developing frameworks that can be <strong>extended transparently</strong></td>
-</tr>
-<tr>
-<td>Three forces</td>
-<td><strong>Add</strong> services without restructuring · <strong>don't break</strong> existing applications · <strong>watch and steer</strong> (monitor and control)</td>
-</tr>
-<tr>
-<td>Six participants</td>
-<td>Concrete Framework · Interceptor · Concrete Interceptor · Dispatcher · Context Object · Application</td>
-</tr>
-<tr>
-<td>Sequence senders</td>
-<td><strong>F, A, A</strong> then <strong>F, F, D, I, C</strong></td>
-</tr>
-<tr>
-<td>Seven implementation steps</td>
-<td>1 <strong>Model</strong> the internal behaviour of the framework · 2 Identify and model <strong>interception points</strong> · 3 Specify the <strong>context objects</strong> · 4 Specify the <strong>interceptors</strong> · 5 Specify the <strong>dispatchers</strong> · 6 Implement the <strong>callback mechanisms</strong> in the concrete framework · 7 Implement the <strong>concrete interceptors</strong></td>
-</tr>
-<tr>
-<td>Five benefits (E-S-M-L-R)</td>
-<td><strong>Extensibility</strong> · <strong>Separation of concerns</strong> (functional vs meta path) · <strong>Monitoring and control</strong> · <strong>Layer symmetry</strong> (encrypt on client, decrypt on server) · <strong>Reusability</strong> (one logger, many apps)</td>
-</tr>
-<tr>
-<td>Three liabilities</td>
-<td><strong>Complex design</strong> · <strong>malicious or erroneous interceptors</strong> · <strong>interception cascades</strong> (infinite recursion)</td>
-</tr>
-<tr>
-<td>Class diagram traps</td>
-<td>Aggregation diamond on <strong>Dispatcher</strong>, ending at the <strong>Interceptor interface</strong> · Framework <strong>composes</strong> Dispatchers · realisation is <strong>dashed</strong></td>
-</tr>
-<tr>
-<td><code>dispatch</code></td>
-<td>Copy the list inside <code>synchronized (this)</code>, loop <strong>outside</strong> the lock</td>
-</tr>
-<tr>
-<td>Why loop over a copy</td>
-<td>The list may change during the loop · the lock is not held while third-party code runs</td>
-</tr>
-</tbody>
-</table></div>
-<p><strong>Command</strong></p>
-<div class="tablewrap"><table>
-<thead>
-<tr>
-<th>Prompt</th>
-<th>Answer</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Intent (GoF)</td>
-<td>Encapsulate a <strong>request as an object</strong>: <strong>parameterise</strong> clients, <strong>queue or log</strong> requests, support <strong>undo</strong></td>
-</tr>
-<tr>
-<td>Five participants</td>
-<td>Command · Concrete Command · Invoker · Receiver · Client</td>
-</tr>
-<tr>
-<td>Who knows whom</td>
-<td>Client creates the command and gives it a <strong>receiver</strong> · Invoker knows only <code>execute()</code> · Concrete Command calls the receiver</td>
-</tr>
-<tr>
-<td>Every command class has</td>
-<td><strong>Two methods:</strong> <code>execute()</code> and <code>undo()</code></td>
-</tr>
-<tr>
-<td>Concrete command holds</td>
-<td>A <strong>receiver passed in</strong> through the constructor; <code>undo()</code> does the opposite of <code>execute()</code></td>
-</tr>
-<tr>
-<td>Writing order</td>
-<td><code>Command</code> · <code>Light</code> · <code>LightOnCommand</code> · <code>NoCommand</code> · <code>RemoteControl</code> · <code>main</code></td>
-</tr>
-<tr>
-<td><code>RemoteControl</code> contents</td>
-<td>Two arrays, <code>undoCommand</code>, constructor filling <code>NoCommand</code>, <code>setCommand</code>, <code>onButtonPushed</code>, <code>offButtonPushed</code>, <code>undoButtonPushed</code></td>
-</tr>
-<tr>
-<td>How undo works</td>
-<td>After <code>execute()</code>, save the command in <code>undoCommand</code>; the undo button calls <code>undoCommand.undo()</code></td>
-</tr>
-<tr>
-<td>Why <code>NoCommand</code></td>
-<td><strong>Null Object</strong>: no <code>null</code> checks in the invoker</td>
-</tr>
-<tr>
-<td>Conditional Dispatcher, five steps</td>
-<td><strong>Extract Method</strong> · <strong>Extract Class</strong> · common <code>Command</code> type · <strong>command map</strong> in the constructor · look up and <code>execute()</code> (Kerievsky)</td>
-</tr>
-<tr>
-<td>Why it is better</td>
-<td>New action = one class and one map entry; the dispatcher is not edited (<strong>OCP</strong>)</td>
-</tr>
-<tr>
-<td>Interface or abstract class</td>
-<td>Interface when receivers differ; abstract class when all commands share one receiver</td>
-</tr>
-</tbody>
-</table></div>
-<p><strong>Factory Method</strong></p>
-<div class="tablewrap"><table>
-<thead>
-<tr>
-<th>Prompt</th>
-<th>Answer</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Intent (GoF)</td>
-<td>Define an interface for creating an object, but let <strong>subclasses decide which class to instantiate</strong></td>
-</tr>
-<tr>
-<td>Four participants</td>
-<td>Product · Concrete Product · Creator · Concrete Creator</td>
-</tr>
-<tr>
-<td>Maze factory methods</td>
-<td><code>makeMaze</code>, <code>makeRoom</code>, <code>makeWall</code>, <code>makeDoor</code>, used by <code>createMaze()</code></td>
-</tr>
-<tr>
-<td>How the class is chosen</td>
-<td><code>createMaze()</code> never says <code>new</code>; the object's actual class decides which <code>makeRoom</code> runs; the result comes back typed as <strong><code>Room</code></strong></td>
-</tr>
-<tr>
-<td>Mined maze</td>
-<td><strong>Add</strong> <code>MinedRoom</code>, <code>BoobyTrappedDoor</code>, <code>MinedMazeGame</code>. <strong>Edit nothing</strong></td>
-</tr>
-<tr>
-<td>Dependency firewall (D-W-S-P)</td>
-<td><strong>Dependency:</strong> <code>createMaze()</code> depends only on <code>Room</code>, <code>Wall</code>, <code>Door</code> · <strong>Wall:</strong> concrete names live only in the factory methods · <strong>Scenario:</strong> mined maze · <strong>Principle:</strong> Open-Closed</td>
-</tr>
-<tr>
-<td>Consequences</td>
-<td>Hook for subclasses · connects parallel hierarchies · liability: must <strong>subclass the creator</strong> for each product variation</td>
-</tr>
-<tr>
-<td>Creation vs factory method</td>
-<td>Creation method: any named method that returns a new object, e.g. static <code>Loan.createTermLoan</code>. Factory method: non-static, <strong>overridden</strong> by subclasses (Kerievsky)</td>
-</tr>
-</tbody>
-</table></div>
-<p><strong>Q1 short answers</strong></p>
-<div class="tablewrap"><table>
-<thead>
-<tr>
-<th>Prompt</th>
-<th>Answer</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Software architecture</td>
-<td>"The <strong>structure or structures</strong> of the system, which comprise <strong>software elements</strong>, the <strong>externally visible properties</strong> of those elements, and the <strong>relationships</strong> among them" (Bass, Clements and Kazman)</td>
-</tr>
-<tr>
-<td>Good software</td>
-<td>Usable, reliable, affordable, flexible, available. <strong>Encapsulated modules</strong>, <strong>high cohesion</strong>, <strong>managed dependencies</strong>, <strong>correct level of abstraction</strong>, services specified through <strong>interfaces</strong> (Stevens and Pooley)</td>
-</tr>
-<tr>
-<td>DIP, half one</td>
-<td>High-level modules should not depend on low-level modules. <strong>Both depend on abstractions</strong></td>
-</tr>
-<tr>
-<td>DIP, half two</td>
-<td><strong>Abstractions should not depend on details. Details depend on abstractions</strong> (Martin)</td>
-</tr>
-<tr>
-<td>Weak packaging</td>
-<td>A component ships with little more than signatures, so its assumptions stay <strong>implicit</strong>. Conflicting assumptions cause <strong>architectural mismatch</strong>, so developers build monolithically (Greenfield and Short, 2004)</td>
-</tr>
-<tr>
-<td>Four kinds of assumption</td>
-<td>The component itself · its relationships · the architecture · the processes</td>
-</tr>
-<tr>
-<td>View owns its controller</td>
-<td>The controller interprets input in terms of <strong>that view's widgets</strong>; the view creates it in <code>makeController()</code> (<strong>Factory Method</strong>); a subclass can install another (<strong>Strategy</strong>)</td>
-</tr>
-<tr>
-<td>UML benefits</td>
-<td>Reason about the problem · communicate · manage complexity · test the design before building</td>
-</tr>
-<tr>
-<td>UML liabilities</td>
-<td>Cost of learning · cost of producing · cost of maintaining (designs go stale) · managers rewarded for code, not design</td>
-</tr>
-<tr>
-<td>Four principles (COPE)</td>
-<td><strong>C</strong>omposition over inheritance (Decorator) · <strong>O</strong>pen-Closed (Factory Method) · <strong>P</strong>rogram to interfaces (Observer) · <strong>E</strong>ncapsulate what varies (Factory Method, Decorator)</td>
-</tr>
-<tr>
-<td>Your paper</td>
-<td>Chen et al. (2017): data-flow diagram, <strong>Rule 5</strong> merged three fees into one candidate, <strong>18 candidates</strong>, team grouped by <strong>data ownership</strong> into four services. Service Cutter scores <strong>16 coupling criteria</strong> and clusters a graph</td>
-</tr>
-</tbody>
-</table></div>
+<p>Read the prompt, say the points aloud, then check. Bold words are the ones a marker looks for.</p>
+<h4 id="interceptor-cards">Interceptor cards</h4>
+<p><strong>Kind of pattern and source</strong></p>
+<ul>
+<li><strong>Architectural</strong> pattern, Schmidt et al. (<strong>POSA2</strong>)</li>
+</ul>
+<p><strong>Context</strong></p>
+<ul>
+<li>Developing frameworks that can be <strong>extended transparently</strong></li>
+</ul>
+<p><strong>Three forces</strong></p>
+<ul>
+<li><strong>Add</strong> services without restructuring</li>
+<li><strong>Don't break</strong> existing applications</li>
+<li><strong>Watch and steer</strong> (monitor and control)</li>
+</ul>
+<p><strong>Six participants</strong></p>
+<ul>
+<li>Concrete Framework</li>
+<li>Interceptor</li>
+<li>Concrete Interceptor</li>
+<li>Dispatcher</li>
+<li>Context Object</li>
+<li>Application</li>
+</ul>
+<p><strong>Sequence senders</strong></p>
+<ul>
+<li>Setup: <strong>F, A, A</strong> (framework creates dispatcher, application creates interceptor, application attaches it)</li>
+<li>On an event: <strong>F, F, D, I, C</strong> (create context, callback, event_callback, get_value, access_internals)</li>
+</ul>
+<p><strong>Seven implementation steps</strong></p>
+<ol type="1">
+<li><strong>Model</strong> the internal behaviour of the framework</li>
+<li>Identify and model <strong>interception points</strong></li>
+<li>Specify the <strong>context objects</strong></li>
+<li>Specify the <strong>interceptors</strong></li>
+<li>Specify the <strong>dispatchers</strong></li>
+<li>Implement the <strong>callback mechanisms</strong> in the concrete framework</li>
+<li>Implement the <strong>concrete interceptors</strong></li>
+</ol>
+<p><strong>Five benefits (E-S-M-L-R)</strong></p>
+<ul>
+<li><strong>Extensibility</strong></li>
+<li><strong>Separation of concerns</strong> (functional vs meta path)</li>
+<li><strong>Monitoring and control</strong></li>
+<li><strong>Layer symmetry</strong> (encrypt on client, decrypt on server)</li>
+<li><strong>Reusability</strong> (one logger, many apps)</li>
+</ul>
+<p><strong>Three liabilities</strong></p>
+<ul>
+<li><strong>Complex design</strong></li>
+<li><strong>Malicious or erroneous interceptors</strong></li>
+<li><strong>Interception cascades</strong> (infinite recursion)</li>
+</ul>
+<p><strong>Class diagram traps</strong></p>
+<ul>
+<li>Aggregation diamond on <strong>Dispatcher</strong>, ending at the <strong>Interceptor interface</strong></li>
+<li>Framework <strong>composes</strong> Dispatchers</li>
+<li>Realisation is <strong>dashed</strong></li>
+</ul>
+<p><strong><code>dispatch</code></strong></p>
+<ul>
+<li>Copy the list inside <code>synchronized (this)</code></li>
+<li>Loop over the copy <strong>outside</strong> the lock</li>
+<li>Call <code>eventCallback(context)</code> on each</li>
+</ul>
+<p><strong>Why loop over a copy</strong></p>
+<ul>
+<li>The list may change during the loop</li>
+<li>The lock is not held while third-party code runs</li>
+</ul>
+<h4 id="command-cards">Command cards</h4>
+<p><strong>Intent (GoF)</strong></p>
+<ul>
+<li>Encapsulate a <strong>request as an object</strong></li>
+<li><strong>Parameterise</strong> clients with different requests</li>
+<li><strong>Queue or log</strong> requests</li>
+<li>Support <strong>undoable</strong> operations</li>
+</ul>
+<p><strong>Five participants</strong></p>
+<ul>
+<li>Command</li>
+<li>Concrete Command</li>
+<li>Invoker</li>
+<li>Receiver</li>
+<li>Client</li>
+</ul>
+<p><strong>Who knows whom</strong></p>
+<ul>
+<li>Client creates the command and gives it a <strong>receiver</strong></li>
+<li>Invoker knows only <code>execute()</code></li>
+<li>Concrete Command calls the receiver</li>
+</ul>
+<p><strong>Every command class has</strong></p>
+<ul>
+<li><strong>Two methods:</strong> <code>execute()</code> and <code>undo()</code></li>
+</ul>
+<p><strong>Concrete command holds</strong></p>
+<ul>
+<li>A <strong>receiver passed in</strong> through the constructor</li>
+<li><code>undo()</code> does the opposite of <code>execute()</code></li>
+</ul>
+<p><strong>Writing order</strong></p>
+<ol type="1">
+<li><code>Command</code></li>
+<li><code>Light</code></li>
+<li><code>LightOnCommand</code></li>
+<li><code>NoCommand</code></li>
+<li><code>RemoteControl</code></li>
+<li><code>main</code></li>
+</ol>
+<p><strong><code>RemoteControl</code> contents</strong></p>
+<ul>
+<li>Fields: <code>onCommands[]</code>, <code>offCommands[]</code>, <code>undoCommand</code></li>
+<li>Constructor fills every slot and <code>undoCommand</code> with <code>NoCommand</code></li>
+<li><code>setCommand(slot, on, off)</code></li>
+<li><code>onButtonPushed(slot)</code> and <code>offButtonPushed(slot)</code></li>
+<li><code>undoButtonPushed()</code></li>
+</ul>
+<p><strong>How undo works</strong></p>
+<ul>
+<li>A button push calls <code>execute()</code></li>
+<li>Then it saves that command in <code>undoCommand</code></li>
+<li>The undo button calls <code>undoCommand.undo()</code></li>
+</ul>
+<p><strong>Why <code>NoCommand</code></strong></p>
+<ul>
+<li>It is a <strong>Null Object</strong>: both methods do nothing</li>
+<li>Empty slots hold it, so the invoker needs no <code>null</code> checks</li>
+</ul>
+<p><strong>Conditional Dispatcher, five steps</strong></p>
+<ol type="1">
+<li><strong>Extract Method</strong></li>
+<li><strong>Extract Class</strong></li>
+<li>Common <code>Command</code> type (interface)</li>
+<li><strong>Command map</strong> filled in the constructor</li>
+<li>Look up by name and <code>execute()</code></li>
+</ol>
+<p>Source: Kerievsky.</p>
+<p><strong>Why it is better</strong></p>
+<ul>
+<li>A new action is one new class and one map entry</li>
+<li>The dispatcher is not edited (<strong>Open-Closed</strong>)</li>
+</ul>
+<p><strong>Interface or abstract class</strong></p>
+<ul>
+<li><strong>Interface</strong> when receivers differ</li>
+<li><strong>Abstract class</strong> when all commands share one receiver</li>
+</ul>
+<h4 id="factory-method-cards">Factory Method cards</h4>
+<p><strong>Intent (GoF)</strong></p>
+<ul>
+<li>Define an interface for creating an object</li>
+<li>Let <strong>subclasses decide which class to instantiate</strong></li>
+<li>A class <strong>defers instantiation</strong> to subclasses</li>
+</ul>
+<p><strong>Four participants</strong></p>
+<ul>
+<li>Product</li>
+<li>Concrete Product</li>
+<li>Creator</li>
+<li>Concrete Creator</li>
+</ul>
+<p><strong>Maze factory methods</strong></p>
+<ul>
+<li><code>makeMaze</code>, <code>makeRoom</code>, <code>makeWall</code>, <code>makeDoor</code></li>
+<li>All called by <code>createMaze()</code>, which holds the building logic</li>
+</ul>
+<p><strong>How the class is chosen</strong></p>
+<ul>
+<li><code>createMaze()</code> never says <code>new</code></li>
+<li>The object's actual class decides which <code>makeRoom</code> runs</li>
+<li>The result comes back typed as <strong><code>Room</code></strong></li>
+</ul>
+<p><strong>Mined maze</strong></p>
+<ul>
+<li><strong>Add</strong> <code>MinedRoom</code> and <code>BoobyTrappedDoor</code> (products)</li>
+<li><strong>Add</strong> <code>MinedMazeGame</code>, overriding <code>makeRoom</code> and <code>makeDoor</code></li>
+<li><strong>Edit nothing</strong> that exists</li>
+</ul>
+<p><strong>Dependency firewall (D-W-S-P)</strong></p>
+<ul>
+<li><strong>Dependency:</strong> <code>createMaze()</code> depends only on <code>Room</code>, <code>Wall</code>, <code>Door</code></li>
+<li><strong>Wall:</strong> concrete names live only in the factory methods</li>
+<li><strong>Scenario:</strong> mined maze</li>
+<li><strong>Principle:</strong> Open-Closed</li>
+</ul>
+<p><strong>Consequences</strong></p>
+<ul>
+<li>Hook for subclasses</li>
+<li>Connects parallel hierarchies</li>
+<li>Liability: must <strong>subclass the creator</strong> for each product variation</li>
+</ul>
+<p><strong>Creation vs factory method</strong></p>
+<ul>
+<li><strong>Creation method:</strong> any named method that returns a new object, e.g. static <code>Loan.createTermLoan</code></li>
+<li><strong>Factory method:</strong> non-static, <strong>overridden</strong> by subclasses</li>
+<li>Every factory method is a creation method, not the reverse (Kerievsky)</li>
+</ul>
+<h4 id="q1-short-answers-cards">Q1 short answers cards</h4>
+<p><strong>Software architecture</strong></p>
+<ul>
+<li>The <strong>structure or structures</strong> of the system, which comprise</li>
+<li><strong>software elements</strong>,</li>
+<li>the <strong>externally visible properties</strong> of those elements,</li>
+<li>and the <strong>relationships</strong> among them</li>
+</ul>
+<p>Source: Bass, Clements and Kazman.</p>
+<p><strong>Good software</strong></p>
+<ul>
+<li>Usable, reliable, affordable, flexible, available</li>
+<li><strong>Encapsulated modules</strong></li>
+<li><strong>High cohesion</strong></li>
+<li><strong>Managed dependencies</strong></li>
+<li><strong>Correct level of abstraction</strong></li>
+<li>Services specified through <strong>interfaces</strong></li>
+</ul>
+<p>Source: Stevens and Pooley.</p>
+<p><strong>DIP, half one</strong></p>
+<ul>
+<li>High-level modules should not depend on low-level modules</li>
+<li><strong>Both depend on abstractions</strong></li>
+</ul>
+<p><strong>DIP, half two</strong></p>
+<ul>
+<li><strong>Abstractions should not depend on details</strong></li>
+<li><strong>Details depend on abstractions</strong> (Martin)</li>
+</ul>
+<p><strong>Weak packaging</strong></p>
+<ul>
+<li>A component ships with little more than its signatures</li>
+<li>So its assumptions stay <strong>implicit</strong></li>
+<li>Conflicting assumptions cause <strong>architectural mismatch</strong></li>
+<li>So developers build monolithically</li>
+</ul>
+<p>Source: Greenfield and Short (2004).</p>
+<p><strong>Four kinds of assumption</strong></p>
+<ul>
+<li>The component itself</li>
+<li>Its relationships</li>
+<li>The architecture</li>
+<li>The processes</li>
+</ul>
+<p><strong>View owns its controller</strong></p>
+<ul>
+<li>The controller interprets input in terms of <strong>that view's widgets</strong></li>
+<li>The view creates it in <code>makeController()</code> (<strong>Factory Method</strong>)</li>
+<li>A view subclass can install a different controller (<strong>Strategy</strong>)</li>
+</ul>
+<p><strong>UML benefits</strong></p>
+<ul>
+<li>Reason about the problem</li>
+<li>Communicate</li>
+<li>Manage complexity</li>
+<li>Test the design before building</li>
+</ul>
+<p><strong>UML liabilities</strong></p>
+<ul>
+<li>Cost of learning</li>
+<li>Cost of producing</li>
+<li>Cost of maintaining (designs go stale)</li>
+<li>Managers rewarded for code, not design</li>
+</ul>
+<p><strong>Four principles (COPE)</strong></p>
+<ul>
+<li><strong>C</strong>omposition over inheritance (Decorator)</li>
+<li><strong>O</strong>pen-Closed (Factory Method)</li>
+<li><strong>P</strong>rogram to interfaces (Observer)</li>
+<li><strong>E</strong>ncapsulate what varies (Factory Method, Decorator)</li>
+</ul>
+<p><strong>Your paper</strong></p>
+<ul>
+<li>Chen et al. (2017): follow the data with a purified data-flow diagram</li>
+<li><strong>Rule 5</strong> merged three fees into one candidate</li>
+<li><strong>18 candidates</strong> came out; the paper stops there</li>
+<li>The team grouped them by <strong>data ownership</strong> into four services</li>
+<li>Service Cutter instead scores <strong>16 coupling criteria</strong> and clusters a graph</li>
+</ul>
 <h3 id="interceptor">Interceptor</h3>
 <p>An <strong>architectural pattern</strong> (POSA2), bigger than a GoF class-level pattern.</p>
 <ul>
