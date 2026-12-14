@@ -854,6 +854,75 @@ Every long answer earns its marks from the same three things: **a diagram, Java 
 
 For Q1, learn the [short answers](#q1-short-answers) as three or four lines each. Cite the source with each one: [books and authors](#books-and-authors). Everything under [Lower priority](#lower-priority) is a skim only.
 
+Short on time? Use the [night-before cards](#night-before-cards).
+
+### Night-before cards
+
+Cover the right-hand column, say the answer, then check. Bold words are the ones a marker looks for.
+
+**Interceptor**
+
+| Prompt | Answer |
+| --- | --- |
+| Kind of pattern and source | **Architectural** pattern, Schmidt et al. (**POSA2**) |
+| Context | Developing frameworks that can be **extended transparently** |
+| Three forces | **Add** services without restructuring · **don't break** existing applications · **watch and steer** (monitor and control) |
+| Six participants | Concrete Framework · Interceptor · Concrete Interceptor · Dispatcher · Context Object · Application |
+| Sequence senders | **F, A, A** then **F, F, D, I, C** |
+| Eight messages | create dispatcher · create interceptor · attach · create context · callback(context) · event_callback(context) · get_value() · access_internals() |
+| Seven steps | Model framework · interception points · context objects · interceptors · dispatchers · callbacks in the framework · concrete interceptors |
+| Five benefits (E-S-M-L-R) | **Extensibility** · **Separation of concerns** (functional vs meta path) · **Monitoring and control** · **Layer symmetry** (encrypt on client, decrypt on server) · **Reusability** (one logger, many apps) |
+| Three liabilities | **Complex design** · **malicious or erroneous interceptors** · **interception cascades** (infinite recursion) |
+| Class diagram traps | Aggregation diamond on **Dispatcher**, ending at the **Interceptor interface** · Framework **composes** Dispatchers · realisation is **dashed** |
+| `dispatch` | Copy the list inside `synchronized (this)`, loop **outside** the lock |
+| Why loop over a copy | The list may change during the loop · the lock is not held while third-party code runs |
+
+**Command**
+
+| Prompt | Answer |
+| --- | --- |
+| Intent (GoF) | Encapsulate a **request as an object**: **parameterise** clients, **queue or log** requests, support **undo** |
+| Five participants | Command · Concrete Command · Invoker · Receiver · Client |
+| Who knows whom | Client creates the command and gives it a **receiver** · Invoker knows only `execute()` · Concrete Command calls the receiver |
+| Every command class has | **Two methods:** `execute()` and `undo()` |
+| Concrete command holds | A **receiver passed in** through the constructor; `undo()` does the opposite of `execute()` |
+| Writing order | `Command` · `Light` · `LightOnCommand` · `NoCommand` · `RemoteControl` · `main` |
+| `RemoteControl` contents | Two arrays, `undoCommand`, constructor filling `NoCommand`, `setCommand`, `onButtonPushed`, `offButtonPushed`, `undoButtonPushed` |
+| How undo works | After `execute()`, save the command in `undoCommand`; the undo button calls `undoCommand.undo()` |
+| Why `NoCommand` | **Null Object**: no `null` checks in the invoker |
+| Conditional Dispatcher, five steps | **Extract Method** · **Extract Class** · common `Command` type · **command map** in the constructor · look up and `execute()` (Kerievsky) |
+| Why it is better | New action = one class and one map entry; the dispatcher is not edited (**OCP**) |
+| Interface or abstract class | Interface when receivers differ; abstract class when all commands share one receiver |
+
+**Factory Method**
+
+| Prompt | Answer |
+| --- | --- |
+| Intent (GoF) | Define an interface for creating an object, but let **subclasses decide which class to instantiate** |
+| Four participants | Product · Concrete Product · Creator · Concrete Creator |
+| Maze factory methods | `makeMaze`, `makeRoom`, `makeWall`, `makeDoor`, used by `createMaze()` |
+| How the class is chosen | `createMaze()` never says `new`; the object's actual class decides which `makeRoom` runs; the result comes back typed as **`Room`** |
+| Mined maze | **Add** `MinedRoom`, `BoobyTrappedDoor`, `MinedMazeGame`. **Edit nothing** |
+| Dependency firewall (D-W-S-P) | **Dependency:** `createMaze()` depends only on `Room`, `Wall`, `Door` · **Wall:** concrete names live only in the factory methods · **Scenario:** mined maze · **Principle:** Open-Closed |
+| Consequences | Hook for subclasses · connects parallel hierarchies · liability: must **subclass the creator** for each product variation |
+| Creation vs factory method | Creation method: any named method that returns a new object, e.g. static `Loan.createTermLoan`. Factory method: non-static, **overridden** by subclasses (Kerievsky) |
+
+**Q1 short answers**
+
+| Prompt | Answer |
+| --- | --- |
+| Software architecture | "The **structure or structures** of the system, which comprise **software elements**, the **externally visible properties** of those elements, and the **relationships** among them" (Bass, Clements and Kazman) |
+| Good software | Usable, reliable, affordable, flexible, available. **Encapsulated modules**, **high cohesion**, **managed dependencies**, **correct level of abstraction**, services specified through **interfaces** (Stevens and Pooley) |
+| DIP, half one | High-level modules should not depend on low-level modules. **Both depend on abstractions** |
+| DIP, half two | **Abstractions should not depend on details. Details depend on abstractions** (Martin) |
+| Weak packaging | A component ships with little more than signatures, so its assumptions stay **implicit**. Conflicting assumptions cause **architectural mismatch**, so developers build monolithically (Greenfield and Short, 2004) |
+| Four kinds of assumption | The component itself · its relationships · the architecture · the processes |
+| View owns its controller | The controller interprets input in terms of **that view's widgets**; the view creates it in `makeController()` (**Factory Method**); a subclass can install another (**Strategy**) |
+| UML benefits | Reason about the problem · communicate · manage complexity · test the design before building |
+| UML liabilities | Cost of learning · cost of producing · cost of maintaining (designs go stale) · managers rewarded for code, not design |
+| Four principles (COPE) | **C**omposition over inheritance (Decorator) · **O**pen-Closed (Factory Method) · **P**rogram to interfaces (Observer) · **E**ncapsulate what varies (Factory Method, Decorator) |
+| Your paper | Chen et al. (2017): data-flow diagram, **Rule 5** merged three fees into one candidate, **18 candidates**, team grouped by **data ownership** into four services. Service Cutter scores **16 coupling criteria** and clusters a graph |
+
 ### Interceptor
 
 An **architectural pattern** (POSA2), bigger than a GoF class-level pattern.
