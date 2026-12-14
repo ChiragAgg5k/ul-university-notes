@@ -1114,59 +1114,56 @@ Use Observer when (midterm 24/25 Q8):
 
 ### Structure and collaborations
 
-The structure is two interfaces and two concrete classes. The key line is the aggregation from Subject to Observer: the subject holds a list typed by the *interface*, so it never names a concrete observer class.
+The structure is four boxes and three arrows. The key line is the one from Subject to Observer: the subject holds a list typed by the `Observer` *type*, so it never names a concrete observer class.
 
 ```mermaid
 classDiagram
   class Subject {
-    <<interface>>
-    +addObserver(Observer)
-    +removeObserver(Observer)
+    +registerObserver(observer: Observer)
+    +removeObserver(observer: Observer)
     +notifyObservers()
   }
-  class Observer {
-    <<interface>>
-    +update(Subject)
-  }
   class ConcreteSubject {
-    -subjectState
-    +getState()
-    +setState()
+    -state: int
+    +getState() int
+    +setState(state: int)
+  }
+  class Observer {
+    +update(state: int)
   }
   class ConcreteObserver {
-    -observerState
-    +update(Subject)
+    +update(state: int)
   }
-  Subject <|.. ConcreteSubject
-  Observer <|.. ConcreteObserver
-  Subject o-- "0..*" Observer : observers
-  ConcreteObserver --> ConcreteSubject : subject
+  Subject <|-- ConcreteSubject
+  Observer <|-- ConcreteObserver
+  Subject "1" --> "many" Observer
 ```
 
-On paper add the GoF notes: `notify(): for all o in observers { o.update() }`; `getState(): return subjectState`; `update(): observerState = subject.getState()`.
+**How to draw it.** Two pairs, each a general type above its concrete class: Subject over ConcreteSubject, Observer over ConcreteObserver. Then one arrow across the top, Subject to Observer, 1 to many.
+
+On paper add one note beside `notifyObservers()`: `for each o in observers { o.update(state) }`.
 
 Participants:
-- **Subject**: knows its observers; offers attach/detach;
+- **Subject**: knows its observers; offers register, remove and notify;
 - **Observer**: defines the `update` interface;
 - **ConcreteSubject**: holds the state of interest; notifies observers when it changes;
-- **ConcreteObserver**: keeps a reference to the subject and keeps its own state consistent with it.
+- **ConcreteObserver**: implements `update` and reacts to the state it is handed.
 
-The collaboration: someone changes the subject, the subject notifies everyone, each observer asks for the new state.
+This is the **push** form: the subject sends the new state inside `update(state)`. The slides also show the GoF **pull** form, where `update()` carries no state and the observer calls `subject.getState()`. If a question asks for that form, add one arrow from ConcreteObserver back to ConcreteSubject. [Push and pull compared](#implementation-issues-s1011).
+
+The collaboration: someone changes the subject, and the subject hands the new state to every observer.
 
 ```mermaid
 sequenceDiagram
+  participant C as Client
   participant S as aConcreteSubject
   participant O1 as aConcreteObserver
   participant O2 as anotherConcreteObserver
-  O1->>S: setState()
-  S->>S: notify()
-  S->>O1: update()
-  O1->>S: getState()
-  S->>O2: update()
-  O2->>S: getState()
+  C->>S: setState(state)
+  S->>S: notifyObservers()
+  S->>O1: update(state)
+  S->>O2: update(state)
 ```
-
-Note that O1 made the change but is still notified like everyone else; it does not update itself directly.
 
 ```java
 import java.util.*;
@@ -1174,43 +1171,43 @@ import java.util.*;
 public class Main {
     public static void main(String[] args) throws Exception {
         Scoreboard board = new Scoreboard();
-        board.addObserver(new SportsFan("Alex"));
-        board.addRuns(4);
+        board.registerObserver(new SportsFan("Alex"));
+        board.setState(4);
     }
 }
 
 interface Observer {
-    void update(Subject s);
+    void update(int state);
 }
 interface Subject {
-    void addObserver(Observer o);
-    void removeObserver(Observer o);
+    void registerObserver(Observer observer);
+    void removeObserver(Observer observer);
     void notifyObservers();
 }
 
 class Scoreboard implements Subject { // ConcreteSubject
     private final List<Observer> observers = new ArrayList<>();
-    private int runs;
+    private int state;
 
-    public void addObserver(Observer o) {
-        if (!observers.contains(o))
-            observers.add(o);
+    public void registerObserver(Observer observer) {
+        if (!observers.contains(observer))
+            observers.add(observer);
     }
 
-    public void removeObserver(Observer o) {
-        observers.remove(o);
+    public void removeObserver(Observer observer) {
+        observers.remove(observer);
     }
 
     public void notifyObservers() {
-        for (Observer o : observers) o.update(this);
+        for (Observer observer : observers) observer.update(state); // push
     }
 
-    int getRuns() {
-        return runs;
+    int getState() {
+        return state;
     }
 
-    void addRuns(int r) {
-        runs += r;
+    void setState(int state) {
+        this.state = state;
         notifyObservers();
     } // subject-driven
 }
@@ -1222,8 +1219,8 @@ class SportsFan implements Observer { // ConcreteObserver
         this.name = name;
     }
 
-    public void update(Subject s) { // pull model
-        System.out.println(name + ": runs now " + ((Scoreboard) s).getRuns());
+    public void update(int state) {
+        System.out.println(name + ": runs now " + state);
     }
 }
 ```
@@ -1291,10 +1288,10 @@ classDiagram
 
 **Answer.**
 
-- Subject (attach, detach, notify) aggregating 0..* Observer (`update()`).
-- ConcreteSubject realises Subject with `subjectState`, `getState()`, `setState()`.
-- ConcreteObserver realises Observer with `observerState` and a reference to its ConcreteSubject.
-- **Notes.** notify loops over observers calling `update()`; update sets `observerState = subject.getState()`.
+- Subject (`registerObserver`, `removeObserver`, `notifyObservers`) with an association to many Observer (`update(state)`).
+- ConcreteSubject inherits from Subject and adds `state`, `getState()`, `setState()`.
+- ConcreteObserver inherits from Observer and implements `update(state)`.
+- **Note.** `notifyObservers()` loops over the observers calling `update(state)`.
 - **Consequence.** abstract coupling: the subject knows only the Observer interface, so subjects and observers vary and are reused independently (also broadcast communication, unexpected cascading updates).
 
 **Q2.** Discuss the two points of applicability of the Observer pattern. (Midterm 24/25 Q8)

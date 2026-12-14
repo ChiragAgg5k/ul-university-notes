@@ -43,12 +43,12 @@ model.notifyObservers();
 view.redraw(model.getAdvertData());
 controller.enabled = !model.isCompleted();
 @@ class Scoreboard implements
-board.addObserver(fan);
+board.registerObserver(fan);
 
-void addRuns(int runs) {
-    score += runs;
+void setState(int state) {
+    this.state = state;
     for (Observer observer : observers) {
-        observer.update(this);
+        observer.update(state);
     }
 }
 @@ Maze* MazeGame::CreateMaze

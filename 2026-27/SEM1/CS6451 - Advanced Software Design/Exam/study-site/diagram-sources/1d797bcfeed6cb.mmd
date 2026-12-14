@@ -1,0 +1,20 @@
+classDiagram
+  class Subject {
+    +registerObserver(observer: Observer)
+    +removeObserver(observer: Observer)
+    +notifyObservers()
+  }
+  class ConcreteSubject {
+    -state: int
+    +getState() int
+    +setState(state: int)
+  }
+  class Observer {
+    +update(state: int)
+  }
+  class ConcreteObserver {
+    +update(state: int)
+  }
+  Subject <|-- ConcreteSubject
+  Observer <|-- ConcreteObserver
+  Subject "1" --> "many" Observer

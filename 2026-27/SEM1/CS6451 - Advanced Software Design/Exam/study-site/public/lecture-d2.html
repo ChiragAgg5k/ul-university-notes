@@ -36,68 +36,69 @@ publish(21);
 <li>An object should notify others <strong>without assumptions about who they are</strong> (no tight coupling).</li>
 </ol>
 </details><details class="reading-section"><summary><h3 id="structure-and-collaborations">Structure and collaborations</h3></summary>
-<p>The structure is two interfaces and two concrete classes. The key line is the aggregation from Subject to Observer: the subject holds a list typed by the <em>interface</em>, so it never names a concrete observer class.</p>
-<figure class="diagram"><img src="fig/6dd0fe52775798.svg" width="260" height="659" alt="Worked diagram for the section above"><a href="fig/6dd0fe52775798.svg">Open full-size diagram ↗</a></figure>
-<p>On paper add the GoF notes: <code>notify(): for all o in observers { o.update() }</code>; <code>getState(): return subjectState</code>; <code>update(): observerState = subject.getState()</code>.</p>
+<p>The structure is four boxes and three arrows. The key line is the one from Subject to Observer: the subject holds a list typed by the <code>Observer</code> <em>type</em>, so it never names a concrete observer class.</p>
+<figure class="diagram"><img src="fig/1d797bcfeed6cb.svg" width="489" height="584" alt="Worked diagram for the section above"><a href="fig/1d797bcfeed6cb.svg">Open full-size diagram ↗</a></figure>
+<p><strong>How to draw it.</strong> Two pairs, each a general type above its concrete class: Subject over ConcreteSubject, Observer over ConcreteObserver. Then one arrow across the top, Subject to Observer, 1 to many.</p>
+<p>On paper add one note beside <code>notifyObservers()</code>: <code>for each o in observers { o.update(state) }</code>.</p>
 <p>Participants:</p>
 <ul>
-<li><strong>Subject</strong>: knows its observers; offers attach/detach;</li>
+<li><strong>Subject</strong>: knows its observers; offers register, remove and notify;</li>
 <li><strong>Observer</strong>: defines the <code>update</code> interface;</li>
 <li><strong>ConcreteSubject</strong>: holds the state of interest; notifies observers when it changes;</li>
-<li><strong>ConcreteObserver</strong>: keeps a reference to the subject and keeps its own state consistent with it.</li>
+<li><strong>ConcreteObserver</strong>: implements <code>update</code> and reacts to the state it is handed.</li>
 </ul>
-<p>The collaboration: someone changes the subject, the subject notifies everyone, each observer asks for the new state.</p>
-<figure class="diagram"><img src="fig/87750a197efc50.svg" width="715" height="465" alt="Worked diagram for the section above"><a href="fig/87750a197efc50.svg">Open full-size diagram ↗</a></figure>
-<p>Note that O1 made the change but is still notified like everyone else; it does not update itself directly.</p>
-<div class="sourceCode"><template><pre class="sourceCode java"><code class="sourceCode java"><span>board<span class="op">.</span><span class="fu">addObserver</span><span class="op">(</span>fan<span class="op">);</span></span>
+<p>This is the <strong>push</strong> form: the subject sends the new state inside <code>update(state)</code>. The slides also show the GoF <strong>pull</strong> form, where <code>update()</code> carries no state and the observer calls <code>subject.getState()</code>. If a question asks for that form, add one arrow from ConcreteObserver back to ConcreteSubject. <a href="#implementation-issues-s1011">Push and pull compared</a>.</p>
+<p>The collaboration: someone changes the subject, and the subject hands the new state to every observer.</p>
+<figure class="diagram"><img src="fig/2654588bb5558d.svg" width="915" height="423" alt="Worked diagram for the section above"><a href="fig/2654588bb5558d.svg">Open full-size diagram ↗</a></figure>
+<div class="sourceCode"><template><pre class="sourceCode java"><code class="sourceCode java"><span>board<span class="op">.</span><span class="fu">registerObserver</span><span class="op">(</span>fan<span class="op">);</span></span>
 <span></span>
-<span><span class="dt">void</span> <span class="fu">addRuns</span><span class="op">(</span><span class="dt">int</span> runs<span class="op">)</span> <span class="op">{</span></span>
-<span>    score <span class="op">+=</span> runs<span class="op">;</span></span>
+<span><span class="dt">void</span> <span class="fu">setState</span><span class="op">(</span><span class="dt">int</span> state<span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="kw">this</span><span class="op">.</span><span class="fu">state</span> <span class="op">=</span> state<span class="op">;</span></span>
 <span>    <span class="cf">for</span> <span class="op">(</span><span class="bu">Observer</span> observer <span class="op">:</span> observers<span class="op">)</span> <span class="op">{</span></span>
-<span>        observer<span class="op">.</span><span class="fu">update</span><span class="op">(</span><span class="kw">this</span><span class="op">);</span></span>
+<span>        observer<span class="op">.</span><span class="fu">update</span><span class="op">(</span>state<span class="op">);</span></span>
 <span>    <span class="op">}</span></span>
 <span><span class="op">}</span></span></code></pre></template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">import</span> <span class="im">java</span><span class="op">.</span><span class="im">util</span><span class="op">.*;</span></span>
 <span></span>
 <span><span class="kw">public</span> <span class="kw">class</span> Main <span class="op">{</span></span>
 <span>    <span class="kw">public</span> <span class="dt">static</span> <span class="dt">void</span> <span class="fu">main</span><span class="op">(</span><span class="bu">String</span><span class="op">[]</span> args<span class="op">)</span> <span class="kw">throws</span> <span class="bu">Exception</span> <span class="op">{</span></span>
 <span>        Scoreboard board <span class="op">=</span> <span class="kw">new</span> <span class="fu">Scoreboard</span><span class="op">();</span></span>
-<span>        board<span class="op">.</span><span class="fu">addObserver</span><span class="op">(</span><span class="kw">new</span> <span class="fu">SportsFan</span><span class="op">(</span><span class="st">&quot;Alex&quot;</span><span class="op">));</span></span>
-<span>        board<span class="op">.</span><span class="fu">addRuns</span><span class="op">(</span><span class="dv">4</span><span class="op">);</span></span>
+<span>        board<span class="op">.</span><span class="fu">registerObserver</span><span class="op">(</span><span class="kw">new</span> <span class="fu">SportsFan</span><span class="op">(</span><span class="st">&quot;Alex&quot;</span><span class="op">));</span></span>
+<span>        board<span class="op">.</span><span class="fu">setState</span><span class="op">(</span><span class="dv">4</span><span class="op">);</span></span>
 <span>    <span class="op">}</span></span>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="kw">interface</span> <span class="bu">Observer</span> <span class="op">{</span></span>
-<span>    <span class="dt">void</span> <span class="fu">update</span><span class="op">(</span><span class="bu">Subject</span> s<span class="op">);</span></span>
+<span>    <span class="dt">void</span> <span class="fu">update</span><span class="op">(</span><span class="dt">int</span> state<span class="op">);</span></span>
 <span><span class="op">}</span></span>
 <span><span class="kw">interface</span> <span class="bu">Subject</span> <span class="op">{</span></span>
-<span>    <span class="dt">void</span> <span class="fu">addObserver</span><span class="op">(</span><span class="bu">Observer</span> o<span class="op">);</span></span>
-<span>    <span class="dt">void</span> <span class="fu">removeObserver</span><span class="op">(</span><span class="bu">Observer</span> o<span class="op">);</span></span>
+<span>    <span class="dt">void</span> <span class="fu">registerObserver</span><span class="op">(</span><span class="bu">Observer</span> observer<span class="op">);</span></span>
+<span>    <span class="dt">void</span> <span class="fu">removeObserver</span><span class="op">(</span><span class="bu">Observer</span> observer<span class="op">);</span></span>
 <span>    <span class="dt">void</span> <span class="fu">notifyObservers</span><span class="op">();</span></span>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="kw">class</span> Scoreboard <span class="kw">implements</span> <span class="bu">Subject</span> <span class="op">{</span> <span class="co">// ConcreteSubject</span></span>
 <span>    <span class="kw">private</span> <span class="dt">final</span> <span class="bu">List</span><span class="op">&lt;</span><span class="bu">Observer</span><span class="op">&gt;</span> observers <span class="op">=</span> <span class="kw">new</span> <span class="bu">ArrayList</span><span class="op">&lt;&gt;();</span></span>
-<span>    <span class="kw">private</span> <span class="dt">int</span> runs<span class="op">;</span></span>
+<span>    <span class="kw">private</span> <span class="dt">int</span> state<span class="op">;</span></span>
 <span></span>
-<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">addObserver</span><span class="op">(</span><span class="bu">Observer</span> o<span class="op">)</span> <span class="op">{</span></span>
-<span>        <span class="cf">if</span> <span class="op">(!</span>observers<span class="op">.</span><span class="fu">contains</span><span class="op">(</span>o<span class="op">))</span></span>
-<span>            observers<span class="op">.</span><span class="fu">add</span><span class="op">(</span>o<span class="op">);</span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">registerObserver</span><span class="op">(</span><span class="bu">Observer</span> observer<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="cf">if</span> <span class="op">(!</span>observers<span class="op">.</span><span class="fu">contains</span><span class="op">(</span>observer<span class="op">))</span></span>
+<span>            observers<span class="op">.</span><span class="fu">add</span><span class="op">(</span>observer<span class="op">);</span></span>
 <span>    <span class="op">}</span></span>
 <span></span>
-<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">removeObserver</span><span class="op">(</span><span class="bu">Observer</span> o<span class="op">)</span> <span class="op">{</span></span>
-<span>        observers<span class="op">.</span><span class="fu">remove</span><span class="op">(</span>o<span class="op">);</span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">removeObserver</span><span class="op">(</span><span class="bu">Observer</span> observer<span class="op">)</span> <span class="op">{</span></span>
+<span>        observers<span class="op">.</span><span class="fu">remove</span><span class="op">(</span>observer<span class="op">);</span></span>
 <span>    <span class="op">}</span></span>
 <span></span>
 <span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">notifyObservers</span><span class="op">()</span> <span class="op">{</span></span>
-<span>        <span class="cf">for</span> <span class="op">(</span><span class="bu">Observer</span> o <span class="op">:</span> observers<span class="op">)</span> o<span class="op">.</span><span class="fu">update</span><span class="op">(</span><span class="kw">this</span><span class="op">);</span></span>
+<span>        <span class="cf">for</span> <span class="op">(</span><span class="bu">Observer</span> observer <span class="op">:</span> observers<span class="op">)</span> observer<span class="op">.</span><span class="fu">update</span><span class="op">(</span>state<span class="op">);</span> <span class="co">// push</span></span>
 <span>    <span class="op">}</span></span>
 <span></span>
-<span>    <span class="dt">int</span> <span class="fu">getRuns</span><span class="op">()</span> <span class="op">{</span></span>
-<span>        <span class="cf">return</span> runs<span class="op">;</span></span>
+<span>    <span class="dt">int</span> <span class="fu">getState</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> state<span class="op">;</span></span>
 <span>    <span class="op">}</span></span>
 <span></span>
-<span>    <span class="dt">void</span> <span class="fu">addRuns</span><span class="op">(</span><span class="dt">int</span> r<span class="op">)</span> <span class="op">{</span></span>
-<span>        runs <span class="op">+=</span> r<span class="op">;</span></span>
+<span>    <span class="dt">void</span> <span class="fu">setState</span><span class="op">(</span><span class="dt">int</span> state<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="kw">this</span><span class="op">.</span><span class="fu">state</span> <span class="op">=</span> state<span class="op">;</span></span>
 <span>        <span class="fu">notifyObservers</span><span class="op">();</span></span>
 <span>    <span class="op">}</span> <span class="co">// subject-driven</span></span>
 <span><span class="op">}</span></span>
@@ -109,8 +110,8 @@ publish(21);
 <span>        <span class="kw">this</span><span class="op">.</span><span class="fu">name</span> <span class="op">=</span> name<span class="op">;</span></span>
 <span>    <span class="op">}</span></span>
 <span></span>
-<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">update</span><span class="op">(</span><span class="bu">Subject</span> s<span class="op">)</span> <span class="op">{</span> <span class="co">// pull model</span></span>
-<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span>name <span class="op">+</span> <span class="st">&quot;: runs now &quot;</span> <span class="op">+</span> <span class="op">((</span>Scoreboard<span class="op">)</span> s<span class="op">).</span><span class="fu">getRuns</span><span class="op">());</span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">update</span><span class="op">(</span><span class="dt">int</span> state<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span>name <span class="op">+</span> <span class="st">&quot;: runs now &quot;</span> <span class="op">+</span> state<span class="op">);</span></span>
 <span>    <span class="op">}</span></span>
 <span><span class="op">}</span></span></code></pre></div>
 </details><details class="reading-section"><summary><h3 id="consequences-s9">Consequences (s.9)</h3></summary>
@@ -158,14 +159,14 @@ publish(21);
 <p>It is an instance of the <strong>Mediator</strong> pattern (one object that coordinates many others so they don't talk directly) and is usually a <strong>Singleton</strong> (only one instance exists). <code>Subject.attach(o)</code> calls <code>chman.register(this, o)</code>; <code>Subject.notify()</code> calls <code>chman.notify()</code>.</p>
 <figure class="diagram"><img src="fig/e9cb05c75434b0.svg" width="569" height="388" alt="Worked diagram for the section above"><a href="fig/e9cb05c75434b0.svg">Open full-size diagram ↗</a></figure>
 </details><h3 id="check-yourself">Check yourself</h3>
-<div data-slot="card" class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm practice-card"><div data-slot="card-content" class="px-6 practice-prompt"><span class="question-number">Question 1</span><p>Draw a structural diagram of the Observer pattern and list one consequence. (Midterm 24/25 Q9)</p></div><details class="practice-answer"><summary>Answer</summary><div class="answer-body"><figure class="diagram answer-figure"><img src="fig/6dd0fe52775798.svg" width="260" height="659" alt="The subject knows the Observer interface. Each concrete observer maintains its own state." loading="lazy"><figcaption>The subject knows the Observer interface. Each concrete observer maintains its own state.</figcaption><a href="fig/6dd0fe52775798.svg">Open full-size diagram ↗</a></figure><ul>
-<li>Subject (attach, detach, notify) aggregating 0..* Observer (<code>update()</code>).</li>
-<li>ConcreteSubject realises Subject with <code>subjectState</code>, <code>getState()</code>, <code>setState()</code>.</li>
-<li>ConcreteObserver realises Observer with <code>observerState</code> and a reference to its ConcreteSubject.</li>
-<li><strong>Notes.</strong> notify loops over observers calling <code>update()</code>; update sets <code>observerState = subject.getState()</code>.</li>
+<div data-slot="card" class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm practice-card"><div data-slot="card-content" class="px-6 practice-prompt"><span class="question-number">Question 1</span><p>Draw a structural diagram of the Observer pattern and list one consequence. (Midterm 24/25 Q9)</p></div><details class="practice-answer"><summary>Answer</summary><div class="answer-body"><figure class="diagram answer-figure"><img src="fig/1d797bcfeed6cb.svg" width="489" height="584" alt="The subject knows only the Observer type and pushes the new state to each observer." loading="lazy"><figcaption>The subject knows only the Observer type and pushes the new state to each observer.</figcaption><a href="fig/1d797bcfeed6cb.svg">Open full-size diagram ↗</a></figure><ul>
+<li>Subject (<code>registerObserver</code>, <code>removeObserver</code>, <code>notifyObservers</code>) with an association to many Observer (<code>update(state)</code>).</li>
+<li>ConcreteSubject inherits from Subject and adds <code>state</code>, <code>getState()</code>, <code>setState()</code>.</li>
+<li>ConcreteObserver inherits from Observer and implements <code>update(state)</code>.</li>
+<li><strong>Note.</strong> <code>notifyObservers()</code> loops over the observers calling <code>update(state)</code>.</li>
 <li><strong>Consequence.</strong> abstract coupling: the subject knows only the Observer interface, so subjects and observers vary and are reused independently (also broadcast communication, unexpected cascading updates).</li>
 </ul>
-</div></details></div><div data-slot="card" class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm practice-card"><div data-slot="card-content" class="px-6 practice-prompt"><span class="question-number">Question 2</span><p>Discuss the two points of applicability of the Observer pattern. (Midterm 24/25 Q8)</p></div><details class="practice-answer"><summary>Answer</summary><div class="answer-body"><figure class="diagram answer-figure"><img src="fig/87750a197efc50.svg" width="715" height="465" alt="A single subject change can update several independent observers." loading="lazy"><figcaption>A single subject change can update several independent observers.</figcaption><a href="fig/87750a197efc50.svg">Open full-size diagram ↗</a></figure><ul>
+</div></details></div><div data-slot="card" class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm practice-card"><div data-slot="card-content" class="px-6 practice-prompt"><span class="question-number">Question 2</span><p>Discuss the two points of applicability of the Observer pattern. (Midterm 24/25 Q8)</p></div><details class="practice-answer"><summary>Answer</summary><div class="answer-body"><figure class="diagram answer-figure"><img src="fig/2654588bb5558d.svg" width="915" height="423" alt="A single subject change can update several independent observers." loading="lazy"><figcaption>A single subject change can update several independent observers.</figcaption><a href="fig/2654588bb5558d.svg">Open full-size diagram ↗</a></figure><ul>
 <li>An abstraction has two aspects, one dependent on the other, e.g. a data model and several charts of it; encapsulating them in separate objects lets each be varied and reused independently.</li>
 <li>A change to one object requires changing others and you do not know how many, or which: the subject notifies whoever subscribed without making assumptions about who they are, so they are not tightly coupled.</li>
 </ul>

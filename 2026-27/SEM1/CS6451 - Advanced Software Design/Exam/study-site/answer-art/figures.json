@@ -81,13 +81,13 @@
   ],
   "D21": [
     {
-      "src": "fig/6dd0fe52775798.svg",
-      "caption": "The subject knows the Observer interface. Each concrete observer maintains its own state."
+      "src": "fig/1d797bcfeed6cb.svg",
+      "caption": "The subject knows only the Observer type and pushes the new state to each observer."
     }
   ],
   "D22": [
     {
-      "src": "fig/87750a197efc50.svg",
+      "src": "fig/2654588bb5558d.svg",
       "caption": "A single subject change can update several independent observers."
     }
   ],
