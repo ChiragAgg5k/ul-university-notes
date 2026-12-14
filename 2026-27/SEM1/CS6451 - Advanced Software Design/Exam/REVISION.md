@@ -842,13 +842,14 @@ COMPONENT (development view, TYPES)       DEPLOYMENT (physical view, INSTANCES)
 
 ### Exam focus
 
-Q1 (12 marks) is compulsory; then answer two of Q2–Q5 (14 marks each). The two long questions are 28 of the 40 marks, so this sheet puts three long-question topics first. Learn all three and answer the best two.
+Q1 (12 marks) is compulsory; then answer two of Q2–Q5 (14 marks each). The two long questions are 28 of the 40 marks, so this sheet puts four long-question topics first. Learn them and answer the best two.
 
 | Long question | Why | Be able to produce from memory |
 | --- | --- | --- |
 | [Interceptor](#interceptor) | the lecturer said a question is likely (M s.25) | context and forces, six participants, eight-message sequence, seven steps, Java, consequences |
 | [Command](#command) | long question on both past finals | participants, remote control with undo in Java, Replace Conditional Dispatcher |
 | [Factory Method](#factory-method) | full Q5 on both past finals | structure, maze refactor, dependency firewall, creation versus factory method |
+| [Decorator](#decorator) | the lecturer said it is likely: new this year, not on past papers | structure (is-a and has-a), pizza and sales ticket in Java, output order, consequences |
 
 Every long answer earns its marks from the same three things: **a diagram, Java code and consequences**.
 
@@ -1061,6 +1062,65 @@ Source: Kerievsky.
 - **Creation method:** any named method that returns a new object, e.g. static `Loan.createTermLoan`
 - **Factory method:** non-static, **overridden** by subclasses
 - Every factory method is a creation method, not the reverse (Kerievsky)
+
+#### Decorator cards
+
+**Intent (GoF)**
+
+- Attach additional responsibilities to an object **dynamically**
+- A **flexible alternative to subclassing**
+- Also known as **Wrapper**
+
+**Four participants**
+
+- Component
+- Concrete Component
+- Decorator
+- Concrete Decorator
+
+**The key idea**
+
+- A decorator **IS-A** Component (inheritance, for type matching)
+- A decorator **HAS-A** Component (aggregation, to wrap and forward)
+- The chain ends at a Concrete Component
+
+**Pizza explosion**
+
+- 3 sizes and 4 toppings
+- Subclassing: 3 × 2^4 = **48 classes**
+- Decorator: 3 + 1 + 4 = **8 classes**
+
+**Pizza writing order**
+
+1. `abstract class Pizza` with `cost()`
+2. `SmallPizza`, `LargePizza`
+3. `PizzaDecorator extends Pizza`, holding a `Pizza` and forwarding `cost()`
+4. `WithOlive`, `WithCheese`: `super.cost() + price`
+5. `new WithCheese(new WithOlive(new LargePizza())).cost()`
+
+**Sales ticket order rule**
+
+- A header prints, then calls its trailer
+- A footer calls its trailer, then prints
+- Headers appear in chain order, footers in reverse chain order
+
+**Consequences**
+
+- Benefit: add, remove and repeat responsibilities at run time
+- Benefit: no feature-laden superclasses
+- Liability: a decorator is **not identical** to its component (`==`, `instanceof` fail)
+- Liability: **lots of little objects**
+
+**Uses**
+
+- Java I/O streams
+- Pre- and postcondition checks
+- Encryption, compression, filtering
+
+**Principles (COPE)**
+
+- **C**omposition over inheritance
+- **E**ncapsulate what varies
 
 #### Q1 short answers cards
 
@@ -1822,6 +1882,219 @@ The creator's class is the switch. Change the one line that creates the game, an
 | Example | `Loan.createTermLoan(...)` | `makeRoom()` |
 
 All factory methods are creation methods, but not all creation methods are factory methods. **Replace Constructors with Creation Methods:** `Loan` has five overloaded constructors that do not say which loan you get; fix with one private full constructor plus named static methods such as `createTermLoan` and `createRevolver`.
+
+### Decorator
+
+The lecturer said a Decorator question is likely: it is new this year and not on the past papers. A GoF **design pattern** (structural), also known as **Wrapper**.
+
+**Intent (GoF):** "Attach additional responsibilities to an object **dynamically**. Decorators provide a **flexible alternative to subclassing** for extending functionality."
+
+**The problem: combinatorial explosion.** A pizza shop has 3 sizes and 4 toppings, each on or off. Subclassing needs 3 × 2^4 = **48 subclasses**, and double cheese needs more. With decorators: 3 sizes + 1 abstract decorator + 4 toppings = **8 classes**, and any combination is built at run time. Subclassing grows by multiplication, decorators by addition.
+
+```mermaid
+classDiagram
+  class Component {
+    <<abstract>>
+    +operation()*
+  }
+  class Decorator {
+    <<abstract>>
+    -component : Component
+    +operation()
+  }
+  class ConcreteDecoratorA {
+    -addedState
+    +operation()
+  }
+  class ConcreteDecoratorB {
+    +operation()
+    +addedBehavior()
+  }
+  Component <|-- ConcreteComponent
+  Component <|-- Decorator
+  Decorator o-- "1" Component : component
+  Decorator <|-- ConcreteDecoratorA
+  Decorator <|-- ConcreteDecoratorB
+```
+
+| Participant | Job | In the pizza |
+| --- | --- | --- |
+| Component | the common type for plain and decorated objects | `Pizza` |
+| Concrete Component | the real object at the centre of the chain | `SmallPizza`, `LargePizza` |
+| Decorator | holds a Component and forwards to it | `PizzaDecorator` |
+| Concrete Decorator | adds behaviour before or after forwarding | `WithOlive`, `WithCheese` |
+
+**The one idea to state:** a decorator **IS-A** Component and **HAS-A** Component.
+
+- **IS-A** (inheritance) is for type matching: a decorated object can be used wherever a Component is expected, and can itself be wrapped.
+- **HAS-A** (aggregation) is for behaviour: it holds the object it wraps and forwards the call to it.
+- The chain always ends at a Concrete Component.
+
+**How a call travels.** Inwards through each wrapper to the core, then each wrapper adds its part on the way back:
+
+```mermaid
+sequenceDiagram
+  participant Client
+  participant D1 as :WithCheese
+  participant D2 as :WithOlive
+  participant P as :LargePizza
+  Client->>D1: cost()
+  D1->>D2: cost()
+  D2->>P: cost()
+  P-->>D2: 12
+  D2-->>D1: 12 + 2
+  D1-->>Client: 14 + 3 = 17
+```
+
+**Pizza: each decorator adds to the result on the way back.**
+
+```java
+public class Main {
+    public static void main(String[] args) {
+        System.out.println(new WithCheese(new WithOlive(new LargePizza())).cost()); // 17
+        System.out.println(new WithCheese(new WithCheese(new SmallPizza())).cost()); // 14
+    }
+}
+
+abstract class Pizza {
+    abstract int cost();
+}
+
+class SmallPizza extends Pizza {
+    int cost() {
+        return 8;
+    }
+}
+
+class LargePizza extends Pizza {
+    int cost() {
+        return 12;
+    }
+}
+
+class PizzaDecorator extends Pizza { // IS-A Pizza
+    Pizza p; // HAS-A Pizza
+
+    PizzaDecorator(Pizza p) {
+        this.p = p;
+    }
+
+    int cost() {
+        return p.cost();
+    } // forward
+}
+
+class WithOlive extends PizzaDecorator {
+    WithOlive(Pizza p) {
+        super(p);
+    }
+
+    int cost() {
+        return super.cost() + 2;
+    }
+}
+
+class WithCheese extends PizzaDecorator {
+    WithCheese(Pizza p) {
+        super(p);
+    }
+
+    int cost() {
+        return super.cost() + 3;
+    }
+}
+
+// new WithCheese(new WithOlive(new LargePizza())).cost()  == 12 + 2 + 3 = 17
+// new WithCheese(new WithCheese(new SmallPizza())).cost() == 8 + 3 + 3 = 14
+```
+
+**Sales ticket: where a decorator does its work decides the output order.** A header prints and then calls the next object (its "trailer"); a footer calls its trailer first and then prints. A factory builds the chain.
+
+```java
+public class Main {
+    public static void main(String[] args) {
+        Component ticket = new Factory().getComponent();
+        ticket.prtTicket(); // HEADER 1 / SALES TICKET / FOOTER 1
+    }
+}
+
+abstract class Component {
+    abstract void prtTicket();
+}
+
+class SalesTicket extends Component {
+    void prtTicket() {
+        System.out.println("SALES TICKET");
+    }
+}
+
+abstract class TicketDecorator extends Component {
+    private final Component myTrailer;
+
+    TicketDecorator(Component c) {
+        myTrailer = c;
+    }
+
+    void callTrailer() {
+        if (myTrailer != null)
+            myTrailer.prtTicket();
+    }
+}
+
+class Header1 extends TicketDecorator {
+    Header1(Component c) {
+        super(c);
+    }
+
+    void prtTicket() {
+        System.out.println("HEADER 1");
+        callTrailer();
+    } // own output FIRST
+}
+
+class Footer1 extends TicketDecorator {
+    Footer1(Component c) {
+        super(c);
+    }
+
+    void prtTicket() {
+        callTrailer();
+        System.out.println("FOOTER 1");
+    } // own output LAST
+}
+
+class Factory { // builds the chain, separate from the parts
+
+    Component getComponent() {
+        return new Header1(new Footer1(new SalesTicket()));
+    }
+}
+```
+
+| Chain | Prints |
+| --- | --- |
+| `new Header1(new Footer1(new SalesTicket()))` | HEADER 1 / SALES TICKET / FOOTER 1 |
+| `new Header1(new Header2(new Footer1(new SalesTicket())))` | HEADER 1 / HEADER 2 / SALES TICKET / FOOTER 1 |
+| `new Footer2(new Header1(new Footer1(new SalesTicket())))` | HEADER 1 / SALES TICKET / FOOTER 1 / FOOTER 2 |
+
+Rule: **headers print in chain order at the top; footers print in reverse chain order at the bottom** (the outermost footer prints last).
+
+**Consequences**
+
+| Benefits | Liabilities |
+| --- | --- |
+| more flexible than static inheritance: add, remove and repeat responsibilities at run time | a decorator is **not identical** to its component: `==` and `instanceof LargePizza` fail on a wrapped object |
+| avoids feature-laden classes high in the hierarchy; pay only for what you use | **lots of little objects** that look alike: harder to learn and debug |
+
+**Uses:** Java I/O streams (`new DataInputStream(new BufferedInputStream(new FileInputStream("data.bin")))`), checking pre- and postconditions, encryption, compression, filtering.
+
+**When not to use it.** Match the pattern to the amount of variation:
+
+- one optional header and footer: a control method (`if` in `prtTicket()`) is enough;
+- choosing one of several headers: Strategy;
+- several headers and footers in varying order: Decorator.
+
+**Principles it shows (COPE):** **C**omposition over inheritance (features are added by wrapping, not by a subclass per combination) and **E**ncapsulate what varies (which extras an object has). It also keeps `SalesTicket` closed to modification (Open-Closed).
 
 ### Q1 short answers
 

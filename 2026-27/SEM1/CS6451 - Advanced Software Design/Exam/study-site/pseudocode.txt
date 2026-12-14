@@ -552,3 +552,10 @@ class LoanFactory {
             amount, balance, risk, maturity, expiry);
     }
 }
+@@ Component ticket = new Factory()
+Component ticket = new Header1(new Footer1(new SalesTicket()));
+ticket.prtTicket();
+
+// Header1.prtTicket(): print "HEADER 1", then callTrailer()
+// Footer1.prtTicket(): callTrailer(), then print "FOOTER 1"
+// Output: HEADER 1, SALES TICKET, FOOTER 1
