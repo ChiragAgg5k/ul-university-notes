@@ -33,6 +33,7 @@
 </table></div>
 <p>Every long answer earns its marks from the same three things: <strong>a diagram, Java code and consequences</strong>.</p>
 <p>For Q1, learn the <a href="#q1-short-answers">short answers</a> as three or four lines each. Cite the source with each one: <a href="#books-and-authors">books and authors</a>. Everything under <a href="#lower-priority">Lower priority</a> is a skim only.</p>
+<p>Backup long question: <a href="#mvc">MVC</a>.</p>
 <p><strong>Exam morning? Read <a href="#morning-of-the-exam">the morning guide</a> once.</strong> For quick recall, use the <a href="#night-before-cards">night-before cards</a>.</p>
 <h3 id="morning-of-the-exam">Morning of the exam</h3>
 <p>One read, about 25 minutes. Each pattern opens with its definition, then tells it as a problem and its fix. Q1 at the end gives the wording to write.</p>
@@ -2002,13 +2003,184 @@ After:    Copy ───────&gt; Reader (interface) &lt;─────�
 <p><strong>Model answer to rehearse (about 120 words).</strong> "We used Chen et al. (2017), which decomposes by data flow. We drew a purified data-flow diagram per feature, with operations as ovals and data as boxes. Rule 5 merges operations of the same kind with the same output, so our premium surcharge, late-cancellation fee and no-show fee became one <code>charge booking fee</code> candidate. The method gave 18 fine-grained candidates and stops there, so we added a step: group candidates by data ownership, giving Member, Membership, Scheduling and Billing behind a gateway. Service Cutter (Gysel et al., 2016) works differently: it scores 16 coupling criteria between nanoentities and clusters a weighted graph, so the cut is computed, not argued, but it needs an entity-relationship model and scores that are still judgement calls."</p>
 <p><strong>Rehearse from memory.</strong> Draw the three-fees diagram above, then say which step came from the paper and which the team decided. Then name one thing Service Cutter needs that Chen's method does not.</p>
 <h3 id="mvc">MVC</h3>
+<p>An <strong>architectural pattern</strong> (POSA1, Buschmann et al.). A backup long question: it has been asked on both past finals and two midterms.</p>
+<p><strong>The problem.</strong> An interactive application shows the same data in several places (a table, a chart, a summary), and all of them must update the moment the data changes. If the screen code also holds the data and the rules, every new screen copies logic, and changing the user interface risks breaking the core.</p>
+<p><strong>Intent (POSA1).</strong> "MVC divides an interactive application into three components. The <strong>model</strong> contains the core functionality and data. <strong>Views</strong> display information to the user. <strong>Controllers</strong> handle user input. Views and controllers together make up the user interface. A <strong>change-propagation mechanism</strong> ensures consistency between the user interface and the model."</p>
+<p><strong>Forces</strong></p>
 <ul>
-<li>Model: core data and logic; View: shows it, observes Model; Controller: input for its View (D1 s.20)</li>
-<li>Init: Model → View attaches → View makes Controller → Controller attaches (D1 s.26)</li>
-<li>View owns Controller: controller is specific to that view's widgets; swap it to change response (Strategy) (POSA1, slide diagrams only)</li>
-<li>Controller updated: e.g. model state disables a menu item</li>
+<li>The same information is shown in different formats in different windows.</li>
+<li>A change in one view must be reflected <strong>immediately</strong> in all the others.</li>
+<li>The user interface should be easy to change.</li>
+<li>Core functionality should be independent of the interface, so several interface styles can co-exist.</li>
 </ul>
-<figure class="diagram"><img src="fig/034ff8a50e237a.svg" width="850" height="509" alt="Worked diagram for the section above"><a href="fig/034ff8a50e237a.svg">Open full-size diagram ↗</a></figure>
+<p><strong>Structure</strong> (Agate example). The change-propagation mechanism is the <strong>Observer</strong> pattern: the model is the subject, and the view and the controller are both observers.</p>
+<figure class="diagram tall"><img src="fig/16b8c25c9f26ef.svg" width="288" height="617" alt="Worked diagram for the section above"><a href="fig/16b8c25c9f26ef.svg">Open full-size diagram ↗</a></figure>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Participant</th>
+<th>Does</th>
+<th>Knows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Model</strong></td>
+<td>holds the core data and functionality; keeps the set of observers; <code>notify()</code> on every change</td>
+<td>nothing about screens</td>
+</tr>
+<tr>
+<td><strong>View</strong></td>
+<td>displays the data; <code>update()</code> redraws; creates its controller</td>
+<td>the model and its own controller</td>
+</tr>
+<tr>
+<td><strong>Controller</strong></td>
+<td>turns user input into requests on the model; <code>update()</code> adjusts what input is allowed</td>
+<td>the model and its own view</td>
+</tr>
+</tbody>
+</table></div>
+<p>Arrows point <strong>towards the model</strong>, never away from it. That is why a new view is added without touching the model.</p>
+<p><strong>Initialisation: who creates whom.</strong> The model must exist before anyone can observe it.</p>
+<figure class="diagram"><img src="fig/183e7414d647e8.svg" width="909" height="627" alt="Worked diagram for the section above"><a href="fig/183e7414d647e8.svg">Open full-size diagram ↗</a></figure>
+<ol type="1">
+<li>Main creates the <strong>model</strong>.</li>
+<li>Main creates the <strong>view</strong> and initialises it with the model.</li>
+<li>The view <strong>attaches</strong> itself to the model.</li>
+<li>The view calls <code>makeController()</code> and creates <strong>its own controller</strong>.</li>
+<li>The controller is initialised with the model and the view, and <strong>attaches</strong> itself too.</li>
+<li>Main starts event processing.</li>
+</ol>
+<p><strong>Run time: one user action.</strong> Input goes in through the controller, the model changes, and the change flows out to every observer.</p>
+<figure class="diagram"><img src="fig/411936aa90cd63.svg" width="851" height="583" alt="Worked diagram for the section above"><a href="fig/411936aa90cd63.svg">Open full-size diagram ↗</a></figure>
+<ul>
+<li>The model <strong>never sends the data</strong> in <code>update()</code>. It only says "I changed"; each observer then asks for what it needs with <code>getData()</code> (pull style).</li>
+<li>The view is updated first and redraws; the controller is updated too.</li>
+</ul>
+<p><strong>When is the controller updated?</strong> The controller observes the model because how it handles input depends on the model's state. Example: a campaign becomes Completed, so the controller's <code>update()</code> reads the state and disables the "change advert" button. Later clicks are ignored.</p>
+<p><strong>Why does the view own its controller?</strong></p>
+<ol type="1">
+<li><strong>One-to-one and view-specific:</strong> a controller interprets input in terms of its view's widgets ("click at x,y" means "the Save button" only in that view).</li>
+<li><strong>The view creates it</strong> in <code>makeController()</code>, so the view controls the pair's lifetime.</li>
+<li><strong>Swappable:</strong> a view subclass overrides <code>makeController()</code> (a <strong>Factory Method</strong>) to install a different controller, for example a read-only one. GoF call the view–controller relationship a <strong>Strategy</strong>.</li>
+<li>Input (controller) stays separate from output (view), while the two remain paired as the user-interface half.</li>
+</ol>
+<p><strong>Java in miniature.</strong> Model as subject, view and controller as observers, view creating its controller.</p>
+<div class="sourceCode"><template><pre class="sourceCode java"><code class="sourceCode java"><span>model<span class="op">.</span><span class="fu">attach</span><span class="op">(</span>view<span class="op">);</span></span>
+<span>model<span class="op">.</span><span class="fu">attach</span><span class="op">(</span>controller<span class="op">);</span></span>
+<span></span>
+<span>controller<span class="op">.</span><span class="fu">changeAdvert</span><span class="op">(</span>text<span class="op">);</span></span>
+<span>model<span class="op">.</span><span class="fu">modifyAdvert</span><span class="op">(</span>text<span class="op">);</span></span>
+<span>model<span class="op">.</span><span class="fu">notifyObservers</span><span class="op">();</span></span>
+<span></span>
+<span><span class="co">// Each observer reacts differently.</span></span>
+<span>view<span class="op">.</span><span class="fu">redraw</span><span class="op">(</span>model<span class="op">.</span><span class="fu">getAdvertData</span><span class="op">());</span></span>
+<span>controller<span class="op">.</span><span class="fu">enabled</span> <span class="op">=</span> <span class="op">!</span>model<span class="op">.</span><span class="fu">isCompleted</span><span class="op">();</span></span></code></pre></template><pre class="sourceCode java"><code class="sourceCode java"><span><span class="kw">import</span> <span class="im">java</span><span class="op">.</span><span class="im">util</span><span class="op">.*;</span></span>
+<span></span>
+<span><span class="kw">public</span> <span class="kw">class</span> Main <span class="op">{</span></span>
+<span>    <span class="kw">public</span> <span class="dt">static</span> <span class="dt">void</span> <span class="fu">main</span><span class="op">(</span><span class="bu">String</span><span class="op">[]</span> args<span class="op">)</span> <span class="kw">throws</span> <span class="bu">Exception</span> <span class="op">{</span></span>
+<span>        AdvertView view <span class="op">=</span> <span class="kw">new</span> <span class="fu">AdvertView</span><span class="op">(</span><span class="kw">new</span> <span class="fu">CampaignModel</span><span class="op">());</span></span>
+<span>        view<span class="op">.</span><span class="fu">getController</span><span class="op">().</span><span class="fu">changeAdvert</span><span class="op">(</span><span class="st">&quot;New campaign&quot;</span><span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">interface</span> <span class="bu">Observer</span> <span class="op">{</span></span>
+<span>    <span class="dt">void</span> <span class="fu">update</span><span class="op">();</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> CampaignModel <span class="op">{</span> <span class="co">// model = subject</span></span>
+<span>    <span class="kw">private</span> <span class="dt">final</span> <span class="bu">List</span><span class="op">&lt;</span><span class="bu">Observer</span><span class="op">&gt;</span> observers <span class="op">=</span> <span class="kw">new</span> <span class="bu">ArrayList</span><span class="op">&lt;&gt;();</span></span>
+<span>    <span class="kw">private</span> <span class="bu">String</span> advert <span class="op">=</span> <span class="st">&quot;&quot;</span><span class="op">;</span></span>
+<span></span>
+<span>    <span class="dt">void</span> <span class="fu">attach</span><span class="op">(</span><span class="bu">Observer</span> o<span class="op">)</span> <span class="op">{</span></span>
+<span>        observers<span class="op">.</span><span class="fu">add</span><span class="op">(</span>o<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="dt">void</span> <span class="fu">notifyObservers</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">for</span> <span class="op">(</span><span class="bu">Observer</span> o <span class="op">:</span> observers<span class="op">)</span> o<span class="op">.</span><span class="fu">update</span><span class="op">();</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="bu">String</span> <span class="fu">getAdvertData</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> advert<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="dt">void</span> <span class="fu">modifyAdvert</span><span class="op">(</span><span class="bu">String</span> text<span class="op">)</span> <span class="op">{</span></span>
+<span>        advert <span class="op">=</span> text<span class="op">;</span></span>
+<span>        <span class="fu">notifyObservers</span><span class="op">();</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> AdvertView <span class="kw">implements</span> <span class="bu">Observer</span> <span class="op">{</span></span>
+<span>    <span class="kw">private</span> <span class="dt">final</span> CampaignModel model<span class="op">;</span></span>
+<span>    <span class="kw">private</span> <span class="dt">final</span> AdvertController controller<span class="op">;</span></span>
+<span></span>
+<span>    <span class="fu">AdvertView</span><span class="op">(</span>CampaignModel model<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="kw">this</span><span class="op">.</span><span class="fu">model</span> <span class="op">=</span> model<span class="op">;</span></span>
+<span>        model<span class="op">.</span><span class="fu">attach</span><span class="op">(</span><span class="kw">this</span><span class="op">);</span> <span class="co">// view attaches</span></span>
+<span>        controller <span class="op">=</span> <span class="fu">makeController</span><span class="op">();</span> <span class="co">// view owns its controller</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">protected</span> AdvertController <span class="fu">makeController</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> <span class="kw">new</span> <span class="fu">AdvertController</span><span class="op">(</span>model<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">update</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="bu">System</span><span class="op">.</span><span class="fu">out</span><span class="op">.</span><span class="fu">println</span><span class="op">(</span><span class="st">&quot;Advert: &quot;</span> <span class="op">+</span> model<span class="op">.</span><span class="fu">getAdvertData</span><span class="op">());</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    AdvertController <span class="fu">getController</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        <span class="cf">return</span> controller<span class="op">;</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="kw">class</span> AdvertController <span class="kw">implements</span> <span class="bu">Observer</span> <span class="op">{</span></span>
+<span>    <span class="kw">private</span> <span class="dt">final</span> CampaignModel model<span class="op">;</span></span>
+<span>    <span class="kw">private</span> <span class="dt">boolean</span> enabled <span class="op">=</span> <span class="kw">true</span><span class="op">;</span></span>
+<span></span>
+<span>    <span class="fu">AdvertController</span><span class="op">(</span>CampaignModel model<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="kw">this</span><span class="op">.</span><span class="fu">model</span> <span class="op">=</span> model<span class="op">;</span></span>
+<span>        model<span class="op">.</span><span class="fu">attach</span><span class="op">(</span><span class="kw">this</span><span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="dt">void</span> <span class="fu">changeAdvert</span><span class="op">(</span><span class="bu">String</span> text<span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="cf">if</span> <span class="op">(</span>enabled<span class="op">)</span></span>
+<span>            model<span class="op">.</span><span class="fu">modifyAdvert</span><span class="op">(</span>text<span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="kw">public</span> <span class="dt">void</span> <span class="fu">update</span><span class="op">()</span> <span class="op">{</span></span>
+<span>        enabled <span class="op">=</span> <span class="op">!</span>model<span class="op">.</span><span class="fu">getAdvertData</span><span class="op">().</span><span class="fu">equals</span><span class="op">(</span><span class="st">&quot;COMPLETED&quot;</span><span class="op">);</span></span>
+<span>    <span class="op">}</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="co">// main: AdvertView view = new AdvertView(new CampaignModel());</span></span>
+<span><span class="co">//       view.getController().changeAdvert(&quot;Summer sale&quot;);</span></span></code></pre></div>
+<p><strong>Consequences</strong></p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Benefits</th>
+<th>Liabilities (POSA1, not on the slides)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>several views of the same model, kept in step</td>
+<td>more classes and indirection for a simple screen</td>
+</tr>
+<tr>
+<td>views and controllers can be changed or added without touching the model</td>
+<td>many updates: one small change can redraw every view</td>
+</tr>
+<tr>
+<td>easier maintenance and portability; a tailored view per kind of user</td>
+<td>view and controller are closely tied to each other and to the model's interface</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Patterns inside MVC:</strong> <strong>Observer</strong> (model to view and controller), <strong>Factory Method</strong> (<code>makeController()</code>), <strong>Strategy</strong> (the controller is the view's swappable input behaviour), <strong>Composite</strong> (views nested inside views).</p>
+<p><strong>Smalltalk MVC versus Spring Boot.</strong> In Smalltalk MVC the view has registered with the model, so it is told when the model changes and redraws itself. A Spring Boot application handling a plain HTTP request is <strong>layered</strong> (controller → service → repository): the page shows the new state only when the browser asks again.</p>
+<p><strong>From analysis classes:</strong> boundary classes become views and controllers, entity classes become the model, control classes become services.</p>
 <h3 id="solid">SOLID</h3>
 <div class="tablewrap"><table>
 <thead>

@@ -855,6 +855,8 @@ Every long answer earns its marks from the same three things: **a diagram, Java 
 
 For Q1, learn the [short answers](#q1-short-answers) as three or four lines each. Cite the source with each one: [books and authors](#books-and-authors). Everything under [Lower priority](#lower-priority) is a skim only.
 
+Backup long question: [MVC](#mvc).
+
 **Exam morning? Read [the morning guide](#morning-of-the-exam) once.** For quick recall, use the [night-before cards](#night-before-cards).
 
 ### Morning of the exam
@@ -2733,10 +2735,83 @@ flowchart TB
 
 ### MVC
 
-- Model: core data and logic; View: shows it, observes Model; Controller: input for its View (D1 s.20)
-- Init: Model → View attaches → View makes Controller → Controller attaches (D1 s.26)
-- View owns Controller: controller is specific to that view's widgets; swap it to change response (Strategy) (POSA1, slide diagrams only)
-- Controller updated: e.g. model state disables a menu item
+An **architectural pattern** (POSA1, Buschmann et al.). A backup long question: it has been asked on both past finals and two midterms.
+
+**The problem.** An interactive application shows the same data in several places (a table, a chart, a summary), and all of them must update the moment the data changes. If the screen code also holds the data and the rules, every new screen copies logic, and changing the user interface risks breaking the core.
+
+**Intent (POSA1).** "MVC divides an interactive application into three components. The **model** contains the core functionality and data. **Views** display information to the user. **Controllers** handle user input. Views and controllers together make up the user interface. A **change-propagation mechanism** ensures consistency between the user interface and the model."
+
+**Forces**
+
+- The same information is shown in different formats in different windows.
+- A change in one view must be reflected **immediately** in all the others.
+- The user interface should be easy to change.
+- Core functionality should be independent of the interface, so several interface styles can co-exist.
+
+**Structure** (Agate example). The change-propagation mechanism is the **Observer** pattern: the model is the subject, and the view and the controller are both observers.
+
+```mermaid
+classDiagram
+  class CampaignModel {
+    coreData
+    setOfObservers
+    attach(Observer)
+    detach(Observer)
+    notify()
+    getAdvertData()
+    modifyAdvert()
+  }
+  class AdvertView {
+    viewData
+    initialise()
+    displayAdvert()
+    update()
+  }
+  class AdvertController {
+    initialise()
+    changeAdvert()
+    update()
+  }
+  AdvertView "*" --> "1" CampaignModel : "depends on"
+  AdvertView "1" <--> "1" AdvertController : updates
+  AdvertController "*" --> "1" CampaignModel : updates
+```
+
+| Participant | Does | Knows |
+| --- | --- | --- |
+| **Model** | holds the core data and functionality; keeps the set of observers; `notify()` on every change | nothing about screens |
+| **View** | displays the data; `update()` redraws; creates its controller | the model and its own controller |
+| **Controller** | turns user input into requests on the model; `update()` adjusts what input is allowed | the model and its own view |
+
+Arrows point **towards the model**, never away from it. That is why a new view is added without touching the model.
+
+**Initialisation: who creates whom.** The model must exist before anyone can observe it.
+
+```mermaid
+sequenceDiagram
+  participant P as main program
+  participant M as Model
+  participant V as View
+  participant C as Controller
+  P->>M: create
+  P->>V: create
+  P->>V: initialize(modelID)
+  V->>M: attach(viewID)
+  V->>V: makeController()
+  V->>C: create
+  V->>C: initialize(modelID, viewID)
+  C->>M: attach(controllerID)
+  P->>P: startEventProcessing()
+```
+
+1. Main creates the **model**.
+2. Main creates the **view** and initialises it with the model.
+3. The view **attaches** itself to the model.
+4. The view calls `makeController()` and creates **its own controller**.
+5. The controller is initialised with the model and the view, and **attaches** itself too.
+6. Main starts event processing.
+
+**Run time: one user action.** Input goes in through the controller, the model changes, and the change flows out to every observer.
 
 ```mermaid
 sequenceDiagram
@@ -2748,10 +2823,121 @@ sequenceDiagram
   C->>M: service()
   M->>M: notify()
   M->>V: update()
+  V->>V: display()
   V->>M: getData()
   M->>C: update()
   C->>M: getData()
 ```
+
+- The model **never sends the data** in `update()`. It only says "I changed"; each observer then asks for what it needs with `getData()` (pull style).
+- The view is updated first and redraws; the controller is updated too.
+
+**When is the controller updated?** The controller observes the model because how it handles input depends on the model's state. Example: a campaign becomes Completed, so the controller's `update()` reads the state and disables the "change advert" button. Later clicks are ignored.
+
+**Why does the view own its controller?**
+
+1. **One-to-one and view-specific:** a controller interprets input in terms of its view's widgets ("click at x,y" means "the Save button" only in that view).
+2. **The view creates it** in `makeController()`, so the view controls the pair's lifetime.
+3. **Swappable:** a view subclass overrides `makeController()` (a **Factory Method**) to install a different controller, for example a read-only one. GoF call the view–controller relationship a **Strategy**.
+4. Input (controller) stays separate from output (view), while the two remain paired as the user-interface half.
+
+**Java in miniature.** Model as subject, view and controller as observers, view creating its controller.
+
+```java
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) throws Exception {
+        AdvertView view = new AdvertView(new CampaignModel());
+        view.getController().changeAdvert("New campaign");
+    }
+}
+
+interface Observer {
+    void update();
+}
+
+class CampaignModel { // model = subject
+    private final List<Observer> observers = new ArrayList<>();
+    private String advert = "";
+
+    void attach(Observer o) {
+        observers.add(o);
+    }
+
+    void notifyObservers() {
+        for (Observer o : observers) o.update();
+    }
+
+    String getAdvertData() {
+        return advert;
+    }
+
+    void modifyAdvert(String text) {
+        advert = text;
+        notifyObservers();
+    }
+}
+
+class AdvertView implements Observer {
+    private final CampaignModel model;
+    private final AdvertController controller;
+
+    AdvertView(CampaignModel model) {
+        this.model = model;
+        model.attach(this); // view attaches
+        controller = makeController(); // view owns its controller
+    }
+
+    protected AdvertController makeController() {
+        return new AdvertController(model);
+    }
+
+    public void update() {
+        System.out.println("Advert: " + model.getAdvertData());
+    }
+
+    AdvertController getController() {
+        return controller;
+    }
+}
+
+class AdvertController implements Observer {
+    private final CampaignModel model;
+    private boolean enabled = true;
+
+    AdvertController(CampaignModel model) {
+        this.model = model;
+        model.attach(this);
+    }
+
+    void changeAdvert(String text) {
+        if (enabled)
+            model.modifyAdvert(text);
+    }
+
+    public void update() {
+        enabled = !model.getAdvertData().equals("COMPLETED");
+    }
+}
+
+// main: AdvertView view = new AdvertView(new CampaignModel());
+//       view.getController().changeAdvert("Summer sale");
+```
+
+**Consequences**
+
+| Benefits | Liabilities (POSA1, not on the slides) |
+| --- | --- |
+| several views of the same model, kept in step | more classes and indirection for a simple screen |
+| views and controllers can be changed or added without touching the model | many updates: one small change can redraw every view |
+| easier maintenance and portability; a tailored view per kind of user | view and controller are closely tied to each other and to the model's interface |
+
+**Patterns inside MVC:** **Observer** (model to view and controller), **Factory Method** (`makeController()`), **Strategy** (the controller is the view's swappable input behaviour), **Composite** (views nested inside views).
+
+**Smalltalk MVC versus Spring Boot.** In Smalltalk MVC the view has registered with the model, so it is told when the model changes and redraws itself. A Spring Boot application handling a plain HTTP request is **layered** (controller → service → repository): the page shows the new state only when the browser asks again.
+
+**From analysis classes:** boundary classes become views and controllers, entity classes become the model, control classes become services.
 
 ### SOLID
 
