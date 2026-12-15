@@ -37,6 +37,8 @@ From the final Autumn 2026/27 timetable on [timetable.ul.ie](https://www.timetab
 | Thu 10 Dec | 12:30 | CS5741 Concurrency and Parallelism | Main Building, EGO10 |
 | Tue 15 Dec | 09:00 | CS6451 Advanced Software Design | PE building, PG053 |
 
+**Software Design exam: sat Tue 15 Dec; awaiting result.** It included a part on the options a dispatcher has when invoking callbacks in Interceptor (FIFO, LIFO, priority; lecture J, slide 28), which the revision sheet had left out.
+
 Software Design exam format (Lecture M, 25 Nov): 2 hours, pen and paper; answer Q1 (12 marks) and any two of Q2–Q5 (14 each), out of 40; one question is likely on the Interceptor pattern. A paper dictionary is allowed.
 
 **Exam plan and revision sheets: <https://claude.ai/artifact/CPdxagCKT9WxyvxNGhP4EW>** (made 1 Dec; day-by-day plan to 15 Dec, then per module a lecture plan with slide links, a formula or key-terms sheet and a practice sheet). Copies of the sheets are in each module's `Exam/REVISION.md`; Dev Paradigms exam: 25 multiple-choice questions, 50% of the module.
@@ -58,7 +60,7 @@ Three reports land on Fri 4 Dec, five days before two exams on consecutive days.
 | Thu 10 Dec | **Concurrency exam, 12:30.** Software Design Part 2 due 23:59 (should already be in). Evening: charge the laptop, start both versions once more. | Rest of the day off. |
 | Fri 11 Dec | **Software Design project interview, Group 1, 09:30** (provisional): run the monolith and the microservices version at the start. | Afternoon: Software Design revision starts. |
 | 12–14 Dec | — | Software Design: Interceptor first (likely exam question), then patterns, SOLID and metrics, UML (use case, sequence, activity, state, component, deployment), MVC and Broker, then past papers. A paper dictionary is allowed. |
-| Tue 15 Dec | **CS6451 exam, 09:00.** | — |
+| Tue 15 Dec | **CS6451 exam, 09:00.** Sat. | — |
 
 Open questions that change this plan: the CS6451 talk slot and Assignment 2 due date, and the weight of each exam.
 
