@@ -1125,7 +1125,7 @@ classDiagram
   ConcreteFramework <-- ContextObject : query and control
 ```
 
-Three rows, bottom to top: Application; then ConcreteInterceptor, Dispatcher and ContextObject; then the Interceptor interface and ConcreteFramework.
+Draw it in three rows, as above: Interceptor and ContextObject on top, ConcreteInterceptor and Dispatcher in the middle, Application and ConcreteFramework at the bottom.
 
 ```mermaid
 sequenceDiagram
@@ -1146,6 +1146,8 @@ sequenceDiagram
     CO->>F: 8 access_internals()
   end
 ```
+
+The sequence diagram keeps the POSA2 message names and the class diagram and Java use Java names. They are the same calls: `attach` is `register`, `callback` is `dispatch`, and `event_callback` is `eventCallback`.
 
 Setup is three messages: the framework creates the dispatcher, the application creates its interceptor, the application registers it. Then for each event: the framework creates a context object and hands it to the dispatcher, the dispatcher calls each interceptor, and the interceptor asks the context object, which reaches into the framework.
 
