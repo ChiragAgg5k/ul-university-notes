@@ -855,7 +855,318 @@ Every long answer earns its marks from the same three things: **a diagram, Java 
 
 For Q1, learn the [short answers](#q1-short-answers) as three or four lines each. Cite the source with each one: [books and authors](#books-and-authors). Everything under [Lower priority](#lower-priority) is a skim only.
 
-Short on time? Use the [night-before cards](#night-before-cards).
+**Exam morning? Read [the morning guide](#morning-of-the-exam) once.** For quick recall, use the [night-before cards](#night-before-cards).
+
+### Morning of the exam
+
+One read, about 25 minutes. Each pattern is told as a problem and its fix. If you can retell the story, you can write the answer in your own words; the exact wording is not what earns the marks.
+
+#### The paper
+
+- 120 minutes for 40 marks is **3 minutes a mark**. Q1: 35 minutes. Each long question: 40 minutes. 5 minutes spare.
+- Spend the first 3 minutes reading Q2 to Q5. Pick the two where you can **draw the diagram and write the code**.
+- When Q1's 35 minutes are up, move on. Come back at the end.
+- Never leave a part blank. If the definition will not come, write the idea in plain words and give an example.
+- In a long answer, add a small diagram and a few lines of code even when the part only says "explain".
+
+#### Factory Method (your strongest)
+
+**The story.** `createMaze()` knows the steps: make two rooms, join them with a door. If it says `new Room()`, the steps are tied to one kind of room, and a mined maze means copying the whole method. The fix: every `new` becomes a call to a method such as `makeRoom()`. The steps are written once. A subclass overrides `makeRoom()` to choose the kind of room.
+
+```mermaid
+classDiagram
+  class Product {
+    <<abstract>>
+  }
+  class Creator {
+    <<abstract>>
+    +factoryMethod() Product*
+    +anOperation()
+  }
+  class ConcreteCreator {
+    +factoryMethod() Product
+  }
+  Product <|-- ConcreteProduct
+  Creator <|-- ConcreteCreator
+  ConcreteCreator ..> ConcreteProduct : creates
+```
+
+```text
+class MazeGame {                                  // Creator
+    void createMaze() {                           // the steps, written once
+        Room r1 = makeRoom(1);
+        Room r2 = makeRoom(2);
+        Door door = makeDoor(r1, r2);
+    }
+    Room makeRoom(int n)          { return new Room(n); }      // factory methods
+    Wall makeWall()               { return new Wall(); }
+    Door makeDoor(Room a, Room b) { return new Door(a, b); }
+}
+
+class MinedRoom extends Room {                    // new product
+    MinedRoom(int n) { super(n); }
+}
+
+class MinedMazeGame extends MazeGame {            // new creator
+    @Override Room makeRoom(int n) { return new MinedRoom(n); }
+}
+```
+
+**Dependency firewall, in your own words.** The names of the concrete classes appear only inside the factory methods. `createMaze()` mentions only `Room`, `Wall` and `Door`. So a new kind of maze cannot reach the building logic: the change stops at the factory methods. For a mined maze you **add** `MinedRoom`, `BoobyTrappedDoor` and `MinedMazeGame`, and you change nothing that exists. That is the Open-Closed Principle.
+
+**Which `makeRoom` runs?** The one belonging to the actual object (`new MinedMazeGame()`), even though `createMaze()` was written in `MazeGame`. The result comes back typed as plain `Room`.
+
+**The cost.** Even a small variation needs a new subclass of the creator.
+
+**Creation method or factory method?** `Loan.createTermLoan(...)` is a static method with a clear name that replaces a confusing constructor: nothing is overridden. A factory method is non-static and exists to be overridden by a subclass.
+
+**Your slips**
+
+- You forget the **product classes**. A mined maze is three new classes, and two of them are products.
+- Say the subclass **overrides** `makeRoom`. Nothing is edited.
+- The principle is **Open-Closed** (not Interface Segregation).
+
+#### Decorator
+
+**The story.** A pizza has optional toppings. One subclass for every combination is 3 sizes × 16 topping combinations = 48 classes. Instead, make each topping a **wrapper**. A wrapper is a pizza, so it can stand wherever a pizza can and can itself be wrapped. A wrapper also holds a pizza: it asks the one inside for its cost and adds its own. Now there are 3 + 1 + 4 = 8 classes and any combination is built at run time.
+
+```mermaid
+classDiagram
+  class Component {
+    <<abstract>>
+    +operation()*
+  }
+  class Decorator {
+    <<abstract>>
+    -component : Component
+    +operation()
+  }
+  class ConcreteDecoratorA {
+    -addedState
+    +operation()
+  }
+  class ConcreteDecoratorB {
+    +operation()
+    +addedBehavior()
+  }
+  Component <|-- ConcreteComponent
+  Component <|-- Decorator
+  Decorator o-- "1" Component : component
+  Decorator <|-- ConcreteDecoratorA
+  Decorator <|-- ConcreteDecoratorB
+```
+
+```text
+abstract class Pizza { abstract int cost(); }
+
+class LargePizza extends Pizza { int cost() { return 12; } }
+
+class PizzaDecorator extends Pizza {              // is a Pizza
+    Pizza p;                                      // has a Pizza
+    PizzaDecorator(Pizza p) { this.p = p; }
+    int cost() { return p.cost(); }               // forward
+}
+
+class WithCheese extends PizzaDecorator {
+    WithCheese(Pizza p) { super(p); }
+    int cost() { return super.cost() + 3; }       // forward, then add
+}
+
+new WithCheese(new WithOlive(new LargePizza())).cost()   // 12 + 2 + 3 = 17
+```
+
+**Output order (sales ticket).** A header prints and then calls the object inside it, so headers appear in the order they were wrapped, outermost first. A footer calls the object inside it first and prints afterwards, so footers appear on the way back out, innermost first.
+
+**Good and bad.** Good: combine, repeat and remove features at run time; no huge class that has every feature. Bad: a wrapped pizza is not the same object as the one inside (`instanceof LargePizza` is false); many small objects that look alike are hard to debug.
+
+**Principles it shows.** Composition over inheritance (wrap, do not subclass each combination). Encapsulate what varies (which extras an object has). Open-Closed (`LargePizza` is never edited).
+
+**Your slip:** you gave one principle of the two. Give both.
+
+#### Command
+
+**The story.** A remote control has buttons, and it should not know about lights or stereos. So each request becomes an object with `execute()`. A button holds a command and calls `execute()`; that is all the remote knows. The command knows its **receiver** (the light), which it was given in its constructor. Because the request is now an object, you can also keep it: remember the last one and you have **undo**; put them in a list and you have a queue or a log.
+
+```mermaid
+classDiagram
+  class RemoteControl {
+    onCommands[]
+    offCommands[]
+    undoCommand
+    setCommand(slot, on, off)
+    onButtonPushed(slot)
+    offButtonPushed(slot)
+    undoButtonPushed()
+  }
+  class Command {
+    <<interface>>
+    execute()
+    undo()
+  }
+  class Light {
+    switchOn()
+    switchOff()
+  }
+  RemoteControl o-- "*" Command
+  Command <|.. LightOnCommand
+  Command <|.. LightOffCommand
+  Command <|.. TVOnCommand
+  Command <|.. TVOffCommand
+  Command <|.. NoCommand
+  LightOnCommand --> Light
+  LightOffCommand --> Light
+  TVOnCommand --> TV
+  TVOffCommand --> TV
+```
+
+```text
+interface Command { void execute(); void undo(); }
+
+class Light {                                     // receiver
+    void switchOn() {...}
+    void switchOff() {...}
+}
+
+class LightOnCommand implements Command {
+    private final Light light;
+    LightOnCommand(Light light) { this.light = light; }   // receiver passed in
+    public void execute() { light.switchOn(); }
+    public void undo()    { light.switchOff(); }          // the opposite
+}
+
+class NoCommand implements Command {              // does nothing
+    public void execute() {}
+    public void undo() {}
+}
+
+class RemoteControl {                             // invoker
+    private final Command[] onCommands, offCommands;
+    private Command undoCommand;
+
+    RemoteControl(int slots) {
+        // create both arrays; fill every slot and undoCommand with a NoCommand
+    }
+
+    void setCommand(int slot, Command on, Command off) {
+        onCommands[slot] = on;
+        offCommands[slot] = off;
+    }
+    void onButtonPushed(int slot) {
+        onCommands[slot].execute();
+        undoCommand = onCommands[slot];           // remember it for undo
+    }
+    void offButtonPushed(int slot) {
+        offCommands[slot].execute();
+        undoCommand = offCommands[slot];
+    }
+    void undoButtonPushed() { undoCommand.undo(); }
+}
+```
+
+**Why `NoCommand`?** Empty slots hold an object that does nothing, so the remote never checks for `null`.
+
+**The refactoring (Replace Conditional Dispatcher with Command).** You start with one long `if / else if` chain that tests a request name and runs a block of code for each. Move each block into its own method, then each method into its own class. Give those classes one shared `Command` type with `execute()`. Put them in a map from name to command. The chain becomes: look up the name, call `execute()`. A new action is then one new class and one map entry, and the dispatcher is not edited.
+
+**Your slips**
+
+- Pass the **receiver into the command's constructor**; `execute()` calls the receiver.
+- `implements Command`, not `extends`.
+- **`undo()` on every command**, including `NoCommand`.
+- Each button push must **save the command in `undoCommand`**. Write the off button too.
+
+#### Interceptor
+
+**The story.** You ship a framework. Its users want logging, encryption, load balancing and things you cannot predict, and they must not edit your framework. So at chosen events the framework **calls out** to objects the users have registered. For each event the framework has a **dispatcher**, which keeps the list of registered **interceptors** and calls each one. With each call it passes a **context object**, which is the interceptor's only window into the framework: it can read values and, if allowed, steer. The **application** writes a concrete interceptor and registers it with the dispatcher.
+
+```mermaid
+classDiagram
+  direction BT
+  class Interceptor {
+    <<interface>>
+    +eventCallback(ContextObject)
+  }
+  class Dispatcher {
+    +register(Interceptor)
+    +remove(Interceptor)
+    +dispatch(ContextObject)
+  }
+  Application ..> ConcreteInterceptor : creates
+  Application ..> Dispatcher : registers
+  ConcreteFramework "1" *-- "*" Dispatcher : owns
+  ConcreteInterceptor ..|> Interceptor
+  Dispatcher o-- "0..*" Interceptor : callbacks
+  ConcreteInterceptor ..> ContextObject : uses
+  ConcreteFramework ..> ContextObject : creates
+  ConcreteFramework <-- ContextObject : query and control
+```
+
+Three rows, bottom to top: Application; then ConcreteInterceptor, Dispatcher and ContextObject; then the Interceptor interface and ConcreteFramework.
+
+```mermaid
+sequenceDiagram
+  participant A as Application
+  participant CI as ConcreteInterceptor
+  participant CO as ContextObject
+  participant D as Dispatcher
+  participant F as ConcreteFramework
+  F->>D: 1 create
+  A->>CI: 2 create
+  A->>D: 3 attach(interceptor)
+  Note right of F: event() arrives
+  F->>CO: 4 create
+  F->>D: 5 callback(context)
+  loop each registered interceptor
+    D->>CI: 6 event_callback(context)
+    CI->>CO: 7 get_value()
+    CO->>F: 8 access_internals()
+  end
+```
+
+Setup is three messages: the framework creates the dispatcher, the application creates its interceptor, the application registers it. Then for each event: the framework creates a context object and hands it to the dispatcher, the dispatcher calls each interceptor, and the interceptor asks the context object, which reaches into the framework.
+
+```text
+public class Dispatcher {
+    private final List<Interceptor> interceptors = new ArrayList<>();
+
+    public synchronized void register(Interceptor i) { interceptors.add(i); }
+    public synchronized void remove(Interceptor i)   { interceptors.remove(i); }
+
+    public void dispatch(ContextObject context) {
+        List<Interceptor> copy;
+        synchronized (this) {                     // copy inside the lock
+            copy = new ArrayList<>(interceptors);
+        }
+        for (Interceptor i : copy) {              // loop outside it
+            i.eventCallback(context);
+        }
+    }
+}
+```
+
+**Why copy, why outside the lock?** Another thread may register or remove an interceptor during the loop. And the interceptors are someone else's code: if one is slow or hangs, the lock is already released, so nothing else is blocked.
+
+**Building one, in a sensible order (the seven steps).** Understand how the framework behaves inside. Choose the events worth exposing. Decide what each event shows to an interceptor (the context object). Write the interceptor interface. Write the dispatcher. Put the callbacks into the framework. Write the concrete interceptors.
+
+**Good.** New services without touching the framework. The extra services stay apart from the main logic. You can watch and steer the framework. What the client side does, the server side can undo (encrypt, decrypt). One interceptor, such as a logger, is reused across applications.
+
+**Bad.** Hard to design: which events, and how much to expose? A wrong or hostile interceptor can break the framework. An interceptor can trigger the event it listens to, and loop forever.
+
+**Your slips**
+
+- The diamond is on the **Dispatcher**, and the line ends at the **Interceptor interface**. The framework owns its dispatchers (filled diamond). ConcreteInterceptor to Interceptor is dashed with a hollow triangle.
+- Initialise the list. Copy **inside** `synchronized`, loop **outside**, and say why.
+
+#### Q1 in plain words
+
+- **Software architecture** (Bass, Clements and Kazman): the structures of a system: its elements, what each shows to the outside, and how they relate. Sketch `ui` → `business` → `data`.
+- **Good software** (Stevens and Pooley): modules that hide their insides, each doing one job, with few and controlled dependencies, at the right level of abstraction, and offering their services through interfaces. Plus: usable, reliable, affordable, flexible, available.
+- **Dependency Inversion** (Martin): the policy (`Copy`) must not depend on the device (`Keyboard`, `Printer`). Both depend on an interface (`Reader`, `Writer`). And the interface must not be shaped by a device; the devices fit the interface. "Inversion" because the device now points up at the interface.
+- **Weak packaging** (Greenfield and Short): a component tells you only its method signatures. What it assumes is never written down: who runs the main loop, whether calls wait for an answer, what must be running around it. Two components whose assumptions clash do not fit even though the types match. That is architectural mismatch, and it pushes teams back to building everything themselves.
+- **Why the view owns its controller (MVC):** the controller turns clicks and keys into actions, and it can only do that knowing that view's buttons and menus. So the view creates its own controller (`makeController()`), and a different view can create a different one.
+- **UML.** Good: think through the problem before coding, communicate, manage complexity, find mistakes while they are cheap. Bad: time to learn, time to draw, drawings go out of date, managers reward code.
+- **Your paper** (Chen et al. 2017): follow the data. Draw a data-flow diagram, simplify it, and each group of operations around the same data becomes a candidate service. Rule 5 merged three fees into one `charge booking fee`. The paper stops at 18 candidates; the team grouped them by who owns the data into Member, Membership, Scheduling and Billing. Service Cutter instead scores 16 coupling criteria and clusters a graph.
+
+**The names worth a mark:** POSA2 for Interceptor, GoF for the other three patterns, Kerievsky for the Command refactoring and creation methods.
 
 ### Night-before cards
 

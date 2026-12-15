@@ -33,7 +33,166 @@
 </table></div>
 <p>Every long answer earns its marks from the same three things: <strong>a diagram, Java code and consequences</strong>.</p>
 <p>For Q1, learn the <a href="#q1-short-answers">short answers</a> as three or four lines each. Cite the source with each one: <a href="#books-and-authors">books and authors</a>. Everything under <a href="#lower-priority">Lower priority</a> is a skim only.</p>
-<p>Short on time? Use the <a href="#night-before-cards">night-before cards</a>.</p>
+<p><strong>Exam morning? Read <a href="#morning-of-the-exam">the morning guide</a> once.</strong> For quick recall, use the <a href="#night-before-cards">night-before cards</a>.</p>
+<h3 id="morning-of-the-exam">Morning of the exam</h3>
+<p>One read, about 25 minutes. Each pattern is told as a problem and its fix. If you can retell the story, you can write the answer in your own words; the exact wording is not what earns the marks.</p>
+<h4 id="the-paper">The paper</h4>
+<ul>
+<li>120 minutes for 40 marks is <strong>3 minutes a mark</strong>. Q1: 35 minutes. Each long question: 40 minutes. 5 minutes spare.</li>
+<li>Spend the first 3 minutes reading Q2 to Q5. Pick the two where you can <strong>draw the diagram and write the code</strong>.</li>
+<li>When Q1's 35 minutes are up, move on. Come back at the end.</li>
+<li>Never leave a part blank. If the definition will not come, write the idea in plain words and give an example.</li>
+<li>In a long answer, add a small diagram and a few lines of code even when the part only says "explain".</li>
+</ul>
+<h4 id="factory-method-your-strongest">Factory Method (your strongest)</h4>
+<p><strong>The story.</strong> <code>createMaze()</code> knows the steps: make two rooms, join them with a door. If it says <code>new Room()</code>, the steps are tied to one kind of room, and a mined maze means copying the whole method. The fix: every <code>new</code> becomes a call to a method such as <code>makeRoom()</code>. The steps are written once. A subclass overrides <code>makeRoom()</code> to choose the kind of room.</p>
+<figure class="diagram"><img src="fig/a94bef60548396.svg" width="361" height="386" alt="Worked diagram for the section above"><a href="fig/a94bef60548396.svg">Open full-size diagram ↗</a></figure>
+<pre class="text"><code>class MazeGame {                                  // Creator
+    void createMaze() {                           // the steps, written once
+        Room r1 = makeRoom(1);
+        Room r2 = makeRoom(2);
+        Door door = makeDoor(r1, r2);
+    }
+    Room makeRoom(int n)          { return new Room(n); }      // factory methods
+    Wall makeWall()               { return new Wall(); }
+    Door makeDoor(Room a, Room b) { return new Door(a, b); }
+}
+
+class MinedRoom extends Room {                    // new product
+    MinedRoom(int n) { super(n); }
+}
+
+class MinedMazeGame extends MazeGame {            // new creator
+    @Override Room makeRoom(int n) { return new MinedRoom(n); }
+}</code></pre>
+<p><strong>Dependency firewall, in your own words.</strong> The names of the concrete classes appear only inside the factory methods. <code>createMaze()</code> mentions only <code>Room</code>, <code>Wall</code> and <code>Door</code>. So a new kind of maze cannot reach the building logic: the change stops at the factory methods. For a mined maze you <strong>add</strong> <code>MinedRoom</code>, <code>BoobyTrappedDoor</code> and <code>MinedMazeGame</code>, and you change nothing that exists. That is the Open-Closed Principle.</p>
+<p><strong>Which <code>makeRoom</code> runs?</strong> The one belonging to the actual object (<code>new MinedMazeGame()</code>), even though <code>createMaze()</code> was written in <code>MazeGame</code>. The result comes back typed as plain <code>Room</code>.</p>
+<p><strong>The cost.</strong> Even a small variation needs a new subclass of the creator.</p>
+<p><strong>Creation method or factory method?</strong> <code>Loan.createTermLoan(...)</code> is a static method with a clear name that replaces a confusing constructor: nothing is overridden. A factory method is non-static and exists to be overridden by a subclass.</p>
+<p><strong>Your slips</strong></p>
+<ul>
+<li>You forget the <strong>product classes</strong>. A mined maze is three new classes, and two of them are products.</li>
+<li>Say the subclass <strong>overrides</strong> <code>makeRoom</code>. Nothing is edited.</li>
+<li>The principle is <strong>Open-Closed</strong> (not Interface Segregation).</li>
+</ul>
+<h4 id="decorator">Decorator</h4>
+<p><strong>The story.</strong> A pizza has optional toppings. One subclass for every combination is 3 sizes × 16 topping combinations = 48 classes. Instead, make each topping a <strong>wrapper</strong>. A wrapper is a pizza, so it can stand wherever a pizza can and can itself be wrapped. A wrapper also holds a pizza: it asks the one inside for its cost and adds its own. Now there are 3 + 1 + 4 = 8 classes and any combination is built at run time.</p>
+<figure class="diagram"><img src="fig/03d8557a539f04.svg" width="533" height="450" alt="Worked diagram for the section above"><a href="fig/03d8557a539f04.svg">Open full-size diagram ↗</a></figure>
+<pre class="text"><code>abstract class Pizza { abstract int cost(); }
+
+class LargePizza extends Pizza { int cost() { return 12; } }
+
+class PizzaDecorator extends Pizza {              // is a Pizza
+    Pizza p;                                      // has a Pizza
+    PizzaDecorator(Pizza p) { this.p = p; }
+    int cost() { return p.cost(); }               // forward
+}
+
+class WithCheese extends PizzaDecorator {
+    WithCheese(Pizza p) { super(p); }
+    int cost() { return super.cost() + 3; }       // forward, then add
+}
+
+new WithCheese(new WithOlive(new LargePizza())).cost()   // 12 + 2 + 3 = 17</code></pre>
+<p><strong>Output order (sales ticket).</strong> A header prints and then calls the object inside it, so headers appear in the order they were wrapped, outermost first. A footer calls the object inside it first and prints afterwards, so footers appear on the way back out, innermost first.</p>
+<p><strong>Good and bad.</strong> Good: combine, repeat and remove features at run time; no huge class that has every feature. Bad: a wrapped pizza is not the same object as the one inside (<code>instanceof LargePizza</code> is false); many small objects that look alike are hard to debug.</p>
+<p><strong>Principles it shows.</strong> Composition over inheritance (wrap, do not subclass each combination). Encapsulate what varies (which extras an object has). Open-Closed (<code>LargePizza</code> is never edited).</p>
+<p><strong>Your slip:</strong> you gave one principle of the two. Give both.</p>
+<h4 id="command">Command</h4>
+<p><strong>The story.</strong> A remote control has buttons, and it should not know about lights or stereos. So each request becomes an object with <code>execute()</code>. A button holds a command and calls <code>execute()</code>; that is all the remote knows. The command knows its <strong>receiver</strong> (the light), which it was given in its constructor. Because the request is now an object, you can also keep it: remember the last one and you have <strong>undo</strong>; put them in a list and you have a queue or a log.</p>
+<figure class="diagram"><img src="fig/955f959d7b1a3f.svg" width="958" height="751" alt="Worked diagram for the section above"><a href="fig/955f959d7b1a3f.svg">Open full-size diagram ↗</a></figure>
+<pre class="text"><code>interface Command { void execute(); void undo(); }
+
+class Light {                                     // receiver
+    void switchOn() {...}
+    void switchOff() {...}
+}
+
+class LightOnCommand implements Command {
+    private final Light light;
+    LightOnCommand(Light light) { this.light = light; }   // receiver passed in
+    public void execute() { light.switchOn(); }
+    public void undo()    { light.switchOff(); }          // the opposite
+}
+
+class NoCommand implements Command {              // does nothing
+    public void execute() {}
+    public void undo() {}
+}
+
+class RemoteControl {                             // invoker
+    private final Command[] onCommands, offCommands;
+    private Command undoCommand;
+
+    RemoteControl(int slots) {
+        // create both arrays; fill every slot and undoCommand with a NoCommand
+    }
+
+    void setCommand(int slot, Command on, Command off) {
+        onCommands[slot] = on;
+        offCommands[slot] = off;
+    }
+    void onButtonPushed(int slot) {
+        onCommands[slot].execute();
+        undoCommand = onCommands[slot];           // remember it for undo
+    }
+    void offButtonPushed(int slot) {
+        offCommands[slot].execute();
+        undoCommand = offCommands[slot];
+    }
+    void undoButtonPushed() { undoCommand.undo(); }
+}</code></pre>
+<p><strong>Why <code>NoCommand</code>?</strong> Empty slots hold an object that does nothing, so the remote never checks for <code>null</code>.</p>
+<p><strong>The refactoring (Replace Conditional Dispatcher with Command).</strong> You start with one long <code>if / else if</code> chain that tests a request name and runs a block of code for each. Move each block into its own method, then each method into its own class. Give those classes one shared <code>Command</code> type with <code>execute()</code>. Put them in a map from name to command. The chain becomes: look up the name, call <code>execute()</code>. A new action is then one new class and one map entry, and the dispatcher is not edited.</p>
+<p><strong>Your slips</strong></p>
+<ul>
+<li>Pass the <strong>receiver into the command's constructor</strong>; <code>execute()</code> calls the receiver.</li>
+<li><code>implements Command</code>, not <code>extends</code>.</li>
+<li><strong><code>undo()</code> on every command</strong>, including <code>NoCommand</code>.</li>
+<li>Each button push must <strong>save the command in <code>undoCommand</code></strong>. Write the off button too.</li>
+</ul>
+<h4 id="interceptor">Interceptor</h4>
+<p><strong>The story.</strong> You ship a framework. Its users want logging, encryption, load balancing and things you cannot predict, and they must not edit your framework. So at chosen events the framework <strong>calls out</strong> to objects the users have registered. For each event the framework has a <strong>dispatcher</strong>, which keeps the list of registered <strong>interceptors</strong> and calls each one. With each call it passes a <strong>context object</strong>, which is the interceptor's only window into the framework: it can read values and, if allowed, steer. The <strong>application</strong> writes a concrete interceptor and registers it with the dispatcher.</p>
+<figure class="diagram"><img src="fig/587a6d2dbe9da2.svg" width="715" height="726" alt="Worked diagram for the section above"><a href="fig/587a6d2dbe9da2.svg">Open full-size diagram ↗</a></figure>
+<p>Three rows, bottom to top: Application; then ConcreteInterceptor, Dispatcher and ContextObject; then the Interceptor interface and ConcreteFramework.</p>
+<figure class="diagram"><img src="fig/67df9701deb80c.svg" width="1184" height="671" alt="Worked diagram for the section above"><a href="fig/67df9701deb80c.svg">Open full-size diagram ↗</a></figure>
+<p>Setup is three messages: the framework creates the dispatcher, the application creates its interceptor, the application registers it. Then for each event: the framework creates a context object and hands it to the dispatcher, the dispatcher calls each interceptor, and the interceptor asks the context object, which reaches into the framework.</p>
+<pre class="text"><code>public class Dispatcher {
+    private final List&lt;Interceptor&gt; interceptors = new ArrayList&lt;&gt;();
+
+    public synchronized void register(Interceptor i) { interceptors.add(i); }
+    public synchronized void remove(Interceptor i)   { interceptors.remove(i); }
+
+    public void dispatch(ContextObject context) {
+        List&lt;Interceptor&gt; copy;
+        synchronized (this) {                     // copy inside the lock
+            copy = new ArrayList&lt;&gt;(interceptors);
+        }
+        for (Interceptor i : copy) {              // loop outside it
+            i.eventCallback(context);
+        }
+    }
+}</code></pre>
+<p><strong>Why copy, why outside the lock?</strong> Another thread may register or remove an interceptor during the loop. And the interceptors are someone else's code: if one is slow or hangs, the lock is already released, so nothing else is blocked.</p>
+<p><strong>Building one, in a sensible order (the seven steps).</strong> Understand how the framework behaves inside. Choose the events worth exposing. Decide what each event shows to an interceptor (the context object). Write the interceptor interface. Write the dispatcher. Put the callbacks into the framework. Write the concrete interceptors.</p>
+<p><strong>Good.</strong> New services without touching the framework. The extra services stay apart from the main logic. You can watch and steer the framework. What the client side does, the server side can undo (encrypt, decrypt). One interceptor, such as a logger, is reused across applications.</p>
+<p><strong>Bad.</strong> Hard to design: which events, and how much to expose? A wrong or hostile interceptor can break the framework. An interceptor can trigger the event it listens to, and loop forever.</p>
+<p><strong>Your slips</strong></p>
+<ul>
+<li>The diamond is on the <strong>Dispatcher</strong>, and the line ends at the <strong>Interceptor interface</strong>. The framework owns its dispatchers (filled diamond). ConcreteInterceptor to Interceptor is dashed with a hollow triangle.</li>
+<li>Initialise the list. Copy <strong>inside</strong> <code>synchronized</code>, loop <strong>outside</strong>, and say why.</li>
+</ul>
+<h4 id="q1-in-plain-words">Q1 in plain words</h4>
+<ul>
+<li><strong>Software architecture</strong> (Bass, Clements and Kazman): the structures of a system: its elements, what each shows to the outside, and how they relate. Sketch <code>ui</code> → <code>business</code> → <code>data</code>.</li>
+<li><strong>Good software</strong> (Stevens and Pooley): modules that hide their insides, each doing one job, with few and controlled dependencies, at the right level of abstraction, and offering their services through interfaces. Plus: usable, reliable, affordable, flexible, available.</li>
+<li><strong>Dependency Inversion</strong> (Martin): the policy (<code>Copy</code>) must not depend on the device (<code>Keyboard</code>, <code>Printer</code>). Both depend on an interface (<code>Reader</code>, <code>Writer</code>). And the interface must not be shaped by a device; the devices fit the interface. "Inversion" because the device now points up at the interface.</li>
+<li><strong>Weak packaging</strong> (Greenfield and Short): a component tells you only its method signatures. What it assumes is never written down: who runs the main loop, whether calls wait for an answer, what must be running around it. Two components whose assumptions clash do not fit even though the types match. That is architectural mismatch, and it pushes teams back to building everything themselves.</li>
+<li><strong>Why the view owns its controller (MVC):</strong> the controller turns clicks and keys into actions, and it can only do that knowing that view's buttons and menus. So the view creates its own controller (<code>makeController()</code>), and a different view can create a different one.</li>
+<li><strong>UML.</strong> Good: think through the problem before coding, communicate, manage complexity, find mistakes while they are cheap. Bad: time to learn, time to draw, drawings go out of date, managers reward code.</li>
+<li><strong>Your paper</strong> (Chen et al. 2017): follow the data. Draw a data-flow diagram, simplify it, and each group of operations around the same data becomes a candidate service. Rule 5 merged three fees into one <code>charge booking fee</code>. The paper stops at 18 candidates; the team grouped them by who owns the data into Member, Membership, Scheduling and Billing. Service Cutter instead scores 16 coupling criteria and clusters a graph.</li>
+</ul>
+<p><strong>The names worth a mark:</strong> POSA2 for Interceptor, GoF for the other three patterns, Kerievsky for the Command refactoring and creation methods.</p>
 <h3 id="night-before-cards">Night-before cards</h3>
 <p>Read the prompt, say the points aloud, then check. Bold words are the ones a marker looks for.</p>
 <h4 id="interceptor-cards">Interceptor cards</h4>
@@ -371,7 +530,7 @@
 <li>The team grouped them by <strong>data ownership</strong> into four services</li>
 <li>Service Cutter instead scores <strong>16 coupling criteria</strong> and clusters a graph</li>
 </ul>
-<h3 id="interceptor">Interceptor</h3>
+<h3 id="interceptor-1">Interceptor</h3>
 <p>An <strong>architectural pattern</strong> (POSA2), bigger than a GoF class-level pattern.</p>
 <ul>
 <li><strong>Context:</strong> developing frameworks that can be extended transparently.</li>
@@ -775,7 +934,7 @@
 </tr>
 </tbody>
 </table></div>
-<h3 id="command">Command</h3>
+<h3 id="command-1">Command</h3>
 <p><strong>Intent (GoF):</strong> "Encapsulates a request as an object, thereby letting you parameterise clients with different requests, queue or log requests, and support undoable operations."</p>
 <div class="tablewrap"><table>
 <thead>
@@ -1193,7 +1352,7 @@
 </tbody>
 </table></div>
 <p>All factory methods are creation methods, but not all creation methods are factory methods. <strong>Replace Constructors with Creation Methods:</strong> <code>Loan</code> has five overloaded constructors that do not say which loan you get; fix with one private full constructor plus named static methods such as <code>createTermLoan</code> and <code>createRevolver</code>.</p>
-<h3 id="decorator">Decorator</h3>
+<h3 id="decorator-1">Decorator</h3>
 <p>The lecturer said a Decorator question is likely: it is new this year and not on the past papers. A GoF <strong>design pattern</strong> (structural), also known as <strong>Wrapper</strong>.</p>
 <p><strong>Intent (GoF):</strong> "Attach additional responsibilities to an object <strong>dynamically</strong>. Decorators provide a <strong>flexible alternative to subclassing</strong> for extending functionality."</p>
 <p><strong>The problem: combinatorial explosion.</strong> A pizza shop has 3 sizes and 4 toppings, each on or off. Subclassing needs 3 × 2^4 = <strong>48 subclasses</strong>, and double cheese needs more. With decorators: 3 sizes + 1 abstract decorator + 4 toppings = <strong>8 classes</strong>, and any combination is built at run time. Subclassing grows by multiplication, decorators by addition.</p>
@@ -1904,4 +2063,4 @@ STATE     event(args) [guard] / action    when(cond)  after(30 days)
           composite, concurrent regions (dashed), (H) shallow history
 PACKAGE   P::R::C    &lt;&lt;import&gt;&gt; unqualified   &lt;&lt;access&gt;&gt; Q::E
 COMPONENT --O provided (lollipop)   --( required (socket)</code></pre>
-</article><aside><small>On this page</small><a href="#exam-focus">Exam focus</a><a href="#night-before-cards">Night-before cards</a><a href="#interceptor">Interceptor</a><a href="#command">Command</a><a href="#factory-method">Factory Method</a><a href="#decorator">Decorator</a><a href="#q1-short-answers">Q1 short answers</a><a href="#books-and-authors">Books and authors</a><a href="#your-paper-and-microservice-boundaries">Your paper and microservice boundaries</a><a href="#mvc">MVC</a><a href="#solid">SOLID</a><a href="#patterns-at-a-glance">Patterns at a glance</a><a href="#lower-priority">Lower priority</a><a href="#broker">Broker</a><a href="#martin-metrics">Martin metrics</a><a href="#uml-notation">UML notation</a></aside></div></main><footer><span>Software Design · Autumn 2026 &nbsp; / &nbsp; Personal study guide · Original slides require UL sign-in.</span><span class="byline">Made by <a href="https://chiragaggarwal.tech/" target="_blank" rel="noopener">Chirag Aggarwal</a></span></footer></body></html>
+</article><aside><small>On this page</small><a href="#exam-focus">Exam focus</a><a href="#morning-of-the-exam">Morning of the exam</a><a href="#night-before-cards">Night-before cards</a><a href="#interceptor-1">Interceptor</a><a href="#command-1">Command</a><a href="#factory-method">Factory Method</a><a href="#decorator-1">Decorator</a><a href="#q1-short-answers">Q1 short answers</a><a href="#books-and-authors">Books and authors</a><a href="#your-paper-and-microservice-boundaries">Your paper and microservice boundaries</a><a href="#mvc">MVC</a><a href="#solid">SOLID</a><a href="#patterns-at-a-glance">Patterns at a glance</a><a href="#lower-priority">Lower priority</a><a href="#broker">Broker</a><a href="#martin-metrics">Martin metrics</a><a href="#uml-notation">UML notation</a></aside></div></main><footer><span>Software Design · Autumn 2026 &nbsp; / &nbsp; Personal study guide · Original slides require UL sign-in.</span><span class="byline">Made by <a href="https://chiragaggarwal.tech/" target="_blank" rel="noopener">Chirag Aggarwal</a></span></footer></body></html>
