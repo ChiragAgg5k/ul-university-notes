@@ -35,7 +35,7 @@
 <p>For Q1, learn the <a href="#q1-short-answers">short answers</a> as three or four lines each. Cite the source with each one: <a href="#books-and-authors">books and authors</a>. Everything under <a href="#lower-priority">Lower priority</a> is a skim only.</p>
 <p><strong>Exam morning? Read <a href="#morning-of-the-exam">the morning guide</a> once.</strong> For quick recall, use the <a href="#night-before-cards">night-before cards</a>.</p>
 <h3 id="morning-of-the-exam">Morning of the exam</h3>
-<p>One read, about 25 minutes. Each pattern is told as a problem and its fix. If you can retell the story, you can write the answer in your own words; the exact wording is not what earns the marks.</p>
+<p>One read, about 25 minutes. Each pattern opens with its definition, then tells it as a problem and its fix. Q1 at the end gives the wording to write.</p>
 <h4 id="the-paper">The paper</h4>
 <ul>
 <li>120 minutes for 40 marks is <strong>3 minutes a mark</strong>. Q1: 35 minutes. Each long question: 40 minutes. 5 minutes spare.</li>
@@ -208,17 +208,62 @@ class RemoteControl {                             // invoker
 <li>The diamond is on the <strong>Dispatcher</strong>, and the line ends at the <strong>Interceptor interface</strong>. The framework owns its dispatchers (filled diamond). ConcreteInterceptor to Interceptor is dashed with a hollow triangle.</li>
 <li>Initialise the list. Copy <strong>inside</strong> <code>synchronized</code>, loop <strong>outside</strong>, and say why.</li>
 </ul>
-<h4 id="q1-in-plain-words">Q1 in plain words</h4>
+<h4 id="q1-the-wording-to-write">Q1: the wording to write</h4>
+<p><strong>Software architecture</strong> (Bass, Clements and Kazman)</p>
+<p>"The <strong>structure or structures</strong> of the system, which comprise <strong>software elements</strong>, the <strong>externally visible properties</strong> of those elements, and the <strong>relationships</strong> among them."</p>
 <ul>
-<li><strong>Software architecture</strong> (Bass, Clements and Kazman): the structures of a system: its elements, what each shows to the outside, and how they relate. Sketch <code>ui</code> → <code>business</code> → <code>data</code>.</li>
-<li><strong>Good software</strong> (Stevens and Pooley): modules that hide their insides, each doing one job, with few and controlled dependencies, at the right level of abstraction, and offering their services through interfaces. Plus: usable, reliable, affordable, flexible, available.</li>
-<li><strong>Dependency Inversion</strong> (Martin): the policy (<code>Copy</code>) must not depend on the device (<code>Keyboard</code>, <code>Printer</code>). Both depend on an interface (<code>Reader</code>, <code>Writer</code>). And the interface must not be shaped by a device; the devices fit the interface. "Inversion" because the device now points up at the interface.</li>
-<li><strong>Weak packaging</strong> (Greenfield and Short): a component tells you only its method signatures. What it assumes is never written down: who runs the main loop, whether calls wait for an answer, what must be running around it. Two components whose assumptions clash do not fit even though the types match. That is architectural mismatch, and it pushes teams back to building everything themselves.</li>
-<li><strong>Why the view owns its controller (MVC):</strong> the controller turns clicks and keys into actions, and it can only do that knowing that view's buttons and menus. So the view creates its own controller (<code>makeController()</code>), and a different view can create a different one.</li>
-<li><strong>UML.</strong> Good: think through the problem before coding, communicate, manage complexity, find mistakes while they are cheap. Bad: time to learn, time to draw, drawings go out of date, managers reward code.</li>
-<li><strong>Your paper</strong> (Chen et al. 2017): follow the data. Draw a data-flow diagram, simplify it, and each group of operations around the same data becomes a candidate service. Rule 5 merged three fees into one <code>charge booking fee</code>. The paper stops at 18 candidates; the team grouped them by who owns the data into Member, Membership, Scheduling and Billing. Service Cutter instead scores 16 coupling criteria and clusters a graph.</li>
+<li>Sketch three packages: <code>ui</code> uses <code>business</code> uses <code>data</code>, each depending only on the one below.</li>
 </ul>
-<p><strong>The names worth a mark:</strong> POSA2 for Interceptor, GoF for the other three patterns, Kerievsky for the Command refactoring and creation methods.</p>
+<p><strong>Good software</strong> (Stevens and Pooley)</p>
+<p>"A good system consists of <strong>encapsulated modules</strong> with <strong>high cohesion</strong> and <strong>managed dependencies</strong> that are at the <strong>correct level of abstraction</strong>. The services provided by the system are clearly specified through <strong>interfaces</strong>."</p>
+<ul>
+<li>Also: usable, reliable, affordable, flexible, available.</li>
+</ul>
+<p><strong>Dependency Inversion Principle</strong> (Martin)</p>
+<ol type="1">
+<li>"High-level modules should not depend on low-level modules. Both should depend on abstractions."</li>
+<li>"Abstractions should not depend on details. Details should depend on abstractions."</li>
+</ol>
+<ul>
+<li>Example: <code>Copy</code> depends on the <code>Reader</code> and <code>Writer</code> interfaces, and <code>Keyboard</code> and <code>Printer</code> implement them.</li>
+<li>"Inversion": the dependency used to run from policy down to device; now the device points up at an interface.</li>
+</ul>
+<p><strong>Weak packaging</strong> (Greenfield and Short, 2004)</p>
+<p>A component ships with little more than its <strong>operation signatures</strong>, so the assumptions it makes stay <strong>implicit</strong>. The assumptions concern:</p>
+<ul>
+<li>the <strong>component</strong> itself: services required, who controls execution</li>
+<li>its <strong>relationships</strong>: interaction style, synchronous or asynchronous</li>
+<li>the <strong>architecture</strong> it expects</li>
+<li>the <strong>processes</strong> it assumes</li>
+</ul>
+<p>When two components make conflicting assumptions, they do not fit together even when their signatures match. This is <strong>architectural mismatch</strong>. Because parts do not fit, developers build <strong>monolithically</strong>.</p>
+<p><strong>Why the view owns its controller</strong> (MVC)</p>
+<ul>
+<li><strong>One-to-one and view-specific</strong>: a controller interprets input in terms of its view's widgets.</li>
+<li><strong>The view creates it</strong> in <code>makeController()</code>, a <strong>Factory Method</strong>.</li>
+<li><strong>Swappable</strong>: a view subclass overrides <code>makeController()</code> to install a different controller (<strong>Strategy</strong>).</li>
+</ul>
+<p><strong>UML</strong></p>
+<ul>
+<li>Benefits: reason about the problem and explore solutions; communicate; manage complexity; test the design before building.</li>
+<li>Liabilities: cost of learning the notation; cost of producing designs; cost of maintaining them; managers rewarded for code, not design.</li>
+</ul>
+<p><strong>Four design principles (COPE)</strong></p>
+<ul>
+<li><strong>C</strong>omposition over inheritance</li>
+<li><strong>O</strong>pen-Closed</li>
+<li><strong>P</strong>rogram to interfaces</li>
+<li><strong>E</strong>ncapsulate what varies</li>
+</ul>
+<p><strong>Your paper</strong> (Chen et al., 2017)</p>
+<ul>
+<li>Dataflow-driven decomposition: draw a data-flow diagram, purify it, and derive candidate services from it.</li>
+<li><strong>Rule 5</strong> merged the premium surcharge, late-cancellation fee and no-show fee into one candidate, <code>charge booking fee</code>.</li>
+<li>28 occurrences became <strong>18 candidates</strong>; the paper stops there.</li>
+<li>The team added a step: group candidates by <strong>data ownership</strong> into Member, Membership, Scheduling and Billing.</li>
+<li>Service Cutter (Gysel et al., 2016) instead scores <strong>16 coupling criteria</strong> and clusters a weighted graph.</li>
+</ul>
+<p><strong>Sources to cite for the patterns:</strong> POSA2 for Interceptor, GoF for the other three, Kerievsky for the Command refactoring and creation methods.</p>
 <h3 id="night-before-cards">Night-before cards</h3>
 <p>Read the prompt, say the points aloud, then check. Bold words are the ones a marker looks for.</p>
 <h4 id="interceptor-cards">Interceptor cards</h4>

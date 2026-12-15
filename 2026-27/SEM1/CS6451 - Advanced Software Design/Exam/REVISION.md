@@ -859,7 +859,7 @@ For Q1, learn the [short answers](#q1-short-answers) as three or four lines each
 
 ### Morning of the exam
 
-One read, about 25 minutes. Each pattern is told as a problem and its fix. If you can retell the story, you can write the answer in your own words; the exact wording is not what earns the marks.
+One read, about 25 minutes. Each pattern opens with its definition, then tells it as a problem and its fix. Q1 at the end gives the wording to write.
 
 #### The paper
 
@@ -1182,17 +1182,66 @@ public class Dispatcher {
 - The diamond is on the **Dispatcher**, and the line ends at the **Interceptor interface**. The framework owns its dispatchers (filled diamond). ConcreteInterceptor to Interceptor is dashed with a hollow triangle.
 - Initialise the list. Copy **inside** `synchronized`, loop **outside**, and say why.
 
-#### Q1 in plain words
+#### Q1: the wording to write
 
-- **Software architecture** (Bass, Clements and Kazman): the structures of a system: its elements, what each shows to the outside, and how they relate. Sketch `ui` → `business` → `data`.
-- **Good software** (Stevens and Pooley): modules that hide their insides, each doing one job, with few and controlled dependencies, at the right level of abstraction, and offering their services through interfaces. Plus: usable, reliable, affordable, flexible, available.
-- **Dependency Inversion** (Martin): the policy (`Copy`) must not depend on the device (`Keyboard`, `Printer`). Both depend on an interface (`Reader`, `Writer`). And the interface must not be shaped by a device; the devices fit the interface. "Inversion" because the device now points up at the interface.
-- **Weak packaging** (Greenfield and Short): a component tells you only its method signatures. What it assumes is never written down: who runs the main loop, whether calls wait for an answer, what must be running around it. Two components whose assumptions clash do not fit even though the types match. That is architectural mismatch, and it pushes teams back to building everything themselves.
-- **Why the view owns its controller (MVC):** the controller turns clicks and keys into actions, and it can only do that knowing that view's buttons and menus. So the view creates its own controller (`makeController()`), and a different view can create a different one.
-- **UML.** Good: think through the problem before coding, communicate, manage complexity, find mistakes while they are cheap. Bad: time to learn, time to draw, drawings go out of date, managers reward code.
-- **Your paper** (Chen et al. 2017): follow the data. Draw a data-flow diagram, simplify it, and each group of operations around the same data becomes a candidate service. Rule 5 merged three fees into one `charge booking fee`. The paper stops at 18 candidates; the team grouped them by who owns the data into Member, Membership, Scheduling and Billing. Service Cutter instead scores 16 coupling criteria and clusters a graph.
+**Software architecture** (Bass, Clements and Kazman)
 
-**The names worth a mark:** POSA2 for Interceptor, GoF for the other three patterns, Kerievsky for the Command refactoring and creation methods.
+"The **structure or structures** of the system, which comprise **software elements**, the **externally visible properties** of those elements, and the **relationships** among them."
+
+- Sketch three packages: `ui` uses `business` uses `data`, each depending only on the one below.
+
+**Good software** (Stevens and Pooley)
+
+"A good system consists of **encapsulated modules** with **high cohesion** and **managed dependencies** that are at the **correct level of abstraction**. The services provided by the system are clearly specified through **interfaces**."
+
+- Also: usable, reliable, affordable, flexible, available.
+
+**Dependency Inversion Principle** (Martin)
+
+1. "High-level modules should not depend on low-level modules. Both should depend on abstractions."
+2. "Abstractions should not depend on details. Details should depend on abstractions."
+
+- Example: `Copy` depends on the `Reader` and `Writer` interfaces, and `Keyboard` and `Printer` implement them.
+- "Inversion": the dependency used to run from policy down to device; now the device points up at an interface.
+
+**Weak packaging** (Greenfield and Short, 2004)
+
+A component ships with little more than its **operation signatures**, so the assumptions it makes stay **implicit**. The assumptions concern:
+
+- the **component** itself: services required, who controls execution
+- its **relationships**: interaction style, synchronous or asynchronous
+- the **architecture** it expects
+- the **processes** it assumes
+
+When two components make conflicting assumptions, they do not fit together even when their signatures match. This is **architectural mismatch**. Because parts do not fit, developers build **monolithically**.
+
+**Why the view owns its controller** (MVC)
+
+- **One-to-one and view-specific**: a controller interprets input in terms of its view's widgets.
+- **The view creates it** in `makeController()`, a **Factory Method**.
+- **Swappable**: a view subclass overrides `makeController()` to install a different controller (**Strategy**).
+
+**UML**
+
+- Benefits: reason about the problem and explore solutions; communicate; manage complexity; test the design before building.
+- Liabilities: cost of learning the notation; cost of producing designs; cost of maintaining them; managers rewarded for code, not design.
+
+**Four design principles (COPE)**
+
+- **C**omposition over inheritance
+- **O**pen-Closed
+- **P**rogram to interfaces
+- **E**ncapsulate what varies
+
+**Your paper** (Chen et al., 2017)
+
+- Dataflow-driven decomposition: draw a data-flow diagram, purify it, and derive candidate services from it.
+- **Rule 5** merged the premium surcharge, late-cancellation fee and no-show fee into one candidate, `charge booking fee`.
+- 28 occurrences became **18 candidates**; the paper stops there.
+- The team added a step: group candidates by **data ownership** into Member, Membership, Scheduling and Billing.
+- Service Cutter (Gysel et al., 2016) instead scores **16 coupling criteria** and clusters a weighted graph.
+
+**Sources to cite for the patterns:** POSA2 for Interceptor, GoF for the other three, Kerievsky for the Command refactoring and creation methods.
 
 ### Night-before cards
 
