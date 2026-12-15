@@ -1,5 +1,4 @@
 classDiagram
-  direction BT
   class Interceptor {
     <<interface>>
     +eventCallback(ContextObject)
@@ -9,11 +8,11 @@ classDiagram
     +remove(Interceptor)
     +dispatch(ContextObject)
   }
-  Application ..> ConcreteInterceptor : creates
-  Application ..> Dispatcher : registers
   ConcreteFramework "1" *-- "*" Dispatcher : owns
-  ConcreteInterceptor ..|> Interceptor
   Dispatcher o-- "0..*" Interceptor : callbacks
+  Interceptor <|.. ConcreteInterceptor
   ConcreteInterceptor ..> ContextObject : uses
   ConcreteFramework ..> ContextObject : creates
-  ConcreteFramework <-- ContextObject : query and control
+  ContextObject --> ConcreteFramework : query and control
+  Application ..> ConcreteInterceptor : creates
+  Application ..> Dispatcher : registers

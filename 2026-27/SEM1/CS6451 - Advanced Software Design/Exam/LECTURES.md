@@ -3160,7 +3160,6 @@ The diagram to learn. It uses the same names as the Java later in this lecture (
 
 ```mermaid
 classDiagram
-  direction BT
   class Interceptor {
     <<interface>>
     +eventCallback(ContextObject)
@@ -3170,14 +3169,14 @@ classDiagram
     +remove(Interceptor)
     +dispatch(ContextObject)
   }
-  Application ..> ConcreteInterceptor : creates
-  Application ..> Dispatcher : registers
   ConcreteFramework "1" *-- "*" Dispatcher : owns
-  ConcreteInterceptor ..|> Interceptor
   Dispatcher o-- "0..*" Interceptor : callbacks
+  Interceptor <|.. ConcreteInterceptor
   ConcreteInterceptor ..> ContextObject : uses
   ConcreteFramework ..> ContextObject : creates
-  ConcreteFramework <-- ContextObject : query and control
+  ContextObject --> ConcreteFramework : query and control
+  Application ..> ConcreteInterceptor : creates
+  Application ..> Dispatcher : registers
 ```
 
 How to read it, relationship by relationship:
@@ -3192,7 +3191,7 @@ How to read it, relationship by relationship:
 
 Takeaway: there is **no arrow from the framework to any concrete interceptor**. The framework knows only dispatchers and contexts. That missing arrow is the whole point: new services never change the framework.
 
-**Drawing it by hand.** Use three rows, as above: Interceptor and ContextObject on top, ConcreteInterceptor and Dispatcher in the middle, Application and ConcreteFramework at the bottom. Three mistakes to avoid:
+**Drawing it by hand.** Draw it as one column, as above: Application, ConcreteInterceptor, ContextObject, ConcreteFramework, Dispatcher, Interceptor. ContextObject and ConcreteFramework sit in the middle with two arrows between them, forming a loop: the framework creates the context, and the context reaches back into the framework. Two long arrows run down the sides: Application registers with the Dispatcher, and ConcreteInterceptor implements Interceptor. Three mistakes to avoid:
 
 1. The aggregation diamond sits on the **Dispatcher** and the line ends at the **Interceptor interface**, not at ConcreteInterceptor.
 2. Framework to Dispatcher is **composition** (filled diamond), not a dashed arrow.

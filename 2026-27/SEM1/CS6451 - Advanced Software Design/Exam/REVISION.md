@@ -1105,7 +1105,6 @@ class RemoteControl {                             // invoker
 
 ```mermaid
 classDiagram
-  direction BT
   class Interceptor {
     <<interface>>
     +eventCallback(ContextObject)
@@ -1115,17 +1114,17 @@ classDiagram
     +remove(Interceptor)
     +dispatch(ContextObject)
   }
-  Application ..> ConcreteInterceptor : creates
-  Application ..> Dispatcher : registers
   ConcreteFramework "1" *-- "*" Dispatcher : owns
-  ConcreteInterceptor ..|> Interceptor
   Dispatcher o-- "0..*" Interceptor : callbacks
+  Interceptor <|.. ConcreteInterceptor
   ConcreteInterceptor ..> ContextObject : uses
   ConcreteFramework ..> ContextObject : creates
-  ConcreteFramework <-- ContextObject : query and control
+  ContextObject --> ConcreteFramework : query and control
+  Application ..> ConcreteInterceptor : creates
+  Application ..> Dispatcher : registers
 ```
 
-Draw it in three rows, as above: Interceptor and ContextObject on top, ConcreteInterceptor and Dispatcher in the middle, Application and ConcreteFramework at the bottom.
+Draw it as one column, as above: Application, ConcreteInterceptor, ContextObject, ConcreteFramework, Dispatcher, Interceptor. ContextObject and ConcreteFramework sit in the middle with two arrows between them, forming a loop: the framework creates the context, and the context reaches back into the framework. Two long arrows run down the sides: Application registers with the Dispatcher, and ConcreteInterceptor implements Interceptor.
 
 ```mermaid
 sequenceDiagram
@@ -1556,7 +1555,6 @@ An **architectural pattern** (POSA2), bigger than a GoF class-level pattern.
 
 ```mermaid
 classDiagram
-  direction BT
   class Interceptor {
     <<interface>>
     +eventCallback(ContextObject)
@@ -1566,14 +1564,14 @@ classDiagram
     +remove(Interceptor)
     +dispatch(ContextObject)
   }
-  Application ..> ConcreteInterceptor : creates
-  Application ..> Dispatcher : registers
   ConcreteFramework "1" *-- "*" Dispatcher : owns
-  ConcreteInterceptor ..|> Interceptor
   Dispatcher o-- "0..*" Interceptor : callbacks
+  Interceptor <|.. ConcreteInterceptor
   ConcreteInterceptor ..> ContextObject : uses
   ConcreteFramework ..> ContextObject : creates
-  ConcreteFramework <-- ContextObject : query and control
+  ContextObject --> ConcreteFramework : query and control
+  Application ..> ConcreteInterceptor : creates
+  Application ..> Dispatcher : registers
 ```
 
 | Participant (I s.15–17) | Does | Collaborates with |

@@ -177,7 +177,7 @@ trace(
 </details><details class="reading-section"><summary><h3 id="structure-s14">Structure (s.14)</h3></summary>
 <p>The class diagram shows the six participants and how they connect. You should be able to draw it from memory. Before reading it, recall the four ideas above: the <strong>framework</strong> owns <strong>dispatchers</strong>, the <strong>application</strong> creates <strong>interceptors</strong> and registers them with a dispatcher, and interceptors talk to the framework only through a <strong>context</strong>.</p>
 <p>The diagram to learn. It uses the same names as the Java later in this lecture (<code>eventCallback</code>, <code>dispatch</code>) and matches the <a href="revision.html#interceptor">revision sheet</a>:</p>
-<figure class="diagram"><img src="fig/587a6d2dbe9da2.svg" width="715" height="726" alt="Worked diagram for the section above"><a href="fig/587a6d2dbe9da2.svg">Open full-size diagram ↗</a></figure>
+<figure class="diagram tall"><img src="fig/f48e54179ddfb7.svg" width="357" height="1270" alt="Worked diagram for the section above"><a href="fig/f48e54179ddfb7.svg">Open full-size diagram ↗</a></figure>
 <p>How to read it, relationship by relationship:</p>
 <ul>
 <li><strong>ConcreteFramework owns <code>*</code> Dispatchers</strong> (composition: filled diamond on the framework). There can be one dispatcher per interception group (a set of related interception points, defined in J step 2).</li>
@@ -189,7 +189,7 @@ trace(
 <li><strong>Application creates ConcreteInterceptor and registers it with the Dispatcher</strong> (two dashed arrows).</li>
 </ul>
 <p>Takeaway: there is <strong>no arrow from the framework to any concrete interceptor</strong>. The framework knows only dispatchers and contexts. That missing arrow is the whole point: new services never change the framework.</p>
-<p><strong>Drawing it by hand.</strong> Use three rows, as above: Interceptor and ContextObject on top, ConcreteInterceptor and Dispatcher in the middle, Application and ConcreteFramework at the bottom. Three mistakes to avoid:</p>
+<p><strong>Drawing it by hand.</strong> Draw it as one column, as above: Application, ConcreteInterceptor, ContextObject, ConcreteFramework, Dispatcher, Interceptor. ContextObject and ConcreteFramework sit in the middle with two arrows between them, forming a loop: the framework creates the context, and the context reaches back into the framework. Two long arrows run down the sides: Application registers with the Dispatcher, and ConcreteInterceptor implements Interceptor. Three mistakes to avoid:</p>
 <ol type="1">
 <li>The aggregation diamond sits on the <strong>Dispatcher</strong> and the line ends at the <strong>Interceptor interface</strong>, not at ConcreteInterceptor.</li>
 <li>Framework to Dispatcher is <strong>composition</strong> (filled diamond), not a dashed arrow.</li>
@@ -476,7 +476,7 @@ trace(
 <li><strong>Context Object</strong> exposes the state and operations a callback can use for this event.</li>
 <li><strong>Application</strong> runs on the framework, creates concrete interceptors and registers them.</li>
 </ul>
-</div></details></div><div data-slot="card" class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm practice-card"><div data-slot="card-content" class="px-6 practice-prompt"><span class="question-number">Question 2</span><p>Draw the structural (class) diagram of Interceptor.</p></div><details class="practice-answer"><summary>Answer</summary><div class="answer-body"><figure class="diagram answer-figure"><img src="fig/587a6d2dbe9da2.svg" width="715" height="726" alt="The six Interceptor participants and the relationships to reproduce in a class diagram." loading="lazy"><figcaption>The six Interceptor participants and the relationships to reproduce in a class diagram.</figcaption><a href="fig/587a6d2dbe9da2.svg">Open full-size diagram ↗</a></figure><ul>
+</div></details></div><div data-slot="card" class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm practice-card"><div data-slot="card-content" class="px-6 practice-prompt"><span class="question-number">Question 2</span><p>Draw the structural (class) diagram of Interceptor.</p></div><details class="practice-answer"><summary>Answer</summary><div class="answer-body"><figure class="diagram answer-figure"><img src="fig/f48e54179ddfb7.svg" width="357" height="1270" alt="The six Interceptor participants and the relationships to reproduce in a class diagram." loading="lazy"><figcaption>The six Interceptor participants and the relationships to reproduce in a class diagram.</figcaption><a href="fig/f48e54179ddfb7.svg">Open full-size diagram ↗</a></figure><ul>
 <li>Six classes. <code>ConcreteFramework</code> owns <code>*</code> <code>Dispatcher</code>s (composition) and creates <code>ContextObject</code>s (dashed arrow).</li>
 <li><code>Dispatcher</code> (<code>register(Interceptor)</code>, <code>remove(Interceptor)</code>, <code>dispatch(ContextObject)</code>) holds <code>0..*</code> <code>Interceptor</code>s (aggregation), typed by the interface.</li>
 <li><code>Interceptor</code> is an interface with <code>eventCallback(ContextObject)</code>.</li>

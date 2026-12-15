@@ -178,8 +178,8 @@ class RemoteControl {                             // invoker
 <li><em>when certain events occur</em>: only at the interception points the framework chose to expose</li>
 </ul>
 <p><strong>The story.</strong> You ship a framework. Its users want logging, encryption, load balancing and things you cannot predict, and they must not edit your framework. So at chosen events the framework <strong>calls out</strong> to objects the users have registered. For each event the framework has a <strong>dispatcher</strong>, which keeps the list of registered <strong>interceptors</strong> and calls each one. With each call it passes a <strong>context object</strong>, which is the interceptor's only window into the framework: it can read values and, if allowed, steer. The <strong>application</strong> writes a concrete interceptor and registers it with the dispatcher.</p>
-<figure class="diagram"><img src="fig/587a6d2dbe9da2.svg" width="715" height="726" alt="Worked diagram for the section above"><a href="fig/587a6d2dbe9da2.svg">Open full-size diagram ↗</a></figure>
-<p>Draw it in three rows, as above: Interceptor and ContextObject on top, ConcreteInterceptor and Dispatcher in the middle, Application and ConcreteFramework at the bottom.</p>
+<figure class="diagram tall"><img src="fig/f48e54179ddfb7.svg" width="357" height="1270" alt="Worked diagram for the section above"><a href="fig/f48e54179ddfb7.svg">Open full-size diagram ↗</a></figure>
+<p>Draw it as one column, as above: Application, ConcreteInterceptor, ContextObject, ConcreteFramework, Dispatcher, Interceptor. ContextObject and ConcreteFramework sit in the middle with two arrows between them, forming a loop: the framework creates the context, and the context reaches back into the framework. Two long arrows run down the sides: Application registers with the Dispatcher, and ConcreteInterceptor implements Interceptor.</p>
 <figure class="diagram"><img src="fig/67df9701deb80c.svg" width="1184" height="671" alt="Worked diagram for the section above"><a href="fig/67df9701deb80c.svg">Open full-size diagram ↗</a></figure>
 <p>The sequence diagram keeps the POSA2 message names and the class diagram and Java use Java names. They are the same calls: <code>attach</code> is <code>register</code>, <code>callback</code> is <code>dispatch</code>, and <code>event_callback</code> is <code>eventCallback</code>.</p>
 <p>Setup is three messages: the framework creates the dispatcher, the application creates its interceptor, the application registers it. Then for each event: the framework creates a context object and hands it to the dispatcher, the dispatcher calls each interceptor, and the interceptor asks the context object, which reaches into the framework.</p>
@@ -568,7 +568,7 @@ class RemoteControl {                             // invoker
 </ol></li>
 <li><strong>Solution:</strong> the framework announces chosen events, outsiders register for them, and the framework calls them back with a context object they use to read and steer it.</li>
 </ul>
-<figure class="diagram"><img src="fig/587a6d2dbe9da2.svg" width="715" height="726" alt="Worked diagram for the section above"><a href="fig/587a6d2dbe9da2.svg">Open full-size diagram ↗</a></figure>
+<figure class="diagram tall"><img src="fig/f48e54179ddfb7.svg" width="357" height="1270" alt="Worked diagram for the section above"><a href="fig/f48e54179ddfb7.svg">Open full-size diagram ↗</a></figure>
 <div class="tablewrap"><table>
 <thead>
 <tr>

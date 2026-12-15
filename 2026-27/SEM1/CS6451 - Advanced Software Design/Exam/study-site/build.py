@@ -59,7 +59,8 @@ def render_diagram(key):
     src = f'fig/{key}.svg'
     view_box = ET.parse(out/src).getroot().attrib['viewBox']
     width, height = (round(float(value)) for value in view_box.split()[-2:])
-    return (f'<figure class="diagram"><img src="{src}" width="{width}" height="{height}" '
+    tall = ' tall' if height > 2 * width else ''
+    return (f'<figure class="diagram{tall}"><img src="{src}" width="{width}" height="{height}" '
             f'alt="Worked diagram for the section above"><a href="{src}">Open full-size diagram ↗</a></figure>')
 
 def md(s):
