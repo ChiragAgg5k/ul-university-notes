@@ -912,7 +912,7 @@ class MinedMazeGame extends MazeGame {            // new creator
 }
 ```
 
-**Dependency firewall, in your own words.** The names of the concrete classes appear only inside the factory methods. `createMaze()` mentions only `Room`, `Wall` and `Door`. So a new kind of maze cannot reach the building logic: the change stops at the factory methods. For a mined maze you **add** `MinedRoom`, `BoobyTrappedDoor` and `MinedMazeGame`, and you change nothing that exists. That is the Open-Closed Principle.
+**Dependency firewall, in your own words.** The names of the concrete classes appear only inside the factory methods. `createMaze()` mentions only `Room`, `Wall` and `Door`. So a new kind of maze cannot reach the building logic: the change stops at the factory methods. For a mined maze you **add** `MinedRoom`, `BoobyTrappedDoor` and `MinedMazeGame`, and you change nothing that exists. That is the Open-Closed Principle. It works because the part that varies, which class gets created, is encapsulated in the factory methods.
 
 **Which `makeRoom` runs?** The one belonging to the actual object (`new MinedMazeGame()`), even though `createMaze()` was written in `MazeGame`. The result comes back typed as plain `Room`.
 
@@ -924,7 +924,7 @@ class MinedMazeGame extends MazeGame {            // new creator
 
 - You forget the **product classes**. A mined maze is three new classes, and two of them are products.
 - Say the subclass **overrides** `makeRoom`. Nothing is edited.
-- The principle is **Open-Closed** (not Interface Segregation).
+- The principles are **Open-Closed** (new mazes are added, nothing is changed) and **Encapsulate what varies** (which class gets created is hidden inside `makeRoom()`). Hiding the varying part is what makes it open to extension. Not Interface Segregation.
 
 #### Decorator
 
