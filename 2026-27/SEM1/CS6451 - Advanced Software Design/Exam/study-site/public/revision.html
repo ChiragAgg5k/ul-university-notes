@@ -255,6 +255,74 @@ class RemoteControl {                             // invoker
 <li><strong>P</strong>rogram to interfaces</li>
 <li><strong>E</strong>ncapsulate what varies</li>
 </ul>
+<p><strong>SOLID</strong> (Martin)</p>
+<ul>
+<li><strong>S</strong>ingle Responsibility: a class has one, and only one, reason to change.</li>
+<li><strong>O</strong>pen/Closed: add functionality by adding code, not editing old code.</li>
+<li><strong>L</strong>iskov Substitution: derived classes are usable through the base interface without the client knowing.</li>
+<li><strong>I</strong>nterface Segregation: many client-specific interfaces beat one general-purpose one.</li>
+<li><strong>D</strong>ependency Inversion: details depend on abstractions; abstractions do not depend on details.</li>
+</ul>
+<p><strong>Design smells</strong> (Martin)</p>
+<ul>
+<li><strong>Rigidity</strong>: one change cascades into many others.</li>
+<li><strong>Fragility</strong>: a change breaks things in unrelated places.</li>
+<li><strong>Immobility</strong>: a part cannot be reused apart from its dependencies.</li>
+<li><strong>Viscosity</strong>: the hack is easier than the right change.</li>
+<li>Also: needless complexity, needless repetition, opacity.</li>
+</ul>
+<p><strong>Cohesion, coupling and measuring modularisation</strong></p>
+<ul>
+<li><strong>Cohesion</strong> is how strongly the things inside one module belong together.</li>
+<li><strong>Coupling</strong> is how strongly separate modules depend on each other.</li>
+<li>Good designs have <strong>high cohesion and low coupling</strong>.</li>
+<li><strong>MQ, Modularisation Quality</strong> (Mancoridis et al.): high when links inside modules are many and links between modules are few.</li>
+</ul>
+<p><strong>Critique of the UML</strong> (four points)</p>
+<ul>
+<li><strong>Weak extensibility</strong>: stereotypes and profiles such as <code>«persistent»</code> mean nothing outside the team that defined them, and tools ignore them.</li>
+<li><strong>Bloat</strong>: too many diagrams and notations.</li>
+<li><strong>Linguistic incoherence</strong>: overlapping, inconsistent concepts.</li>
+<li><strong>Poorly defined semantics</strong>: diagrams can be read different ways, which blocks code generation and verification.</li>
+</ul>
+<p><strong>Design by Contract</strong> (Meyer)</p>
+<ul>
+<li>A <strong>precondition</strong> is what must be true before the call: the client's job.</li>
+<li>A <strong>postcondition</strong> is what will be true after it: the provider's job.</li>
+<li>Precondition false: the provider has no obligation. Precondition true: the provider guarantees the postcondition.</li>
+<li>For subclasses: <strong>demand no more, promise no less</strong>. The precondition may not be stronger and the postcondition may not be weaker.</li>
+</ul>
+<p><strong>Liskov Substitution Principle</strong></p>
+<ul>
+<li>A client must be able to treat a derived class as its base class without noticing.</li>
+<li>Violation: <code>MortgageAccount extends ChequeAccount</code>, but a mortgage must not allow <code>debit()</code>.</li>
+</ul>
+<p><strong>Monolithic construction: four causes</strong> (Greenfield and Short, 2004)</p>
+<ul>
+<li>Platform-specific protocols</li>
+<li>Weak packaging</li>
+<li>Eager encapsulation</li>
+<li>Not Invented Here</li>
+</ul>
+<p><strong>MVC intent</strong></p>
+<ul>
+<li>Divide an interactive application into a <strong>model</strong> (core data and functionality), <strong>views</strong> (output) and <strong>controllers</strong> (input), with a <strong>change-propagation mechanism</strong> keeping the user interface consistent with the model.</li>
+</ul>
+<p><strong>Intents of the other patterns</strong> (GoF)</p>
+<ul>
+<li><strong>Observer</strong>: "Define a one-to-many dependency between objects so that when one object changes state, all its dependents are notified and updated automatically."</li>
+<li><strong>Singleton</strong>: "Ensure a class only has one instance, and provide a global point of access to it."</li>
+<li><strong>Composite</strong>: "Compose objects into tree structures to represent part-whole hierarchies. Composite lets clients treat individual objects and compositions of objects uniformly."</li>
+<li><strong>State</strong>: "Allow an object to alter its behaviour when its internal state changes. The object will appear to change its class."</li>
+<li><strong>Strategy</strong>: "Define a family of algorithms, encapsulate each one, and make them interchangeable."</li>
+<li><strong>Adapter</strong>: "Convert the interface of a class into another interface clients expect."</li>
+</ul>
+<p><strong>Martin's package metrics</strong></p>
+<ul>
+<li>Instability: I = Ce / (Ca + Ce). Ca is fan-in, Ce is fan-out. 0 is stable, 1 is unstable.</li>
+<li>Abstractness: A = abstract classes / all classes.</li>
+<li>Distance from the main sequence: D = |A + I − 1|. 0 is ideal.</li>
+</ul>
 <p><strong>Your paper</strong> (Chen et al., 2017)</p>
 <ul>
 <li>Dataflow-driven decomposition: draw a data-flow diagram, purify it, and derive candidate services from it.</li>

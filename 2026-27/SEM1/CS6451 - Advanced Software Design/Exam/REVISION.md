@@ -1233,6 +1233,74 @@ When two components make conflicting assumptions, they do not fit together even 
 - **P**rogram to interfaces
 - **E**ncapsulate what varies
 
+**SOLID** (Martin)
+
+- **S**ingle Responsibility: a class has one, and only one, reason to change.
+- **O**pen/Closed: add functionality by adding code, not editing old code.
+- **L**iskov Substitution: derived classes are usable through the base interface without the client knowing.
+- **I**nterface Segregation: many client-specific interfaces beat one general-purpose one.
+- **D**ependency Inversion: details depend on abstractions; abstractions do not depend on details.
+
+**Design smells** (Martin)
+
+- **Rigidity**: one change cascades into many others.
+- **Fragility**: a change breaks things in unrelated places.
+- **Immobility**: a part cannot be reused apart from its dependencies.
+- **Viscosity**: the hack is easier than the right change.
+- Also: needless complexity, needless repetition, opacity.
+
+**Cohesion, coupling and measuring modularisation**
+
+- **Cohesion** is how strongly the things inside one module belong together.
+- **Coupling** is how strongly separate modules depend on each other.
+- Good designs have **high cohesion and low coupling**.
+- **MQ, Modularisation Quality** (Mancoridis et al.): high when links inside modules are many and links between modules are few.
+
+**Critique of the UML** (four points)
+
+- **Weak extensibility**: stereotypes and profiles such as `«persistent»` mean nothing outside the team that defined them, and tools ignore them.
+- **Bloat**: too many diagrams and notations.
+- **Linguistic incoherence**: overlapping, inconsistent concepts.
+- **Poorly defined semantics**: diagrams can be read different ways, which blocks code generation and verification.
+
+**Design by Contract** (Meyer)
+
+- A **precondition** is what must be true before the call: the client's job.
+- A **postcondition** is what will be true after it: the provider's job.
+- Precondition false: the provider has no obligation. Precondition true: the provider guarantees the postcondition.
+- For subclasses: **demand no more, promise no less**. The precondition may not be stronger and the postcondition may not be weaker.
+
+**Liskov Substitution Principle**
+
+- A client must be able to treat a derived class as its base class without noticing.
+- Violation: `MortgageAccount extends ChequeAccount`, but a mortgage must not allow `debit()`.
+
+**Monolithic construction: four causes** (Greenfield and Short, 2004)
+
+- Platform-specific protocols
+- Weak packaging
+- Eager encapsulation
+- Not Invented Here
+
+**MVC intent**
+
+- Divide an interactive application into a **model** (core data and functionality), **views** (output) and **controllers** (input), with a **change-propagation mechanism** keeping the user interface consistent with the model.
+
+**Intents of the other patterns** (GoF)
+
+- **Observer**: "Define a one-to-many dependency between objects so that when one object changes state, all its dependents are notified and updated automatically."
+- **Singleton**: "Ensure a class only has one instance, and provide a global point of access to it."
+- **Composite**: "Compose objects into tree structures to represent part-whole hierarchies. Composite lets clients treat individual objects and compositions of objects uniformly."
+- **State**: "Allow an object to alter its behaviour when its internal state changes. The object will appear to change its class."
+- **Strategy**: "Define a family of algorithms, encapsulate each one, and make them interchangeable."
+- **Adapter**: "Convert the interface of a class into another interface clients expect."
+
+**Martin's package metrics**
+
+- Instability: I = Ce / (Ca + Ce). Ca is fan-in, Ce is fan-out. 0 is stable, 1 is unstable.
+- Abstractness: A = abstract classes / all classes.
+- Distance from the main sequence: D = |A + I − 1|. 0 is ideal.
+
 **Your paper** (Chen et al., 2017)
 
 - Dataflow-driven decomposition: draw a data-flow diagram, purify it, and derive candidate services from it.
