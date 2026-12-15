@@ -45,6 +45,12 @@
 <li>In a long answer, add a small diagram and a few lines of code even when the part only says "explain".</li>
 </ul>
 <h4 id="factory-method-your-strongest">Factory Method (your strongest)</h4>
+<p><strong>Definition (GoF).</strong> "Define an interface for creating an object, but let subclasses decide which class to instantiate. Factory Method lets a class defer instantiation to subclasses."</p>
+<ul>
+<li><em>an interface for creating an object</em>: the method <code>makeRoom()</code></li>
+<li><em>subclasses decide which class</em>: <code>MinedMazeGame</code> overrides it to return a <code>MinedRoom</code></li>
+<li><em>defer instantiation</em>: <code>MazeGame</code> never needs to say which room; its subclass does</li>
+</ul>
 <p><strong>The story.</strong> <code>createMaze()</code> knows the steps: make two rooms, join them with a door. If it says <code>new Room()</code>, the steps are tied to one kind of room, and a mined maze means copying the whole method. The fix: every <code>new</code> becomes a call to a method such as <code>makeRoom()</code>. The steps are written once. A subclass overrides <code>makeRoom()</code> to choose the kind of room.</p>
 <figure class="diagram"><img src="fig/a94bef60548396.svg" width="361" height="386" alt="Worked diagram for the section above"><a href="fig/a94bef60548396.svg">Open full-size diagram ↗</a></figure>
 <pre class="text"><code>class MazeGame {                                  // Creator
@@ -76,6 +82,12 @@ class MinedMazeGame extends MazeGame {            // new creator
 <li>The principles are <strong>Open-Closed</strong> (new mazes are added, nothing is changed) and <strong>Encapsulate what varies</strong> (which class gets created is hidden inside <code>makeRoom()</code>). Hiding the varying part is what makes it open to extension. Not Interface Segregation.</li>
 </ul>
 <h4 id="decorator">Decorator</h4>
+<p><strong>Definition (GoF).</strong> "Attach additional responsibilities to an object dynamically. Decorators provide a flexible alternative to subclassing for extending functionality."</p>
+<ul>
+<li><em>additional responsibilities</em>: the toppings, each adding to <code>cost()</code></li>
+<li><em>to an object, dynamically</em>: one pizza object is wrapped at run time; the class is not changed</li>
+<li><em>alternative to subclassing</em>: 8 classes that combine, not 48 subclasses</li>
+</ul>
 <p><strong>The story.</strong> A pizza has optional toppings. One subclass for every combination is 3 sizes × 16 topping combinations = 48 classes. Instead, make each topping a <strong>wrapper</strong>. A wrapper is a pizza, so it can stand wherever a pizza can and can itself be wrapped. A wrapper also holds a pizza: it asks the one inside for its cost and adds its own. Now there are 3 + 1 + 4 = 8 classes and any combination is built at run time.</p>
 <figure class="diagram"><img src="fig/03d8557a539f04.svg" width="533" height="450" alt="Worked diagram for the section above"><a href="fig/03d8557a539f04.svg">Open full-size diagram ↗</a></figure>
 <pre class="text"><code>abstract class Pizza { abstract int cost(); }
@@ -99,6 +111,13 @@ new WithCheese(new WithOlive(new LargePizza())).cost()   // 12 + 2 + 3 = 17</cod
 <p><strong>Principles it shows.</strong> Composition over inheritance (wrap, do not subclass each combination). Encapsulate what varies (which extras an object has). Open-Closed (<code>LargePizza</code> is never edited).</p>
 <p><strong>Your slip:</strong> you gave one principle of the two. Give both.</p>
 <h4 id="command">Command</h4>
+<p><strong>Definition (GoF).</strong> "Encapsulate a request as an object, thereby letting you parameterise clients with different requests, queue or log requests, and support undoable operations."</p>
+<ul>
+<li><em>a request as an object</em>: "switch the light on" becomes a <code>LightOnCommand</code></li>
+<li><em>parameterise clients with different requests</em>: the remote is handed its commands through <code>setCommand()</code>, so the same button can do anything</li>
+<li><em>queue or log requests</em>: objects can be stored in a list and run later, or written down</li>
+<li><em>undoable operations</em>: the object remembers how to reverse itself with <code>undo()</code></li>
+</ul>
 <p><strong>The story.</strong> A remote control has buttons, and it should not know about lights or stereos. So each request becomes an object with <code>execute()</code>. A button holds a command and calls <code>execute()</code>; that is all the remote knows. The command knows its <strong>receiver</strong> (the light), which it was given in its constructor. Because the request is now an object, you can also keep it: remember the last one and you have <strong>undo</strong>; put them in a list and you have a queue or a log.</p>
 <figure class="diagram"><img src="fig/955f959d7b1a3f.svg" width="958" height="751" alt="Worked diagram for the section above"><a href="fig/955f959d7b1a3f.svg">Open full-size diagram ↗</a></figure>
 <pre class="text"><code>interface Command { void execute(); void undo(); }
@@ -152,6 +171,12 @@ class RemoteControl {                             // invoker
 <li>Each button push must <strong>save the command in <code>undoCommand</code></strong>. Write the off button too.</li>
 </ul>
 <h4 id="interceptor">Interceptor</h4>
+<p><strong>Definition (POSA2).</strong> "The Interceptor architectural pattern allows services to be added transparently to a framework and triggered automatically when certain events occur."</p>
+<ul>
+<li><em>services added transparently</em>: logging or encryption is plugged in, and the framework's code and existing applications do not change</li>
+<li><em>triggered automatically</em>: the framework calls the interceptors itself; nobody calls them by hand</li>
+<li><em>when certain events occur</em>: only at the interception points the framework chose to expose</li>
+</ul>
 <p><strong>The story.</strong> You ship a framework. Its users want logging, encryption, load balancing and things you cannot predict, and they must not edit your framework. So at chosen events the framework <strong>calls out</strong> to objects the users have registered. For each event the framework has a <strong>dispatcher</strong>, which keeps the list of registered <strong>interceptors</strong> and calls each one. With each call it passes a <strong>context object</strong>, which is the interceptor's only window into the framework: it can read values and, if allowed, steer. The <strong>application</strong> writes a concrete interceptor and registers it with the dispatcher.</p>
 <figure class="diagram"><img src="fig/587a6d2dbe9da2.svg" width="715" height="726" alt="Worked diagram for the section above"><a href="fig/587a6d2dbe9da2.svg">Open full-size diagram ↗</a></figure>
 <p>Three rows, bottom to top: Application; then ConcreteInterceptor, Dispatcher and ContextObject; then the Interceptor interface and ConcreteFramework.</p>

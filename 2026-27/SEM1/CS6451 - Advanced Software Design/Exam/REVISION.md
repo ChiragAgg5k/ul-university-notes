@@ -871,6 +871,12 @@ One read, about 25 minutes. Each pattern is told as a problem and its fix. If yo
 
 #### Factory Method (your strongest)
 
+**Definition (GoF).** "Define an interface for creating an object, but let subclasses decide which class to instantiate. Factory Method lets a class defer instantiation to subclasses."
+
+- *an interface for creating an object*: the method `makeRoom()`
+- *subclasses decide which class*: `MinedMazeGame` overrides it to return a `MinedRoom`
+- *defer instantiation*: `MazeGame` never needs to say which room; its subclass does
+
 **The story.** `createMaze()` knows the steps: make two rooms, join them with a door. If it says `new Room()`, the steps are tied to one kind of room, and a mined maze means copying the whole method. The fix: every `new` becomes a call to a method such as `makeRoom()`. The steps are written once. A subclass overrides `makeRoom()` to choose the kind of room.
 
 ```mermaid
@@ -928,6 +934,12 @@ class MinedMazeGame extends MazeGame {            // new creator
 
 #### Decorator
 
+**Definition (GoF).** "Attach additional responsibilities to an object dynamically. Decorators provide a flexible alternative to subclassing for extending functionality."
+
+- *additional responsibilities*: the toppings, each adding to `cost()`
+- *to an object, dynamically*: one pizza object is wrapped at run time; the class is not changed
+- *alternative to subclassing*: 8 classes that combine, not 48 subclasses
+
 **The story.** A pizza has optional toppings. One subclass for every combination is 3 sizes × 16 topping combinations = 48 classes. Instead, make each topping a **wrapper**. A wrapper is a pizza, so it can stand wherever a pizza can and can itself be wrapped. A wrapper also holds a pizza: it asks the one inside for its cost and adds its own. Now there are 3 + 1 + 4 = 8 classes and any combination is built at run time.
 
 ```mermaid
@@ -984,6 +996,13 @@ new WithCheese(new WithOlive(new LargePizza())).cost()   // 12 + 2 + 3 = 17
 **Your slip:** you gave one principle of the two. Give both.
 
 #### Command
+
+**Definition (GoF).** "Encapsulate a request as an object, thereby letting you parameterise clients with different requests, queue or log requests, and support undoable operations."
+
+- *a request as an object*: "switch the light on" becomes a `LightOnCommand`
+- *parameterise clients with different requests*: the remote is handed its commands through `setCommand()`, so the same button can do anything
+- *queue or log requests*: objects can be stored in a list and run later, or written down
+- *undoable operations*: the object remembers how to reverse itself with `undo()`
 
 **The story.** A remote control has buttons, and it should not know about lights or stereos. So each request becomes an object with `execute()`. A button holds a command and calls `execute()`; that is all the remote knows. The command knows its **receiver** (the light), which it was given in its constructor. Because the request is now an object, you can also keep it: remember the last one and you have **undo**; put them in a list and you have a queue or a log.
 
@@ -1075,6 +1094,12 @@ class RemoteControl {                             // invoker
 - Each button push must **save the command in `undoCommand`**. Write the off button too.
 
 #### Interceptor
+
+**Definition (POSA2).** "The Interceptor architectural pattern allows services to be added transparently to a framework and triggered automatically when certain events occur."
+
+- *services added transparently*: logging or encryption is plugged in, and the framework's code and existing applications do not change
+- *triggered automatically*: the framework calls the interceptors itself; nobody calls them by hand
+- *when certain events occur*: only at the interception points the framework chose to expose
 
 **The story.** You ship a framework. Its users want logging, encryption, load balancing and things you cannot predict, and they must not edit your framework. So at chosen events the framework **calls out** to objects the users have registered. For each event the framework has a **dispatcher**, which keeps the list of registered **interceptors** and calls each one. With each call it passes a **context object**, which is the interceptor's only window into the framework: it can read values and, if allowed, steer. The **application** writes a concrete interceptor and registers it with the dispatcher.
 
