@@ -21,9 +21,9 @@ Snapshot taken on Mon 9 November 2026 (Week 10) from Brightspace dropboxes, anno
 | Fri 4 Dec, 23:59 | CS5707 | Final report: 8 pages max plus references, Harvard style, `report_template.docx`; 15–20 references, conclusion in three themes (presentation feedback, see [LESSONS](LESSONS.md)) | not stated | **submitted Sat 28 Nov, 22:43 (ID 1100805)**, `CS5707 Final Report - Chirag Aggarwal.pdf` |
 | Mon 7 Dec, 21:00 | Research Methods | End-of-term essay with Dhruv: "Real-Time or Post-Match? A Critical Review of Requirements Engineering for AI-Driven Esports Coaching Tools" | 70% | **Done, final**: submitted Fri 4 Dec 17:10 (ID 1113004), [final PDF](CS6081%20-%20Research%20Methods%20and%20Practice/Essay/Final/RMESSAY_26268396_DhruvPunj_26253925_ChiragAggarwal.pdf). Decided Sun 6 Dec not to resubmit; later repo fixes (PR #31) are not in the submitted version. Nothing further to upload |
 | Thu 10 Dec, 23:59 | Software Design | [Assignment Part 2](CS6451%20-%20Advanced%20Software%20Design/Assignments/Part%202%20-%20Microservices%20Architecture/README.md): port the gym monolith to microservices with Chen's approach, evaluate with metrics (MicroValid) | 15% | Group 1 submitted the v2.0.0 report (1120757) and code (1120758) on Thu 10 Dec. Turnitin showed 0% similarity for the report. |
-| Fri 11 Dec, 09:30 | Software Design | Project interview, Group 1: run both the monolith and the microservices version at the start ([Lecture M notes](CS6451%20-%20Advanced%20Software%20Design/Class%2012/README.md)) | part of the assignment | [Presentation ready](https://claude.ai/artifact/CB7B7Hq84CbiYgWV99s3kE). Postman Demo passed 13 requests and 14 checks on each deployment. **Done**: interview held Fri 11 Dec; marks released. |
+| Fri 11 Dec, 09:30 | Software Design | Project interview, Group 1: run both the monolith and the microservices version at the start ([Lecture M notes](CS6451%20-%20Advanced%20Software%20Design/Class%2012/README.md)) | part of the assignment | [Presentation ready](https://claude.ai/artifact/CB7B7Hq84CbiYgWV99s3kE). Postman Demo passed 13 requests and 14 checks on each deployment. **Done**: interview held Fri 11 Dec in CS1-014; marks released the same day (see Marks so far). Slides uploaded to the "Microservices Presentation" dropbox on Fri 11 Dec (ID 1121473). |
 | Before about 7 Dec | CSIS Project | Supervisor's low-code/no-code MOOC on Edvance (about 6 hours, 5 modules, quizzes); [project notes](../CSIS%20Project/README.md) | n/a | **done**: completed Wed 25 Nov, course total 97%, final quiz 20/20, status Complete; Open Badge claimed on Bestr Thu 26 Nov (issued by the Università di Torino) |
-| Wed 2 Dec | CSIS Project | Email Prof. Margaria in the "Wave backend" thread, cc Gabriel: MOOC done, ask to meet in the week of 7 Dec | n/a | **sent Wed 2 Dec**, offering Mon 7, Tue 8 or Fri 11 after 12:00; awaiting reply |
+| Wed 2 Dec | CSIS Project | Email Prof. Margaria in the "Wave backend" thread, cc Gabriel: MOOC done, ask to meet in the week of 7 Dec | n/a | **sent Wed 2 Dec**, offering Mon 7, Tue 8 or Fri 11 after 12:00. No reply, so a follow-up went on Sat 12 Dec asking to meet after 15 Dec; still no reply on Thu 17 Dec |
 | Fri 4 Dec | SE Evolution | Collect the workshop payment voucher from Dr Salim Saay, office CS 2-005 (approved Wed 2 Dec), and tell the classmates who attended the 25 Nov workshop | n/a | **done**: voucher collected Fri 4 Dec and the payment collected |
 | Mon 8 Feb 2027, 15:00 | CSIS Project | Signed Project Details Form: confirm the supervisor, describe the project area in at most 500 words within a Software Engineering core area (Wave fits "Cloud and Distributed Systems" and "DevOps and Software Delivery"), and sign the three declarations (electronic signature is fine). Date confirmed on the Brightspace dropbox 20 Nov; the Software Engineering guidance sets no earlier deadline | n/a | [form started](../CSIS%20Project/Project%20Details%20Form%20-%20Chirag%20Aggarwal%20(26253925).docx) 20 Nov with name, ID, course and supervisor; still to do: working title, description in your own words, the three signed declarations, and the supervisor's signature at the December meeting |
 
@@ -64,6 +64,20 @@ Three reports land on Fri 4 Dec, five days before two exams on consecutive days.
 
 Open questions that change this plan: the CS6451 talk slot and Assignment 2 due date, and the weight of each exam.
 
+## Marks so far
+
+From the Brightspace grade emails in the UL inbox, checked Thu 17 December 2026. Marks released on Brightspace without an email are not here.
+
+| Module | Released | Banked | Still to come |
+| --- | --- | --- | --- |
+| Software Design | Midterm 15.5/20; Part 1 (monolith) 24/25; Part 2 (microservices) 13/15 | **52.5 of 60 (87.5%)** | Exam, 40% |
+| Concurrency | Assignment 1: 23/30 | 23 of 30 (76.7%) | Assignment 2, 30%; exam, 40% |
+| SE Evolution | Assessment 1: 12/15 | 12 of 15 (80%) | Assessments 2 to 5 |
+| Research Methods | none | — | Poster 20%, statistics test 10%, essay 70% |
+| Dev Paradigms | none | — | Presentation, report, exam (50%) |
+
+Software Design: the module is already passed. Each exam mark out of 40 adds one point: 22.5/40 in the exam gives 75 overall, 17.5/40 gives 70.
+
 ## Notes on the briefs
 
 - **CS5709 Assessment 3** ([full brief](CS5709%20-%20Software%20Engineering%20Evolution/Assignment%203/NOTES.md)) asks for: a live site deployed by GitHub Actions, CI/CD, a README, modular structure, JSON-driven data, an API connection, GSAP, PropTypes or TypeScript, JSDoc headers, lazy loading, search and filter, and state management. Marks: Iteration 3 (10), Iteration 4 CI/CD (2.5), Iteration 5 live site (2.5), Innovation (10), Evaluation (5); the Brightspace rubric adds Reflection (5).
@@ -72,6 +86,7 @@ Open questions that change this plan: the CS6451 talk slot and Assignment 2 due 
 
 ## Other dates
 
+- **Teen-Turn payment: timesheet due Sat 9 Jan 2027.** The set-up form and student ID went to Jane Kierse (CSIS office) on 15 Dec and she passed them to Salaries. Next: register on CorePortal when the invitation arrives (possibly early January), then submit a timesheet showing €20 per hour and the event name by the payroll deadline of 9 January. Register for myAccount on Revenue.ie first, to avoid emergency tax.
 - **Sat 28 Nov: Teen-Turn mentoring (paid, about €20/hour), done.** Mentored the session on Sat 28 Nov. Post done 30 Nov: quote-posted Teen-Turn's photo collage on X. Selected by J.J. Collins (email of 27 Nov). Meet him in the Atrium of the Computer Science Building at 10:45; session 11:00–16:00 with about 50 second-level students in CS1-044 and CS2-044, swapping labs after lunch (13:00–14:00). Help with React, Python data analytics and Thunkable; show the benefits and risks of generative AI for code. Before then, spend an hour on Thunkable. The CSIS Systems Admin will email next week about payment. Optional afterwards: 30 minutes a week of unpaid support through Teen-Turn staff only (child protection: never contact students directly), which counts toward a President's Volunteer Award.
 - **Wed 2 Dec: email Prof. Margaria (Masters Project).** Reply in the "Wave backend" thread, cc Gabriel: MOOC finished on 25 Nov (97%), and ask to meet in the week of 7 Dec. She is back at the beginning of December.
 - **Tue 24 Nov**: gradireland "Engineer Your Career" in Dublin. Applied 19 Nov; not offered a place (email of 19 Nov), so the day is free.
@@ -95,3 +110,4 @@ Open questions that change this plan: the CS6451 talk slot and Assignment 2 due 
 | CS6451 | Part 1 report | 1052451 |
 | CS6451 | Part 1 code | 1052452 |
 | CS5741 | Assignment 2 (forest fire) | 1083049 |
+| CS6451 | Microservices Presentation (interview slides) | 1121473 |
